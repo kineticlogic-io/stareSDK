@@ -1,20 +1,22 @@
-// FLOOR: the mall's floor plan beside the selected storefront (the contract's one workspace row),
-// the storefront table below it, and the storefront's detail in a right SideNav.
+// FLOOR: the Galleria's floor plan, a level at a time, with the patrol round and its checkpoints,
+// beside the selected storefront (the contract's one workspace row); the storefront table below
+// it, and the storefront's detail in a right SideNav.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { TbDotsVertical, TbDownload, TbFocusCentered, TbLock, TbPlus, TbShieldLock, TbX } from 'react-icons/tb'
 import {
   Badge, Button, CollapsiblePanel, DataTable, Disclosure, Input, Label, Modal, Popover, PopoverMenuButton,
-  SearchInput, Select, SideNav, themeFor, useTheme, useToast,
+  SearchInput, SegmentedControl, Select, SideNav, themeFor, useTheme, useToast,
 } from '../../../src/index'
 import { MapView, type MapFitTo, type MapLine, type MapPoint } from '../../../src/map-view'
-import { FLOOR_BOUNDS, FLOOR_PLAN, PATROL, STATUS_COLOR, STORES, WALKWAY, type Store, type StoreStatus } from './data'
+import { CHECKPOINTS, FLOOR_BOUNDS, FLOOR_PLANS, LEVELS, PATROLS, STATUS_COLOR, STORES, type Level, type Store, type StoreStatus } from './data'
 import { PAD, PanelBody, type PanelState } from './shared'
 
 export function FloorView({ state, onRetry }: { state: PanelState; onRetry: () => void }) {
   const { theme, look } = useTheme()
   const palette = themeFor(theme, look)
   const { toast, confirm } = useToast()
-  const [selected, setSelected] = useState<string | null>('K-02')
+  const [selected, setSelected] = useState<string | null>('K-03')
+  const [level, setLevel] = useState<Level>('L1')
   const [drawer, setDrawer] = useState(false)
   const [query, setQuery] = useState('')
   const [fit, setFit] = useState(0)
@@ -30,22 +32,32 @@ export function FloorView({ state, onRetry }: { state: PanelState; onRetry: () =
 
   // Map colours come from the active look's palette: MapLibre cannot read CSS variables.
   const tone: Record<StoreStatus, string> = {
-    Open: palette.statusSuccess,
-    Restocking: palette.statusWarning,
-    Closed: palette.textMuted,
-    Fault: palette.colorDestructive,
+    Secured: palette.statusSuccess,
+    'Open late': palette.statusInfo,
+    Unsecured: palette.statusWarning,
+    Alarm: palette.colorDestructive,
   }
-  const points: MapPoint[] = STORES.map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, color: tone[s.status], label: `${s.id} · ${s.name}` }))
+  const points: MapPoint[] = [
+    ...STORES.filter((s) => s.floor === level).map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, color: tone[s.status], label: `${s.id} · ${s.name}` })),
+    ...CHECKPOINTS.filter((c) => c.floor === level).map((c) => ({ id: c.id, latitude: c.latitude, longitude: c.longitude, color: palette.colorTextPrimary, label: `${c.id} · ${c.name} · last swipe ${c.lastSwipe}` })),
+  ]
   // A mall is a few hundred metres across: fit the floor plan itself, closer than fitKey's zoom.
   const fitTo: MapFitTo = { key: fit, coordinates: FLOOR_BOUNDS, maxZoom: 18, padding: 16 }
-  const lines: MapLine[] = [
-    { id: 'patrol', coordinates: PATROL, color: palette.statusInfo, dashed: true, width: 1.5 },
-    { id: 'walkway', coordinates: WALKWAY, color: palette.colorAccent, width: 3 },
-  ]
+  const lines: MapLine[] = [{ id: 'patrol', coordinates: PATROLS[level], color: palette.colorAccent, dashed: true, width: 1.5 }]
 
-  const open = (id: string) => {
+  const select = (id: string) => {
     setSelected(id)
+    const s = STORES.find((x) => x.id === id)
+    if (s) setLevel(s.floor)
+  }
+  const open = (id: string) => {
+    select(id)
     setDrawer(true)
+  }
+  const onMapSelect = (id: string | null) => {
+    const cp = CHECKPOINTS.find((c) => c.id === id)
+    if (cp) toast({ variant: 'info', message: `${cp.id} · ${cp.name}: last swiped ${cp.lastSwipe} by ${cp.officer}.` })
+    else if (id) select(id)
   }
 
   const lockShutters = async () => {
@@ -61,18 +73,23 @@ export function FloorView({ state, onRetry }: { state: PanelState; onRetry: () =
         <CollapsiblePanel
           title="Floor plan"
           persistKey="plaza:floor-plan"
-          actions={<Button size="sm" variant="secondary" icon={<TbFocusCentered />} onClick={() => setFit((f) => f + 1)}>Fit</Button>}
+          actions={
+            <>
+              <SegmentedControl<Level> aria-label="Level" size="sm" value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l, label: l }))} />
+              <Button size="sm" variant="secondary" icon={<TbFocusCentered />} onClick={() => setFit((f) => f + 1)}>Fit</Button>
+            </>
+          }
         >
           <PanelBody state={state} noun="the floor plan" emptyTitle="No floor plan yet" emptyHint="Import a floor plan to place storefronts." onRetry={onRetry}>
             <div style={PAD}>
               <MapView
-                aria-label="Floor plan of the mall, with each storefront and the patrol route"
+                aria-label={`Floor plan of level ${level.slice(1)}, with its storefronts, patrol round and checkpoints`}
                 height={300}
-                outlines={FLOOR_PLAN}
+                outlines={FLOOR_PLANS[level]}
                 points={points}
                 lines={lines}
                 selectedId={selected}
-                onSelect={(id) => id && setSelected(id)}
+                onSelect={onMapSelect}
                 fitTo={fitTo}
               />
             </div>
@@ -101,7 +118,7 @@ export function FloorView({ state, onRetry }: { state: PanelState; onRetry: () =
           </>
         }
       >
-        <PanelBody state={state} noun="storefronts" emptyHint="Lease a storefront to start the night board." onRetry={onRetry}>
+        <PanelBody state={state} noun="storefronts" emptyHint="Lease a storefront to start the security desk." onRetry={onRetry}>
           <DataTable<Store>
             aria-label="Storefronts"
             rows={rows}
@@ -112,7 +129,7 @@ export function FloorView({ state, onRetry }: { state: PanelState; onRetry: () =
             columns={[
               { key: 'id', header: 'Kiosk', mono: true, width: 80, sortValue: (s) => s.id },
               { key: 'name', header: 'Storefront', sortValue: (s) => s.name },
-              { key: 'category', header: 'Category', width: 110, sortValue: (s) => s.category },
+              { key: 'category', header: 'Category', width: 150, sortValue: (s) => s.category },
               { key: 'floor', header: 'Floor', width: 80, sortValue: (s) => s.floor },
               { key: 'status', header: 'Status', width: 120, render: (s) => <Badge size="sm" color={STATUS_COLOR[s.status]}>{s.status}</Badge>, sortValue: (s) => s.status },
               { key: 'footfall', header: 'Footfall', align: 'right', mono: true, width: 100, sortValue: (s) => s.footfall },
@@ -123,7 +140,7 @@ export function FloorView({ state, onRetry }: { state: PanelState; onRetry: () =
 
       <Popover open={menu} onClose={() => setMenu(false)} anchorRef={menuAnchor} ariaLabel="Storefront actions" role="menu" align="end" minWidth={200} style={{ padding: 4 }}>
         <PopoverMenuButton role="menuitem" icon={<TbDownload />} onClick={() => { setMenu(false); toast({ variant: 'success', message: 'storefronts.csv exported.' }) }}>Export CSV</PopoverMenuButton>
-        <PopoverMenuButton role="menuitem" icon={<TbShieldLock />} onClick={() => { setMenu(false); toast({ variant: 'info', message: 'Patrol rerouted past the fountain.' }) }}>Reroute patrol</PopoverMenuButton>
+        <PopoverMenuButton role="menuitem" icon={<TbShieldLock />} onClick={() => { setMenu(false); toast({ variant: 'info', message: 'Patrol rerouted past the fountain court.' }) }}>Reroute patrol</PopoverMenuButton>
         <PopoverMenuButton role="menuitem" icon={<TbLock />} style={{ color: 'var(--color-destructive)' }} onClick={lockShutters}>Lock all shutters</PopoverMenuButton>
       </Popover>
 
@@ -156,7 +173,7 @@ function StoreFacts({ store, onOpen }: { store: Store; onOpen: () => void }) {
         <Fact name="Kiosk"><span style={{ fontFamily: 'var(--font-mono)' }}>{store.id}</span></Fact>
         <Fact name="Category">{store.category}</Fact>
         <Fact name="Floor">{store.floor}</Fact>
-        <Fact name="Footfall tonight"><span style={{ fontFamily: 'var(--font-mono)' }}>{store.footfall.toLocaleString('en-US')}</span></Fact>
+        <Fact name="Footfall today"><span style={{ fontFamily: 'var(--font-mono)' }}>{store.footfall.toLocaleString('en-US')}</span></Fact>
         <Fact name="Manager">{store.manager}</Fact>
         <Fact name="Leased since"><span style={{ fontFamily: 'var(--font-mono)' }}>{store.since}</span></Fact>
       </div>
@@ -201,10 +218,10 @@ function NewStoreModal({ onClose }: { onClose: () => void }) {
   const [floor, setFloor] = useState<string | null>('L1')
   return (
     <Modal title="New storefront" onClose={onClose} width={440} resizable={false}>
-      <div className="plaza-field"><Label htmlFor="new-name">Name</Label><Input id="new-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Laser Tag Cosmos" autoFocus /></div>
+      <div className="plaza-field"><Label htmlFor="new-name">Name</Label><Input id="new-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Neon Planet Laser Tag" autoFocus /></div>
       <div className="plaza-field">
         <Label htmlFor="new-floor">Floor</Label>
-        <Select id="new-floor" ariaLabel="Floor" value={floor} onChange={setFloor} options={[{ value: 'L1', label: 'Level 1' }, { value: 'L2', label: 'Level 2' }, { value: 'Atrium', label: 'Atrium' }]} />
+        <Select id="new-floor" ariaLabel="Floor" value={floor} onChange={setFloor} options={[{ value: 'L1', label: 'Level 1' }, { value: 'L2', label: 'Level 2' }]} />
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-sm)' }}>
         <Button size="sm" variant="ghost" onClick={onClose}>Cancel</Button>

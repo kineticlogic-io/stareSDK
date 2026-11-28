@@ -1,7 +1,7 @@
-// FEEDS: every signal the night board fuses (GraphView, animated edges for data in flight), and
+// FEEDS: every signal the security desk fuses (GraphView, animated edges for data in flight), and
 // the editor for building a new feed (FlowCanvas).
 import { useCallback, useState } from 'react'
-import { TbBell, TbDeviceGamepad2, TbVideo } from 'react-icons/tb'
+import { TbRoute, TbSpeakerphone, TbVideo } from 'react-icons/tb'
 import { addEdge, applyEdgeChanges, applyNodeChanges, Handle, Position, type Connection, type EdgeChange, type NodeChange, type NodeProps } from '@xyflow/react'
 import { Badge, CollapsiblePanel } from '../../../src/index'
 import { GraphView } from '../../../src/graph-view'
@@ -10,14 +10,14 @@ import { FEED_EDGES, FEED_NODES } from './data'
 import { PAD, PanelBody, type PanelState } from './shared'
 
 export function FeedsView({ state, onRetry }: { state: PanelState; onRetry: () => void }) {
-  const [selected, setSelected] = useState<string | null>('fuse')
+  const [selected, setSelected] = useState<string | null>('desk')
   const node = FEED_NODES.find((n) => n.id === selected)
   return (
     <>
       <CollapsiblePanel title="Signal flow" persistKey="plaza:signal-flow" badge={state === 'ready' ? `${FEED_NODES.length} nodes` : undefined}>
-        <PanelBody state={state} noun="feeds" emptyHint="Connect a camera, counter or cabinet to start a feed." onRetry={onRetry}>
+        <PanelBody state={state} noun="feeds" emptyHint="Connect a camera bank, door contact or radio to start a feed." onRetry={onRetry}>
           <div style={{ ...PAD, display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-            <GraphView aria-label="Signal flow into the night board" nodes={FEED_NODES} edges={FEED_EDGES} height={400} layerGap={56} selectedId={selected} onNodeClick={setSelected} />
+            <GraphView aria-label="Signal flow into the security desk" nodes={FEED_NODES} edges={FEED_EDGES} height={400} layerGap={56} selectedId={selected} onNodeClick={setSelected} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
               {node ? <><Badge size="sm" color={node.tone === 'danger' ? 'danger' : node.tone === 'warning' ? 'warning' : node.tone === 'muted' ? 'grey' : 'brand'}>{node.label}</Badge>{node.sublabel}</> : 'Select a node.'}
             </div>
@@ -54,15 +54,15 @@ function StepNode({ data, selected }: NodeProps) {
 const NODE_TYPES = { step: StepNode }
 
 const PALETTE: FlowPaletteItem[] = [
-  { type: 'source', label: 'CCTV camera', description: 'A camera on the wall', icon: <TbVideo />, group: 'Source' },
-  { type: 'transform', label: 'Coin counter', description: 'Bucket coin drops', icon: <TbDeviceGamepad2 />, group: 'Transform' },
-  { type: 'output', label: 'Security pager', description: 'Page the night team', icon: <TbBell />, group: 'Output' },
+  { type: 'source', label: 'CCTV camera', description: 'One camera on a bank', icon: <TbVideo />, group: 'Source' },
+  { type: 'transform', label: 'Checkpoint matcher', description: 'Flag a missed swipe', icon: <TbRoute />, group: 'Transform' },
+  { type: 'output', label: 'PA announcement', description: 'Speak on the PA', icon: <TbSpeakerphone />, group: 'Output' },
 ]
 
 const START_NODES: FlowCanvasNode[] = [
-  { id: 'n1', type: 'step', position: { x: 0, y: 40 }, data: { kind: 'source', label: 'Arcade cabinets' } },
-  { id: 'n2', type: 'step', position: { x: 220, y: 40 }, data: { kind: 'transform', label: 'Coin counter' } },
-  { id: 'n3', type: 'step', position: { x: 440, y: 40 }, data: { kind: 'output', label: 'Night board' } },
+  { id: 'n1', type: 'step', position: { x: 0, y: 40 }, data: { kind: 'source', label: 'Checkpoint swipes' } },
+  { id: 'n2', type: 'step', position: { x: 220, y: 40 }, data: { kind: 'transform', label: 'Checkpoint matcher' } },
+  { id: 'n3', type: 'step', position: { x: 440, y: 40 }, data: { kind: 'output', label: 'Security desk' } },
 ]
 const START_EDGES: FlowCanvasEdge[] = [
   { id: 'n1-n2', source: 'n1', target: 'n2' },

@@ -1,9 +1,9 @@
-// TELEMETRY: the night replayed (PlaybackTimeline), footfall per zone (TimeSeriesChart), the
-// concourse ceiling under the skylight (ProfileChart) and dwell-time classes (BreaksHistogram).
+// TELEMETRY: the night replayed (PlaybackTimeline), activity after close (TimeSeriesChart), the
+// concourse ceiling under the skylight (ProfileChart) and patrol round times (BreaksHistogram).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { advanceSelection, BreaksHistogram, CollapsiblePanel, Label, PlaybackTimeline, ProfileChart, RampPicker, rampById, sampleRamp } from '../../../src/index'
 import { TimeSeriesChart } from '../../../src/chart'
-import { ALARMS, CEILING, COINS, DOORS, DWELL_BINS, FOOTFALL, LANE_END, LANE_START, MINUTES } from './data'
+import { ACTIVITY, CEILING, DOOR_EVENTS, LANE_END, LANE_START, MINUTES, RADIO_KEYS, ROUND_BINS, SWIPES } from './data'
 import { PAD, PanelBody, type PanelState } from './shared'
 
 export function TelemetryView({ state, onRetry }: { state: PanelState; onRetry: () => void }) {
@@ -14,17 +14,17 @@ export function TelemetryView({ state, onRetry }: { state: PanelState; onRetry: 
           <div style={PAD}><Replay /></div>
         </PanelBody>
       </CollapsiblePanel>
-      <CollapsiblePanel title="Footfall" persistKey="plaza:footfall">
-        <PanelBody state={state} noun="footfall" emptyHint="Door counters report here once the first visitor walks in." onRetry={onRetry}>
+      <CollapsiblePanel title="Activity after close" persistKey="plaza:activity">
+        <PanelBody state={state} noun="activity" emptyTitle="No activity yet" emptyHint="Motion, radio and door events report here after close." onRetry={onRetry}>
           <div style={PAD}>
             <TimeSeriesChart
-              aria-label="Footfall per zone after closing"
+              aria-label="Motion, radio and door events per minute after close"
               times={MINUTES}
               unit="/min"
               series={[
-                { label: 'Atrium', values: FOOTFALL.atrium, tone: 'accent' },
-                { label: 'Food court', values: FOOTFALL.food, tone: 'info' },
-                { label: 'Arcade', values: FOOTFALL.arcade, tone: 'warning' },
+                { label: 'CCTV motion', values: ACTIVITY.motion, tone: 'accent' },
+                { label: 'Radio keys', values: ACTIVITY.radio, tone: 'info' },
+                { label: 'Door events', values: ACTIVITY.doors, tone: 'warning' },
               ]}
             />
           </div>
@@ -44,9 +44,9 @@ export function TelemetryView({ state, onRetry }: { state: PanelState; onRetry: 
             </div>
           </PanelBody>
         </CollapsiblePanel>
-        <CollapsiblePanel title="Dwell time" persistKey="plaza:dwell">
-          <PanelBody state={state} noun="visits" emptyHint="Dwell times appear after the first visit ends." onRetry={onRetry}>
-            <div style={PAD}><Dwell /></div>
+        <CollapsiblePanel title="Patrol rounds" persistKey="plaza:rounds">
+          <PanelBody state={state} noun="patrol rounds" emptyHint="Round times appear after the first full round." onRetry={onRetry}>
+            <div style={PAD}><Rounds /></div>
           </PanelBody>
         </CollapsiblePanel>
       </div>
@@ -86,17 +86,17 @@ function Replay() {
       onStepChange={setStep}
       live={range.end >= LANE_END}
       lanes={[
-        { id: 'doors', label: 'Door counters', density: { ...bucket, counts: DOORS } },
-        { id: 'coins', label: 'Arcade coin drops', tone: 'info', density: { ...bucket, counts: COINS } },
-        { id: 'alarms', label: 'Alarms', tone: 'warning', instants: ALARMS },
-        { id: 'cctv', label: 'CCTV archive', tone: 'neutral', loading: true },
+        { id: 'doors', label: 'Door events', density: { ...bucket, counts: DOOR_EVENTS } },
+        { id: 'radio', label: 'Radio traffic', tone: 'info', density: { ...bucket, counts: RADIO_KEYS } },
+        { id: 'swipes', label: 'Checkpoint swipes', tone: 'warning', instants: SWIPES },
+        { id: 'tapes', label: 'CCTV tapes', tone: 'neutral', loading: true },
       ]}
     />
   )
 }
 
-function Dwell() {
-  const [breaks, setBreaks] = useState([0, 10, 30, 60, 120])
+function Rounds() {
+  const [breaks, setBreaks] = useState([15, 35, 45, 60, 95])
   const [rampId, setRampId] = useState('seq-plasma')
   const [reversed, setReversed] = useState(false)
   const colors = useMemo(() => {
@@ -106,8 +106,8 @@ function Dwell() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
       <BreaksHistogram
-        aria-label="Visits by dwell time, with the class breaks"
-        bins={DWELL_BINS}
+        aria-label="Patrol rounds by how long they took, with the class breaks"
+        bins={ROUND_BINS}
         breaks={breaks}
         colors={colors}
         height={96}

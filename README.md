@@ -69,7 +69,8 @@ theme. Every look has its own dark and light palette:
 | `vice` | Vaporwave turned all the way up: an animated grid, CRT scanlines and grain, RGB-split titles, Win95 window chrome, ＦＵＬＬＷＩＤＴＨ text. | **Exempt** ([§9](DESIGN-CONTRACT.md#9-looks)). |
 
 **[PLAZA OPS](https://kineticlogic-io.github.io/stareSDK/vaporwave/)** is the test website for
-looks: a late-night ops console for an imaginary mall, built only from stareSDK components, with a
+looks: the night-security console of the Evergreen Galleria, an imaginary 1983 mall, built only
+from stareSDK components, with a
 look picker and the dark/light toggle in its header. `?look=` and `?theme=` in its URL force a
 combination, and `#floor?state=loading` (or `empty`, `error`) forces every panel's state. Its
 source is `demo/vaporwave/`; run it with `npm run demo:vaporwave` and rebuild `docs/vaporwave/`

@@ -107,7 +107,7 @@ export function PanelBody({ state, noun, emptyHint, emptyTitle, onRetry, childre
         size="sm"
         icon={<TbAlertTriangle />}
         title={`Couldn't load ${noun}`}
-        description="The mall's back office did not answer. The rest of the console still works."
+        description="The Galleria's back office did not answer. The rest of the console still works."
         action={onRetry && <Button size="sm" variant="secondary" icon={<TbRefresh />} onClick={onRetry}>Retry</Button>}
       />
     )

@@ -1,5 +1,5 @@
-// PLAZA OPS — a late-night ops console for an imaginary mall, built only from stareSDK
-// components. It is the test website for the looks (#52, #53): pick Standard, Vaporwave or Vice
+// PLAZA OPS — the night-security console of the Evergreen Galleria, an imaginary two-level mall
+// that opened in 1983, built only from stareSDK components. It is the test website for the looks (#52, #53): pick Standard, Vaporwave or Vice
 // in the header and flip dark/light with the sun/moon button. `?look=` and `?theme=` force a
 // combination without saving it; `#floor?state=loading|empty|error` forces a panel state.
 import '../../../src/styles/global.css'
@@ -16,6 +16,7 @@ import {
   Aesthetic, Button, ClockBadges, DockProvider, PageHeader, SegmentedControl, TabPanel, Tabs, ThemeProvider, ToastProvider,
   useTheme, useToast, type LookName,
 } from '../../../src/index'
+import { MALL } from './data'
 import { FloorView } from './floor'
 import { FeedsView } from './feeds'
 import { TelemetryView } from './telemetry'
@@ -75,7 +76,7 @@ function App() {
     const key = `${route.tab}:${route.state}`
     if (route.state !== 'error' || toasted.current === key) return
     toasted.current = key
-    toast({ variant: 'error', title: 'Back office offline', message: `The ${route.tab} data could not be loaded.` })
+    toast({ variant: 'error', title: 'Back office offline', message: `The ${route.tab} records could not be loaded.` })
   }, [route, toast])
 
   const view = { state: route.state, onRetry: retry }
@@ -90,7 +91,11 @@ function App() {
         center={narrow ? undefined : <ClockBadges clocks={[{ timezone: 'America/New_York', label: 'Mall' }, { timezone: 'UTC', label: 'UTC' }]} />}
         actions={<><LookPicker compact={narrow} /><ThemeToggle /></>}
       >
-        {look === 'vice' && !narrow && <span className="plaza-aesthetic"><Aesthetic tagline="プラザ・オプス">Late night ops</Aesthetic></span>}
+        {!narrow && (
+          <span className="plaza-aesthetic">
+            {look === 'vice' ? <Aesthetic tagline="エバーグリーン">{MALL.name}</Aesthetic> : `${MALL.name} · est. ${MALL.est}`}
+          </span>
+        )}
       </PageHeader>
       <Tabs variant="bar" aria-label="Workspaces" idPrefix={TAB_PREFIX} tabs={TABS} value={route.tab} onChange={(id) => go(id as TabId)} />
       <main style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: narrow ? 'var(--space-md)' : 'var(--space-lg)', marginRight: 'var(--assistant-width, 0px)' }}>
