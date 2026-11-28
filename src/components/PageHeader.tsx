@@ -46,6 +46,7 @@ export function PageHeader({ title, appName, leading, children, center, actions,
 
   const bar = (
     <header
+      className="ui-page-header"
       style={{
         flexShrink: 0,
         width: '100%',
@@ -56,7 +57,7 @@ export function PageHeader({ title, appName, leading, children, center, actions,
         alignItems: 'center',
         columnGap: 'var(--space-md)',
         padding: '0 var(--space-lg)',
-        background: 'var(--color-glass-bg)',
+        background: 'var(--look-header-bg, var(--color-glass-bg))',
         borderBottom: '1px solid var(--color-glass-border)',
         fontFamily: 'var(--font-sans)',
         boxSizing: 'border-box',
@@ -67,7 +68,9 @@ export function PageHeader({ title, appName, leading, children, center, actions,
         {leading}
         {title && (
           <span
+            className="ui-page-header__title"
             style={{
+              fontFamily: 'var(--look-display-font, var(--font-sans))',
               fontSize: 14,
               fontWeight: 600,
               letterSpacing: '0.08em',

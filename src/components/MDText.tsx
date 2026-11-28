@@ -113,7 +113,7 @@ const MERMAID_DEBOUNCE_MS = 400
 const MERMAID_ERROR_CONFIRM_MS = 600
 
 function MermaidBlock({ code }: { code: string }) {
-  const { theme } = useTheme()
+  const { theme, look } = useTheme()
   const [result, setResult] = useState<MermaidResult | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -124,7 +124,7 @@ function MermaidBlock({ code }: { code: string }) {
 
     debounceTimerRef.current = setTimeout(() => {
       debounceTimerRef.current = null
-      renderMermaid(code, theme).then(r => {
+      renderMermaid(code, theme, look).then(r => {
         if (cancelled) return
 
         if (r.ok) {
@@ -166,7 +166,7 @@ function MermaidBlock({ code }: { code: string }) {
         confirmTimerRef.current = null
       }
     }
-  }, [code, theme])
+  }, [code, theme, look])
 
   // Mount a rendered diagram (see mountSvg): its `<style>` gets the page's CSP nonce and its
   // `style` attributes go through CSSOM, which a strict policy allows and innerHTML is not.

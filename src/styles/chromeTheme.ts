@@ -24,6 +24,18 @@
 
 export type ThemeName = 'dark' | 'light'
 
+/**
+ * The look: a whole visual style that comes in both themes (#52). `standard` is the Elite Command
+ * look every app has always had and stays the default; `vaporwave` follows `DESIGN-CONTRACT.md`;
+ * `vice` is vaporwave with every effect turned on and is exempt from the contract (see its
+ * "Vice look" section). A look never changes what `ThemeName` means: dark and light are still
+ * the two modes, and each look has its own dark and light palette.
+ */
+export type LookName = 'standard' | 'vaporwave' | 'vice'
+
+/** Every look, in picker order. */
+export const LOOK_NAMES: readonly LookName[] = ['standard', 'vaporwave', 'vice']
+
 export interface ChromeTheme {
   // === 20 CSS-mirrored scalar fields (19 D-03 tokens + --color-link-hover) ===
   colorBgPrimary: string
@@ -311,7 +323,309 @@ export const LIGHT_THEME: ChromeTheme = {
   basemapFlavor: 'light',
 }
 
-/** Resolve a `ChromeTheme` by name — the one lookup point every non-CSS consumer should use. */
-export function themeFor(name: ThemeName): ChromeTheme {
-  return name === 'light' ? LIGHT_THEME : DARK_THEME
+// === Looks (#52) =================================================================================
+//
+// Each look's dark and light palette. The 21 CSS-mirrored fields are drift-tested against the
+// matching `[data-look="…"][data-theme="…"]` block in global.css by `looks.test.ts`, exactly as
+// DARK_THEME / LIGHT_THEME are against `:root` / `[data-theme="light"]`. Every text, semantic,
+// badge and severity colour clears WCAG AA against every surface it sits on (also gated there);
+// unlike standard dark there are no known gaps to carry.
+//
+// The shadow tokens carry the neon glow: the FIRST rgba() in `shadowDeep` stays the dark drop
+// colour, because SideNav reads it back out as its edge tint.
+
+/** Vaporwave · dark — a 1995 mall at 2 a.m.: indigo night, hot pink, cyan and mint neon. */
+export const VAPORWAVE_DARK: ChromeTheme = {
+  colorBgPrimary: '#1A0B2E',
+  colorBgSecondary: '#211037',
+  colorAccent: '#FF71CE',
+  colorTextPrimary: '#FDF2FF',
+  colorTextSecondary: '#E0BFFF',
+  colorDestructive: '#FF6B8B',
+  colorGlassBg: '#2A1446',
+  colorGlassBorder: '#5B2A86',
+  surfaceLayer2: '#35195A',
+  borderStrong: '#9B5FD6',
+  textMuted: '#BB9BDC',
+  textInverse: '#1A0B2E',
+  brandPrimaryHover: '#FF9BDC',
+  brandPrimaryActive: '#FF4FBF',
+  brandSubtle: 'rgba(255, 113, 206, 0.14)',
+  shadowStandard: '0 4px 12px rgba(5, 0, 15, 0.55), 0 0 14px rgba(255, 113, 206, 0.22)',
+  shadowDeep: '0 12px 32px rgba(5, 0, 15, 0.65), 0 0 28px rgba(1, 205, 254, 0.22)',
+  statusWarning: '#FFFB96',
+  statusSuccess: '#05FFA1',
+  statusInfo: '#01CDFE',
+  colorLinkHover: '#7DE8FF',
+
+  severityRamp: {
+    live: '#5CFFB8',
+    lagging: '#FFE66D',
+    degraded: '#FFB067',
+    stale: '#FF7A9A',
+    offline: '#B4A6CF',
+    gps: '#C99BFF',
+    fallback: '#A5BCEB',
+  },
+
+  landingBasemap: {
+    bg: '#120720',
+    bgCenter: '#1E0D35',
+    land: '#2A1446',
+    landBorder: '#5B2A86',
+    graticule: 'rgba(255,113,206,0.10)',
+    portNode: 'rgba(1,205,254,0.12)',
+  },
+
+  landingTrackBlendMode: 'lighter',
+
+  offlineBasemap: {
+    ocean: '#12062A',
+    countryBorder: '#B967FF',
+    landFill: '#2A1446',
+    landFillOpacity: 0.7,
+    admin1Border: '#6B3FA0',
+  },
+
+  badgeBg: {
+    grey: '#8F7DB0',
+    brand: '#FF71CE',
+    blue: '#01CDFE',
+    success: '#05FFA1',
+    warning: '#FFFB96',
+    danger: '#FF6B8B',
+  },
+
+  reasoningStep: '#B9F8D3',
+
+  spiderfyBoxShadowRgb: [5, 0, 15],
+  spiderfyBoxShadowAlpha: 0.55,
+
+  basemapFlavor: 'dark',
+}
+
+/** Vaporwave · light — a pastel sky: pink-white haze, lavender glass, deep magenta and teal ink. */
+export const VAPORWAVE_LIGHT: ChromeTheme = {
+  colorBgPrimary: '#FFF4FB',
+  colorBgSecondary: '#FCEAF6',
+  colorAccent: '#A3136F',
+  colorTextPrimary: '#2D1048',
+  colorTextSecondary: '#57357A',
+  colorDestructive: '#B81D3C',
+  colorGlassBg: '#F6E3F8',
+  colorGlassBorder: '#E0B3E6',
+  surfaceLayer2: '#EDD3F2',
+  borderStrong: '#9C5BB5',
+  textMuted: '#674889',
+  textInverse: '#FFFFFF',
+  brandPrimaryHover: '#8E0F60',
+  brandPrimaryActive: '#760C50',
+  brandSubtle: 'rgba(163, 19, 111, 0.10)',
+  shadowStandard: '0 4px 14px rgba(90, 30, 110, 0.14), 0 0 12px rgba(255, 113, 206, 0.18)',
+  shadowDeep: '0 12px 32px rgba(90, 30, 110, 0.20), 0 0 24px rgba(1, 205, 254, 0.18)',
+  statusWarning: '#825300',
+  statusSuccess: '#0A7350',
+  statusInfo: '#0B6A9E',
+  colorLinkHover: '#074E75',
+
+  severityRamp: {
+    live: '#11703F',
+    lagging: '#715400',
+    degraded: '#9A3F08',
+    stale: '#AE1339',
+    offline: '#5A4E6E',
+    gps: '#7322C2',
+    fallback: '#46557A',
+  },
+
+  landingBasemap: {
+    bg: '#FFF1FA',
+    bgCenter: '#FFF9FD',
+    land: '#F3D9EF',
+    landBorder: '#D6A6DC',
+    graticule: 'rgba(163,19,111,0.08)',
+    portNode: 'rgba(11,106,158,0.10)',
+  },
+
+  landingTrackBlendMode: 'source-over',
+
+  offlineBasemap: {
+    ocean: '#E9F6FF',
+    countryBorder: '#B07AC8',
+    landFill: '#F7D9EE',
+    landFillOpacity: 0.85,
+    admin1Border: '#CDA2DC',
+  },
+
+  badgeBg: {
+    grey: '#675681',
+    brand: '#A3136F',
+    blue: '#0B6A9E',
+    success: '#0A7350',
+    warning: '#825300',
+    danger: '#B81D3C',
+  },
+
+  reasoningStep: '#3E6A0B',
+
+  spiderfyBoxShadowRgb: [90, 30, 110],
+  spiderfyBoxShadowAlpha: 0.14,
+
+  basemapFlavor: 'light',
+}
+
+/** Vice · dark — midnight Miami: near-black violet, hot coral-pink, electric cyan, VHS glow. */
+export const VICE_DARK: ChromeTheme = {
+  colorBgPrimary: '#0D0221',
+  colorBgSecondary: '#14052E',
+  colorAccent: '#FF3E8A',
+  colorTextPrimary: '#FFF0FA',
+  colorTextSecondary: '#F5C6FF',
+  colorDestructive: '#FF6A4D',
+  colorGlassBg: '#1D0A3B',
+  colorGlassBorder: '#6A1B7A',
+  surfaceLayer2: '#2A0F52',
+  borderStrong: '#D9349B',
+  textMuted: '#CDA4EC',
+  textInverse: '#0D0221',
+  brandPrimaryHover: '#FF6FA6',
+  brandPrimaryActive: '#FF2A7A',
+  brandSubtle: 'rgba(255, 62, 138, 0.16)',
+  shadowStandard: '0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 62, 138, 0.35)',
+  shadowDeep: '0 12px 32px rgba(0, 0, 0, 0.7), 0 0 32px rgba(45, 226, 230, 0.32)',
+  statusWarning: '#FFD319',
+  statusSuccess: '#2DFFB3',
+  statusInfo: '#2DE2E6',
+  colorLinkHover: '#8FF3F5',
+
+  severityRamp: {
+    live: '#7DFFC9',
+    lagging: '#FFE45C',
+    degraded: '#FF9F43',
+    stale: '#FF5E86',
+    offline: '#AD9BC9',
+    gps: '#C77DFF',
+    fallback: '#9EC1F0',
+  },
+
+  landingBasemap: {
+    bg: '#07010F',
+    bgCenter: '#14052E',
+    land: '#1D0A3B',
+    landBorder: '#6A1B7A',
+    graticule: 'rgba(255,62,138,0.14)',
+    portNode: 'rgba(45,226,230,0.16)',
+  },
+
+  landingTrackBlendMode: 'lighter',
+
+  offlineBasemap: {
+    ocean: '#07010F',
+    countryBorder: '#FF3E8A',
+    landFill: '#1D0A3B',
+    landFillOpacity: 0.75,
+    admin1Border: '#7A2A8F',
+  },
+
+  badgeBg: {
+    grey: '#9583B8',
+    brand: '#FF3E8A',
+    blue: '#2DE2E6',
+    success: '#2DFFB3',
+    warning: '#FFD319',
+    danger: '#FF6A4D',
+  },
+
+  reasoningStep: '#C6FF6B',
+
+  spiderfyBoxShadowRgb: [0, 0, 0],
+  spiderfyBoxShadowAlpha: 0.6,
+
+  basemapFlavor: 'dark',
+}
+
+/** Vice · light — daytime Vice: peach-white sky, Miami pink, sea-foam teal, same VHS effects. */
+export const VICE_LIGHT: ChromeTheme = {
+  colorBgPrimary: '#FFF8F1',
+  colorBgSecondary: '#FFEFE8',
+  colorAccent: '#B3125A',
+  colorTextPrimary: '#25103A',
+  colorTextSecondary: '#5A2E5E',
+  colorDestructive: '#B32D10',
+  colorGlassBg: '#FDE6EE',
+  colorGlassBorder: '#F0B2C9',
+  surfaceLayer2: '#F6D2E0',
+  borderStrong: '#C2185B',
+  textMuted: '#6D3C6B',
+  textInverse: '#FFFFFF',
+  brandPrimaryHover: '#9A0F4D',
+  brandPrimaryActive: '#800C40',
+  brandSubtle: 'rgba(179, 18, 90, 0.10)',
+  shadowStandard: '0 4px 14px rgba(120, 30, 70, 0.16), 0 0 14px rgba(255, 62, 138, 0.22)',
+  shadowDeep: '0 12px 32px rgba(120, 30, 70, 0.22), 0 0 28px rgba(0, 191, 179, 0.24)',
+  statusWarning: '#7F5200',
+  statusSuccess: '#00704F',
+  statusInfo: '#00687A',
+  colorLinkHover: '#004C59',
+
+  severityRamp: {
+    live: '#0C6B3E',
+    lagging: '#6F5000',
+    degraded: '#9A3B00',
+    stale: '#A6102F',
+    offline: '#5E4F63',
+    gps: '#7A1FB8',
+    fallback: '#3F5A78',
+  },
+
+  landingBasemap: {
+    bg: '#FFF4EA',
+    bgCenter: '#FFFBF6',
+    land: '#FCDDE6',
+    landBorder: '#EBA6BF',
+    graticule: 'rgba(179,18,90,0.08)',
+    portNode: 'rgba(0,104,122,0.10)',
+  },
+
+  landingTrackBlendMode: 'source-over',
+
+  offlineBasemap: {
+    ocean: '#DDF7F3',
+    countryBorder: '#D0628F',
+    landFill: '#FFE3D6',
+    landFillOpacity: 0.9,
+    admin1Border: '#EBA6BF',
+  },
+
+  badgeBg: {
+    grey: '#6E5874',
+    brand: '#B3125A',
+    blue: '#00687A',
+    success: '#00704F',
+    warning: '#7F5200',
+    danger: '#B32D10',
+  },
+
+  reasoningStep: '#3B6A00',
+
+  spiderfyBoxShadowRgb: [120, 30, 70],
+  spiderfyBoxShadowAlpha: 0.16,
+
+  basemapFlavor: 'light',
+}
+
+/** Every look's dark and light palette, keyed `[look][theme]`. */
+export const LOOK_THEMES: Readonly<Record<LookName, Readonly<Record<ThemeName, ChromeTheme>>>> = {
+  standard: { dark: DARK_THEME, light: LIGHT_THEME },
+  vaporwave: { dark: VAPORWAVE_DARK, light: VAPORWAVE_LIGHT },
+  vice: { dark: VICE_DARK, light: VICE_LIGHT },
+}
+
+/**
+ * Resolve a `ChromeTheme` by theme and look — the one lookup point every non-CSS consumer should
+ * use. `look` defaults to `standard`, so `themeFor('dark')` / `themeFor('light')` are unchanged.
+ */
+export function themeFor(name: ThemeName, look: LookName = 'standard'): ChromeTheme {
+  const byTheme = LOOK_THEMES[look] ?? LOOK_THEMES.standard
+  return name === 'light' ? byTheme.light : byTheme.dark
 }
