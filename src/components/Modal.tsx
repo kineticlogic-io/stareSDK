@@ -128,6 +128,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
       >
         <motion.div
           ref={dialogRef}
+          className="ui-modal"
           style={{
             ...(box
               ? {
@@ -141,7 +142,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
               : { width }),
             maxWidth: 'calc(100vw - 32px)',
             maxHeight: 'calc(100vh - 96px)',
-            background: 'var(--color-glass-bg)',
+            background: 'var(--look-glass-bg, var(--color-glass-bg))',
             border: '1px solid var(--color-glass-border)',
             borderRadius: 8,
             fontFamily: 'var(--font-sans)',
@@ -157,6 +158,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
         >
           {/* Title bar */}
           <div
+            className="ui-modal__header"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -167,6 +169,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
             }}
           >
             <div
+              className="ui-modal__title"
               style={{
                 flex: 1,
                 fontSize: 13,
@@ -174,7 +177,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
                 color: 'var(--color-accent)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                fontFamily: 'var(--font-mono)',
+                fontFamily: 'var(--look-display-font, var(--font-mono))',
               }}
             >
               {title}

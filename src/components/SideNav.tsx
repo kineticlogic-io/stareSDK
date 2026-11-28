@@ -97,8 +97,8 @@ export function SideNav({
 }: SideNavProps) {
   const id = useId()
   const { setPanel, offsetFor } = useDock()
-  const { theme } = useTheme()
-  const shadowTint = shadowTintFrom(themeFor(theme).shadowDeep)
+  const { theme, look } = useTheme()
+  const shadowTint = shadowTintFrom(themeFor(theme, look).shadowDeep)
 
   const isLeft = side === 'left'
 
@@ -177,6 +177,7 @@ export function SideNav({
 
   return createPortal(
     <aside
+      className="ui-side-nav"
       aria-label={ariaLabel}
       aria-hidden={!open}
       style={{

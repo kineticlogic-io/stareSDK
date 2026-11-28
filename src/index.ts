@@ -5,6 +5,7 @@
 
 // Components
 export * from './components/AdminModal.js'
+export * from './components/Aesthetic.js'
 export * from './components/AppCard.js'
 export * from './components/AssistantButton.js'
 export * from './components/Avatar.js'
@@ -74,6 +75,7 @@ export * from './components/RangeSlider.js'
 export * from './components/ZoomRangeSlider.js'
 
 // Helpers
+export * from './components/Aesthetic.helpers.js'
 export * from './components/CollapsiblePanel.helpers.js'
 export * from './components/KeyValueTree.helpers.js'
 export * from './components/SortableList.helpers.js'

@@ -2,7 +2,14 @@
  * @module ThemeContext
  *
  * Owns the resolved chrome theme ('dark' | 'light') and paints it onto
- * `<html data-theme>` (Phase 89 Light Mode, plan 02, D-06/D-07/D-08).
+ * `<html data-theme>` (Phase 89 Light Mode, plan 02, D-06/D-07/D-08), and the look
+ * ('standard' | 'vaporwave' | 'vice', #52) onto `<html data-look>`.
+ *
+ * LOOKS (#52) are a second, independent setting with the same contract as the theme: `look`,
+ * `setLook(next)` (paint only) and `commitLook(next)` (paint and persist to the `look`
+ * localStorage key, validated against the exact three-value allowlist, falling back to
+ * 'standard'). Nothing about `theme` changes: an app that never touches the look gets
+ * `data-look="standard"`, which renders exactly as before.
  *
  * Consumer contract:
  * - `useTheme()` returns `{ theme, setTheme, commitTheme }`.
@@ -28,11 +35,12 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ThemeName } from '../styles/chromeTheme.js'
+import type { LookName, ThemeName } from '../styles/chromeTheme.js'
 import { themeFor } from '../styles/chromeTheme.js'
 import { ThemeCtx } from './useTheme.js'
 
 const STORAGE_KEY = 'theme'
+const LOOK_STORAGE_KEY = 'look'
 
 /** T-89-03/T-89-04: the ONE validation gate the mirror must pass through before it reaches the
  * DOM. Anything outside this exact two-value allowlist (null, '', 'system', 'LIGHT', a hostile
@@ -61,6 +69,29 @@ function writeMirror(next: ThemeName): void {
   }
 }
 
+/** The look's validation gate — same rules as `isValidTheme`: the stored string is untrusted, and
+ * anything outside the exact three-value allowlist resolves to 'standard'. */
+function isValidLook(value: string | null): value is LookName {
+  return value === 'standard' || value === 'vaporwave' || value === 'vice'
+}
+
+function readLookMirror(): LookName {
+  try {
+    const raw = window.localStorage.getItem(LOOK_STORAGE_KEY)
+    return isValidLook(raw) ? raw : 'standard'
+  } catch {
+    return 'standard'
+  }
+}
+
+function writeLookMirror(next: LookName): void {
+  try {
+    window.localStorage.setItem(LOOK_STORAGE_KEY, next)
+  } catch {
+    // Same as writeMirror: the paint still succeeds, only persistence is lost.
+  }
+}
+
 export interface ThemeContextValue {
   /** The currently PAINTED theme. */
   theme: ThemeName
@@ -68,10 +99,17 @@ export interface ThemeContextValue {
   setTheme: (next: ThemeName) => void
   /** Paints AND writes the localStorage mirror. */
   commitTheme: (next: ThemeName) => void
+  /** The currently PAINTED look (#52). 'standard' unless something chose another. */
+  look: LookName
+  /** Live preview — paints the look, does not persist it. */
+  setLook: (next: LookName) => void
+  /** Paints the look AND writes it to the `look` localStorage key. */
+  commitLook: (next: LookName) => void
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeName>(() => readMirror())
+  const [look, setLookState] = useState<LookName>(() => readLookMirror())
 
   // D-08: instant attribute swap on every state change — the CSS engine re-themes the ~1,137
   // existing var(--color-*) call sites for free the instant this attribute changes.
@@ -79,12 +117,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
+  useEffect(() => {
+    document.documentElement.dataset.look = look
+  }, [look])
+
   // Keep the browser chrome's theme-color meta in sync with the active background so mobile
   // Safari/Chrome status-bar tinting matches the painted theme once React has mounted.
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', themeFor(theme).colorBgPrimary)
-  }, [theme])
+    if (meta) meta.setAttribute('content', themeFor(theme, look).colorBgPrimary)
+  }, [theme, look])
 
   const setTheme = useCallback((next: ThemeName) => {
     setThemeState(next)
@@ -95,9 +137,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     writeMirror(next)
   }, [])
 
+  const setLook = useCallback((next: LookName) => {
+    if (isValidLook(next)) setLookState(next)
+  }, [])
+
+  const commitLook = useCallback((next: LookName) => {
+    if (!isValidLook(next)) return
+    setLookState(next)
+    writeLookMirror(next)
+  }, [])
+
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, setTheme, commitTheme }),
-    [theme, setTheme, commitTheme]
+    () => ({ theme, setTheme, commitTheme, look, setLook, commitLook }),
+    [theme, setTheme, commitTheme, look, setLook, commitLook]
   )
 
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>

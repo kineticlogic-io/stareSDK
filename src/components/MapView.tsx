@@ -210,8 +210,8 @@ export function MapView({
   'aria-label': ariaLabel,
   style,
 }: MapViewProps) {
-  const { theme } = useTheme()
-  const palette = themeFor(theme)
+  const { theme, look } = useTheme()
+  const palette = themeFor(theme, look)
   const host = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
   const [ready, setReady] = useState(false)

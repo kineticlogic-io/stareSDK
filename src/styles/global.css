@@ -183,6 +183,470 @@
   --color-link-hover: #15399E;
 }
 
+/* ============================================================================
+   Looks (#52) — standard, vaporwave and vice, each in dark and light
+   ----------------------------------------------------------------------------
+   `<html data-look="standard|vaporwave|vice" data-theme="dark|light">`. The look is a second
+   setting beside the theme; it never changes what `data-theme` means.
+
+   HOW A LOOK APPLIES. Every block below declares the same token set:
+     - every token that differs between themes or looks (the 21 chromeTheme.ts-mirrored colours,
+       --wiki-code-border, --intel-*, the three font stacks, color-scheme), and
+     - every `--look-*` hook. Components read hooks as `var(--look-x, <their standard value>)`,
+       so where a hook is unset they render exactly as they always have. Standard sets every hook
+       to `initial` (the guaranteed-invalid value), which makes each `var()` take its fallback.
+   Because looks are only tokens, a nested element follows the nearest look by plain custom-
+   property inheritance: no component rule is ever scoped to a look selector.
+
+   SELECTORS. Each block is written for four cases, so nesting works as it does for data-theme:
+     1. `[data-look="X"][data-theme="Y"]`            an element carrying both (normally <html>)
+     2. `:root[data-look="X"]:not([data-theme])`     a page with a look but no theme yet (dark)
+     3. `[data-look="X"] [data-theme="Y"]:not([data-look])`  a nested theme inside look X
+     4. `[data-theme="Y"] [data-look="X"]:not([data-theme])` a nested look inside theme Y
+   Cases 3/4 are one level of nesting; for deeper mixed nesting put both attributes on the
+   element. `looks.test.ts` asserts every block declares the same token set and that each
+   block's colours match its chromeTheme.ts object.
+   ============================================================================ */
+
+/* --- standard · dark: restores the standard values when nested inside another look ---------- */
+[data-look="standard"][data-theme="dark"],
+:root[data-look="standard"]:not([data-theme]),
+[data-look="standard"] [data-theme="dark"]:not([data-look]),
+[data-theme="dark"] [data-look="standard"]:not([data-theme]) {
+  color-scheme: dark;
+  --color-bg-primary: #0B0F14;
+  --color-bg-secondary: #11161D;
+  --color-accent: #0FAF73;
+  --color-text-primary: #E8EEF5;
+  --color-text-secondary: #93A4B8;
+  --color-destructive: #E03C3C;
+  --color-glass-bg: #151C24;
+  --color-glass-border: #263241;
+  --surface-layer-2: #1B2430;
+  --border-strong: #2F3E52;
+  --text-muted: #6E7F93;
+  --text-inverse: #0B0F14;
+  --brand-primary-hover: #14C987;
+  --brand-primary-active: #0B8C5C;
+  --brand-subtle: rgba(15, 175, 115, 0.12);
+  --wiki-code-border: rgba(15, 175, 115, 0.25);
+  --shadow-standard: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --status-warning: #F5A623;
+  --status-success: #1DB954;
+  --status-info: #3B82F6;
+  --color-link-hover: #5B9BFF;
+  --intel-cyan: #1FCFE8;
+  --intel-purple: #7C5CFA;
+  --intel-lime: #9FE870;
+  --intel-heat: #FF6A3D;
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-header: 'Oswald', 'Montserrat', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --look-page-bg: initial;
+  --look-glass-bg: initial;
+  --look-glass-blur: initial;
+  --look-panel-glow: initial;
+  --look-header-bg: initial;
+  --look-header-glow: initial;
+  --look-header-border-image: initial;
+  --look-title-glow: initial;
+  --look-title-animation: initial;
+  --look-display-font: initial;
+  --look-primary-bg: initial;
+  --look-primary-bg-hover: initial;
+  --look-primary-glow: initial;
+  --look-button-bevel: initial;
+  --look-glitch-animation: initial;
+  --look-focus: initial;
+  --look-selection-bg: initial;
+  --look-selection-fg: initial;
+  --look-scrollbar: initial;
+  --look-scene-display: initial;
+  --look-sky: initial;
+  --look-scene-image: initial;
+  --look-scene-far: initial;
+  --look-horizon: initial;
+  --look-scene-animation: initial;
+  --look-floor-bg: initial;
+  --look-floor-line: initial;
+  --look-grid-animation: initial;
+  --look-crt-display: initial;
+  --look-scanline: initial;
+  --look-vignette: initial;
+  --look-crt-animation: initial;
+  --look-noise-display: initial;
+  --look-chrome-display: initial;
+  --look-titlebar-bg: initial;
+  --look-bevel: initial;
+}
+
+/* --- standard · light ------------------------------------------------------------------------ */
+[data-look="standard"][data-theme="light"],
+[data-look="standard"] [data-theme="light"]:not([data-look]),
+[data-theme="light"] [data-look="standard"]:not([data-theme]) {
+  color-scheme: light;
+  --color-bg-primary: #F8F7F6;
+  --color-bg-secondary: #F1EFEC;
+  --color-accent: #0A6440;
+  --color-text-primary: #1B232B;
+  --color-text-secondary: #4B6072;
+  --color-destructive: #C62F2F;
+  --color-glass-bg: #E9E6E2;
+  --color-glass-border: #C4B9A5;
+  --surface-layer-2: #DCD7D1;
+  --border-strong: #8C7F6B;
+  --text-muted: #52667A;
+  --text-inverse: #FFFFFF;
+  --brand-primary-hover: #085838;
+  --brand-primary-active: #064A2F;
+  --brand-subtle: rgba(15, 175, 115, 0.16);
+  --wiki-code-border: rgba(10, 100, 64, 0.25);
+  --shadow-standard: 0 4px 12px rgba(23, 21, 15, 0.10);
+  --shadow-deep: 0 12px 32px rgba(23, 21, 15, 0.16);
+  --status-warning: #9A5A0A;
+  --status-success: #127A3A;
+  --status-info: #1D4ED8;
+  --color-link-hover: #15399E;
+  --intel-cyan: #1FCFE8;
+  --intel-purple: #7C5CFA;
+  --intel-lime: #9FE870;
+  --intel-heat: #FF6A3D;
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-header: 'Oswald', 'Montserrat', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --look-page-bg: initial;
+  --look-glass-bg: initial;
+  --look-glass-blur: initial;
+  --look-panel-glow: initial;
+  --look-header-bg: initial;
+  --look-header-glow: initial;
+  --look-header-border-image: initial;
+  --look-title-glow: initial;
+  --look-title-animation: initial;
+  --look-display-font: initial;
+  --look-primary-bg: initial;
+  --look-primary-bg-hover: initial;
+  --look-primary-glow: initial;
+  --look-button-bevel: initial;
+  --look-glitch-animation: initial;
+  --look-focus: initial;
+  --look-selection-bg: initial;
+  --look-selection-fg: initial;
+  --look-scrollbar: initial;
+  --look-scene-display: initial;
+  --look-sky: initial;
+  --look-scene-image: initial;
+  --look-scene-far: initial;
+  --look-horizon: initial;
+  --look-scene-animation: initial;
+  --look-floor-bg: initial;
+  --look-floor-line: initial;
+  --look-grid-animation: initial;
+  --look-crt-display: initial;
+  --look-scanline: initial;
+  --look-vignette: initial;
+  --look-crt-animation: initial;
+  --look-noise-display: initial;
+  --look-chrome-display: initial;
+  --look-titlebar-bg: initial;
+  --look-bevel: initial;
+}
+
+/* --- vaporwave · dark — a 1995 mall at 2 a.m. (within DESIGN-CONTRACT.md) -------------------
+   Display and mono faces are named, never fetched: load Audiowide and Share Tech Mono yourself
+   for the full look; without them the stacks fall back to the standard faces. */
+[data-look="vaporwave"][data-theme="dark"],
+:root[data-look="vaporwave"]:not([data-theme]),
+[data-look="vaporwave"] [data-theme="dark"]:not([data-look]),
+[data-theme="dark"] [data-look="vaporwave"]:not([data-theme]) {
+  color-scheme: dark;
+  --color-bg-primary: #1A0B2E;
+  --color-bg-secondary: #211037;
+  --color-accent: #FF71CE;
+  --color-text-primary: #FDF2FF;
+  --color-text-secondary: #E0BFFF;
+  --color-destructive: #FF6B8B;
+  --color-glass-bg: #2A1446;
+  --color-glass-border: #5B2A86;
+  --surface-layer-2: #35195A;
+  --border-strong: #9B5FD6;
+  --text-muted: #BB9BDC;
+  --text-inverse: #1A0B2E;
+  --brand-primary-hover: #FF9BDC;
+  --brand-primary-active: #FF4FBF;
+  --brand-subtle: rgba(255, 113, 206, 0.14);
+  --wiki-code-border: rgba(255, 113, 206, 0.30);
+  --shadow-standard: 0 4px 12px rgba(5, 0, 15, 0.55), 0 0 14px rgba(255, 113, 206, 0.22);
+  --shadow-deep: 0 12px 32px rgba(5, 0, 15, 0.65), 0 0 28px rgba(1, 205, 254, 0.22);
+  --status-warning: #FFFB96;
+  --status-success: #05FFA1;
+  --status-info: #01CDFE;
+  --color-link-hover: #7DE8FF;
+  --intel-cyan: #01CDFE;
+  --intel-purple: #B967FF;
+  --intel-lime: #05FFA1;
+  --intel-heat: #FF9A5C;
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-header: 'Audiowide', 'Oswald', 'Montserrat', sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --look-page-bg: transparent;
+  --look-glass-bg: rgba(42, 20, 70, 0.86);
+  --look-glass-blur: blur(8px) saturate(1.3);
+  --look-panel-glow: 0 0 0 1px rgba(255, 113, 206, 0.18), 0 0 18px rgba(185, 103, 255, 0.22), 0 6px 20px rgba(5, 0, 15, 0.5);
+  --look-header-bg: linear-gradient(90deg, rgba(26, 11, 46, 0.92), rgba(53, 25, 90, 0.92) 50%, rgba(26, 11, 46, 0.92));
+  --look-header-glow: 0 0 22px rgba(255, 113, 206, 0.35);
+  --look-header-border-image: linear-gradient(90deg, #01CDFE, #FF71CE 35%, #FFB067 65%, #B967FF) 1;
+  --look-title-glow: 0 0 6px rgba(255, 113, 206, 0.75), 0 0 16px rgba(255, 113, 206, 0.45);
+  --look-title-animation: none;
+  --look-display-font: 'Audiowide', 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --look-primary-bg: linear-gradient(100deg, #FF71CE 0%, #FF9A8B 55%, #FFC46B 100%);
+  --look-primary-bg-hover: linear-gradient(100deg, #FF9BDC 0%, #FFB3A6 55%, #FFD68F 100%);
+  --look-primary-glow: 0 0 12px rgba(255, 113, 206, 0.55);
+  --look-button-bevel: none;
+  --look-glitch-animation: none;
+  --look-focus: #01CDFE;
+  --look-selection-bg: #FF71CE;
+  --look-selection-fg: #1A0B2E;
+  --look-scrollbar: #9B5FD6 #1A0B2E;
+  --look-scene-display: block;
+  --look-sky: radial-gradient(circle at 50% calc(70vh - 8vmin), rgba(255, 113, 206, 0.45), transparent 34vmin), linear-gradient(180deg, #120624 0%, #2A0C4E 40%, #7A1F78 64%, #C8459E 70%);
+  --look-scene-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFE36E'/%3E%3Cstop offset='0.55' stop-color='%23FFB067'/%3E%3Cstop offset='1' stop-color='%23FF71CE'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='white'/%3E%3Crect y='50' width='100' height='1.6' fill='black'/%3E%3Crect y='57' width='100' height='2.4' fill='black'/%3E%3Crect y='64' width='100' height='3.2' fill='black'/%3E%3Crect y='71.5' width='100' height='4' fill='black'/%3E%3Crect y='79.5' width='100' height='4.8' fill='black'/%3E%3Crect y='88' width='100' height='5.6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)' mask='url(%23m)'/%3E%3C/svg%3E") 50% calc(70vh - 27vmin) / 38vmin 38vmin no-repeat;
+  --look-scene-far: none;
+  --look-scene-animation: none;
+  --look-floor-bg: linear-gradient(180deg, #1A0B2E, #2A0C4E);
+  --look-floor-line: rgba(255, 113, 206, 0.55);
+  --look-grid-animation: none;
+  --look-crt-display: none;
+  --look-crt-animation: none;
+  --look-noise-display: none;
+  --look-chrome-display: none;
+  --look-titlebar-bg: none;
+  --look-bevel: none;
+  --look-horizon: 70vh;
+  --look-scanline: transparent;
+  --look-vignette: transparent;
+}
+
+/* --- vaporwave · light — a pastel sky ------------------------------------------------------- */
+[data-look="vaporwave"][data-theme="light"],
+[data-look="vaporwave"] [data-theme="light"]:not([data-look]),
+[data-theme="light"] [data-look="vaporwave"]:not([data-theme]) {
+  color-scheme: light;
+  --color-bg-primary: #FFF4FB;
+  --color-bg-secondary: #FCEAF6;
+  --color-accent: #A3136F;
+  --color-text-primary: #2D1048;
+  --color-text-secondary: #57357A;
+  --color-destructive: #B81D3C;
+  --color-glass-bg: #F6E3F8;
+  --color-glass-border: #E0B3E6;
+  --surface-layer-2: #EDD3F2;
+  --border-strong: #9C5BB5;
+  --text-muted: #674889;
+  --text-inverse: #FFFFFF;
+  --brand-primary-hover: #8E0F60;
+  --brand-primary-active: #760C50;
+  --brand-subtle: rgba(163, 19, 111, 0.10);
+  --wiki-code-border: rgba(163, 19, 111, 0.25);
+  --shadow-standard: 0 4px 14px rgba(90, 30, 110, 0.14), 0 0 12px rgba(255, 113, 206, 0.18);
+  --shadow-deep: 0 12px 32px rgba(90, 30, 110, 0.20), 0 0 24px rgba(1, 205, 254, 0.18);
+  --status-warning: #825300;
+  --status-success: #0A7350;
+  --status-info: #0B6A9E;
+  --color-link-hover: #074E75;
+  --intel-cyan: #0A7FA8;
+  --intel-purple: #7B2FD0;
+  --intel-lime: #0A8A55;
+  --intel-heat: #C2410C;
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-header: 'Audiowide', 'Oswald', 'Montserrat', sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --look-page-bg: transparent;
+  --look-glass-bg: rgba(246, 227, 248, 0.88);
+  --look-glass-blur: blur(8px) saturate(1.2);
+  --look-panel-glow: 0 0 0 1px rgba(163, 19, 111, 0.10), 0 0 16px rgba(255, 113, 206, 0.22), 0 6px 18px rgba(90, 30, 110, 0.12);
+  --look-header-bg: linear-gradient(90deg, rgba(255, 244, 251, 0.92), rgba(237, 211, 242, 0.92) 50%, rgba(255, 244, 251, 0.92));
+  --look-header-glow: 0 0 18px rgba(255, 113, 206, 0.28);
+  --look-header-border-image: linear-gradient(90deg, #0B6A9E, #A3136F 35%, #E0702A 65%, #7B2FD0) 1;
+  --look-title-glow: 0 0 10px rgba(255, 113, 206, 0.45);
+  --look-title-animation: none;
+  --look-display-font: 'Audiowide', 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --look-primary-bg: linear-gradient(100deg, #A3136F 0%, #8A1A86 55%, #6B22B0 100%);
+  --look-primary-bg-hover: linear-gradient(100deg, #8E0F60 0%, #761573 55%, #5A1C96 100%);
+  --look-primary-glow: 0 0 12px rgba(255, 113, 206, 0.45);
+  --look-button-bevel: none;
+  --look-glitch-animation: none;
+  --look-focus: #0B6A9E;
+  --look-selection-bg: #A3136F;
+  --look-selection-fg: #FFFFFF;
+  --look-scrollbar: #9C5BB5 #FCEAF6;
+  --look-scene-display: block;
+  --look-sky: radial-gradient(circle at 50% calc(70vh - 8vmin), rgba(255, 143, 207, 0.45), transparent 34vmin), linear-gradient(180deg, #CDEBFF 0%, #F3E1FF 38%, #FFD1EC 60%, #FFB8DE 70%);
+  --look-scene-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF6A8'/%3E%3Cstop offset='0.55' stop-color='%23FFC48A'/%3E%3Cstop offset='1' stop-color='%23FF8FCF'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='white'/%3E%3Crect y='50' width='100' height='1.6' fill='black'/%3E%3Crect y='57' width='100' height='2.4' fill='black'/%3E%3Crect y='64' width='100' height='3.2' fill='black'/%3E%3Crect y='71.5' width='100' height='4' fill='black'/%3E%3Crect y='79.5' width='100' height='4.8' fill='black'/%3E%3Crect y='88' width='100' height='5.6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)' mask='url(%23m)'/%3E%3C/svg%3E") 50% calc(70vh - 27vmin) / 38vmin 38vmin no-repeat;
+  --look-scene-far: none;
+  --look-scene-animation: none;
+  --look-floor-bg: linear-gradient(180deg, #FFE6F5, #F3E1FF);
+  --look-floor-line: rgba(163, 19, 111, 0.35);
+  --look-grid-animation: none;
+  --look-crt-display: none;
+  --look-crt-animation: none;
+  --look-noise-display: none;
+  --look-chrome-display: none;
+  --look-titlebar-bg: none;
+  --look-bevel: none;
+  --look-horizon: 70vh;
+  --look-scanline: transparent;
+  --look-vignette: transparent;
+}
+
+/* --- vice · dark — midnight Miami. EXEMPT from DESIGN-CONTRACT.md (its "Vice look" section):
+   decorative motion, the CRT/VHS layer, RGB-split titles and Win95 window chrome. Every
+   animation stops under prefers-reduced-motion (see the look effects section below). ---------- */
+[data-look="vice"][data-theme="dark"],
+:root[data-look="vice"]:not([data-theme]),
+[data-look="vice"] [data-theme="dark"]:not([data-look]),
+[data-theme="dark"] [data-look="vice"]:not([data-theme]) {
+  color-scheme: dark;
+  --color-bg-primary: #0D0221;
+  --color-bg-secondary: #14052E;
+  --color-accent: #FF3E8A;
+  --color-text-primary: #FFF0FA;
+  --color-text-secondary: #F5C6FF;
+  --color-destructive: #FF6A4D;
+  --color-glass-bg: #1D0A3B;
+  --color-glass-border: #6A1B7A;
+  --surface-layer-2: #2A0F52;
+  --border-strong: #D9349B;
+  --text-muted: #CDA4EC;
+  --text-inverse: #0D0221;
+  --brand-primary-hover: #FF6FA6;
+  --brand-primary-active: #FF2A7A;
+  --brand-subtle: rgba(255, 62, 138, 0.16);
+  --wiki-code-border: rgba(255, 62, 138, 0.35);
+  --shadow-standard: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 62, 138, 0.35);
+  --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 32px rgba(45, 226, 230, 0.32);
+  --status-warning: #FFD319;
+  --status-success: #2DFFB3;
+  --status-info: #2DE2E6;
+  --color-link-hover: #8FF3F5;
+  --intel-cyan: #2DE2E6;
+  --intel-purple: #C77DFF;
+  --intel-lime: #C6FF6B;
+  --intel-heat: #FF9F43;
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-header: 'Monoton', 'Audiowide', 'Oswald', sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --look-page-bg: transparent;
+  --look-glass-bg: rgba(29, 10, 59, 0.84);
+  --look-glass-blur: blur(6px) saturate(1.5);
+  --look-panel-glow: 0 0 0 1px rgba(255, 62, 138, 0.35), 0 0 22px rgba(255, 62, 138, 0.30), 0 0 44px rgba(45, 226, 230, 0.14);
+  --look-header-bg: linear-gradient(90deg, rgba(13, 2, 33, 0.94), rgba(42, 15, 82, 0.94) 50%, rgba(13, 2, 33, 0.94));
+  --look-header-glow: 0 0 26px rgba(255, 62, 138, 0.5), 0 0 60px rgba(45, 226, 230, 0.18);
+  --look-header-border-image: linear-gradient(90deg, #2DE2E6, #FF3E8A 30%, #FF9F43 60%, #FFD319 80%, #C77DFF) 1;
+  --look-title-glow: -1.5px 0 rgba(255, 0, 90, 0.7), 1.5px 0 rgba(0, 240, 255, 0.7), 0 0 8px rgba(255, 62, 138, 0.55);
+  --look-title-animation: look-rgb-jitter 4.2s steps(1, end) infinite;
+  --look-display-font: 'Audiowide', 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --look-primary-bg: linear-gradient(100deg, #FF3E8A 0%, #FF7A6B 50%, #FFD319 100%);
+  --look-primary-bg-hover: linear-gradient(100deg, #FF6FA6 0%, #FF9A8A 50%, #FFE05C 100%);
+  --look-primary-glow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 62, 138, 0.6);
+  --look-button-bevel: inset 1px 1px 0 rgba(255, 255, 255, 0.25), inset -1px -1px 0 rgba(0, 0, 0, 0.55);
+  --look-glitch-animation: look-vhs-glitch 0.45s steps(2, end) infinite;
+  --look-focus: #2DE2E6;
+  --look-selection-bg: #2DE2E6;
+  --look-selection-fg: #0D0221;
+  --look-scrollbar: #FF3E8A #14052E;
+  --look-scene-display: block;
+  --look-sky: radial-gradient(circle at 50% calc(68vh - 8vmin), rgba(255, 62, 138, 0.55), transparent 38vmin), linear-gradient(180deg, #05010F 0%, #1A0640 34%, #5B0F6E 56%, #B0127A 68%);
+  --look-scene-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF27A'/%3E%3Cstop offset='0.55' stop-color='%23FF9F43'/%3E%3Cstop offset='1' stop-color='%23FF3E8A'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='white'/%3E%3Crect y='50' width='100' height='1.6' fill='black'/%3E%3Crect y='57' width='100' height='2.4' fill='black'/%3E%3Crect y='64' width='100' height='3.2' fill='black'/%3E%3Crect y='71.5' width='100' height='4' fill='black'/%3E%3Crect y='79.5' width='100' height='4.8' fill='black'/%3E%3Crect y='88' width='100' height='5.6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)' mask='url(%23m)'/%3E%3C/svg%3E") 50% calc(68vh - 27vmin) / 38vmin 38vmin no-repeat;
+  --look-scene-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='%230D0221'%3E%3Cpolygon points='0,100 0,62 9,48 15,58 24,30 33,52 40,44 47,70 47,100'/%3E%3Cpolygon points='53,100 53,72 60,46 68,58 76,26 84,50 90,40 100,60 100,100'/%3E%3C/g%3E%3Cg fill='none' stroke='%232DE2E6' stroke-width='0.6' vector-effect='non-scaling-stroke'%3E%3Cpolyline points='0,62 9,48 15,58 24,30 33,52 40,44 47,70'/%3E%3Cpolyline points='53,72 60,46 68,58 76,26 84,50 90,40 100,60'/%3E%3C/g%3E%3Cg fill='none' stroke='%232DE2E6' stroke-width='0.3' opacity='0.6'%3E%3Cpolyline points='24,30 26,100'/%3E%3Cpolyline points='24,30 18,100'/%3E%3Cpolyline points='76,26 74,100'/%3E%3Cpolyline points='76,26 82,100'/%3E%3Cpolyline points='9,48 6,100'/%3E%3Cpolyline points='90,40 93,100'/%3E%3C/g%3E%3C/svg%3E") 50% calc(68vh - 16vh) / 100% 16vh no-repeat;
+  --look-scene-animation: look-sun-pulse 6s ease-in-out infinite alternate;
+  --look-floor-bg: linear-gradient(180deg, #14052E, #2A0F52);
+  --look-floor-line: rgba(45, 226, 230, 0.75);
+  --look-grid-animation: look-grid-scroll 1.4s linear infinite;
+  --look-crt-display: block;
+  --look-crt-animation: look-crt-flicker 7s steps(1, end) infinite;
+  --look-noise-display: block;
+  --look-chrome-display: block;
+  --look-titlebar-bg: linear-gradient(90deg, #2A0F52, #14052E 70%);
+  --look-bevel: inset 1px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 0 rgba(0, 0, 0, 0.6);
+  --look-horizon: 68vh;
+  --look-scanline: rgba(0, 0, 0, 0.16);
+  --look-vignette: rgba(0, 0, 0, 0.3);
+}
+
+/* --- vice · light — daytime Vice: peach sky, sea-foam grid, the same VHS effects ------------- */
+[data-look="vice"][data-theme="light"],
+[data-look="vice"] [data-theme="light"]:not([data-look]),
+[data-theme="light"] [data-look="vice"]:not([data-theme]) {
+  color-scheme: light;
+  --color-bg-primary: #FFF8F1;
+  --color-bg-secondary: #FFEFE8;
+  --color-accent: #B3125A;
+  --color-text-primary: #25103A;
+  --color-text-secondary: #5A2E5E;
+  --color-destructive: #B32D10;
+  --color-glass-bg: #FDE6EE;
+  --color-glass-border: #F0B2C9;
+  --surface-layer-2: #F6D2E0;
+  --border-strong: #C2185B;
+  --text-muted: #6D3C6B;
+  --text-inverse: #FFFFFF;
+  --brand-primary-hover: #9A0F4D;
+  --brand-primary-active: #800C40;
+  --brand-subtle: rgba(179, 18, 90, 0.10);
+  --wiki-code-border: rgba(179, 18, 90, 0.25);
+  --shadow-standard: 0 4px 14px rgba(120, 30, 70, 0.16), 0 0 14px rgba(255, 62, 138, 0.22);
+  --shadow-deep: 0 12px 32px rgba(120, 30, 70, 0.22), 0 0 28px rgba(0, 191, 179, 0.24);
+  --status-warning: #7F5200;
+  --status-success: #00704F;
+  --status-info: #00687A;
+  --color-link-hover: #004C59;
+  --intel-cyan: #00798C;
+  --intel-purple: #7A1FB8;
+  --intel-lime: #3B7A00;
+  --intel-heat: #C2410C;
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --font-header: 'Monoton', 'Audiowide', 'Oswald', sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --look-page-bg: transparent;
+  --look-glass-bg: rgba(253, 230, 238, 0.86);
+  --look-glass-blur: blur(6px) saturate(1.3);
+  --look-panel-glow: 0 0 0 1px rgba(179, 18, 90, 0.22), 0 0 18px rgba(255, 62, 138, 0.25), 0 0 36px rgba(0, 191, 179, 0.18);
+  --look-header-bg: linear-gradient(90deg, rgba(255, 248, 241, 0.94), rgba(246, 210, 224, 0.94) 50%, rgba(255, 248, 241, 0.94));
+  --look-header-glow: 0 0 22px rgba(255, 62, 138, 0.3), 0 0 50px rgba(0, 191, 179, 0.18);
+  --look-header-border-image: linear-gradient(90deg, #00A6A6, #B3125A 30%, #E0702A 60%, #E0A800 80%, #7A1FB8) 1;
+  --look-title-glow: -1px 0 rgba(255, 0, 90, 0.45), 1px 0 rgba(0, 200, 210, 0.5), 0 0 10px rgba(255, 62, 138, 0.3);
+  --look-title-animation: look-rgb-jitter 4.2s steps(1, end) infinite;
+  --look-display-font: 'Audiowide', 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --look-primary-bg: linear-gradient(100deg, #B3125A 0%, #A8327A 50%, #7A1FB8 100%);
+  --look-primary-bg-hover: linear-gradient(100deg, #9A0F4D 0%, #8E2A68 50%, #651A99 100%);
+  --look-primary-glow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(60, 0, 30, 0.45), 0 0 14px rgba(255, 62, 138, 0.45);
+  --look-button-bevel: inset 1px 1px 0 rgba(255, 255, 255, 0.85), inset -1px -1px 0 rgba(120, 30, 70, 0.35);
+  --look-glitch-animation: look-vhs-glitch 0.45s steps(2, end) infinite;
+  --look-focus: #00687A;
+  --look-selection-bg: #00687A;
+  --look-selection-fg: #FFFFFF;
+  --look-scrollbar: #C2185B #FFEFE8;
+  --look-scene-display: block;
+  --look-sky: radial-gradient(circle at 50% calc(66vh - 8vmin), rgba(255, 160, 138, 0.55), transparent 38vmin), linear-gradient(180deg, #8FE3F0 0%, #CDF3F2 30%, #FFE3CF 54%, #FFB3A1 66%);
+  --look-scene-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFBD6'/%3E%3Cstop offset='0.55' stop-color='%23FFC46B'/%3E%3Cstop offset='1' stop-color='%23FF6FA6'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='white'/%3E%3Crect y='50' width='100' height='1.6' fill='black'/%3E%3Crect y='57' width='100' height='2.4' fill='black'/%3E%3Crect y='64' width='100' height='3.2' fill='black'/%3E%3Crect y='71.5' width='100' height='4' fill='black'/%3E%3Crect y='79.5' width='100' height='4.8' fill='black'/%3E%3Crect y='88' width='100' height='5.6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)' mask='url(%23m)'/%3E%3C/svg%3E") 50% calc(66vh - 27vmin) / 38vmin 38vmin no-repeat;
+  --look-scene-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='%23FFD9C7'%3E%3Cpolygon points='0,100 0,62 9,48 15,58 24,30 33,52 40,44 47,70 47,100'/%3E%3Cpolygon points='53,100 53,72 60,46 68,58 76,26 84,50 90,40 100,60 100,100'/%3E%3C/g%3E%3Cg fill='none' stroke='%2300A6A6' stroke-width='0.6' vector-effect='non-scaling-stroke'%3E%3Cpolyline points='0,62 9,48 15,58 24,30 33,52 40,44 47,70'/%3E%3Cpolyline points='53,72 60,46 68,58 76,26 84,50 90,40 100,60'/%3E%3C/g%3E%3Cg fill='none' stroke='%2300A6A6' stroke-width='0.3' opacity='0.6'%3E%3Cpolyline points='24,30 26,100'/%3E%3Cpolyline points='24,30 18,100'/%3E%3Cpolyline points='76,26 74,100'/%3E%3Cpolyline points='76,26 82,100'/%3E%3Cpolyline points='9,48 6,100'/%3E%3Cpolyline points='90,40 93,100'/%3E%3C/g%3E%3C/svg%3E") 50% calc(66vh - 16vh) / 100% 16vh no-repeat;
+  --look-scene-animation: look-sun-pulse 6s ease-in-out infinite alternate;
+  --look-floor-bg: linear-gradient(180deg, #FFE9DA, #D9F5F0);
+  --look-floor-line: rgba(0, 150, 160, 0.55);
+  --look-grid-animation: look-grid-scroll 1.4s linear infinite;
+  --look-crt-display: block;
+  --look-crt-animation: look-crt-flicker 7s steps(1, end) infinite;
+  --look-noise-display: block;
+  --look-chrome-display: block;
+  --look-titlebar-bg: linear-gradient(90deg, #F6D2E0, #FDE6EE 70%);
+  --look-bevel: inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset -1px -1px 0 rgba(120, 30, 70, 0.3);
+  --look-horizon: 66vh;
+  --look-scanline: rgba(120, 30, 70, 0.05);
+  --look-vignette: rgba(120, 30, 70, 0.12);
+}
+
 * { box-sizing: border-box; }
 
 /* ============================================================================
@@ -535,13 +999,13 @@ body {
 /* ui/Toggle (D-20/D-21) — keyboard-only focus ring. Inline styles can't express a
    pseudo-class selector, so the focus-visible ring lives in this scoped class rule. */
 .ui-toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
 /* ui/RadioGroup (0.2.15) — the same keyboard-only focus ring on each native radio. */
 .ui-radio:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
@@ -551,7 +1015,7 @@ body {
    :focus-visible. The ring rotates with the arrow, which is correct — it hugs the graphic it
    belongs to. */
 .vantage-north-arrow:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
@@ -708,7 +1172,7 @@ body {
 
 /* Disclosure — keyboard-only focus ring on the header button. */
 .ui-disclosure__toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -724,12 +1188,12 @@ body {
   opacity: 1;
 }
 .ui-key-value-tree__copy:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 1px;
   border-radius: var(--radius-sm);
 }
 .ui-key-value-tree__row[role='treeitem']:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: -2px;
 }
 
@@ -740,11 +1204,11 @@ body {
   background: var(--color-glass-bg);
 }
 .ui-data-table__row--interactive:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: -2px;
 }
 .ui-data-table__sort:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -761,7 +1225,7 @@ body {
   background: var(--border-strong);
 }
 .ui-data-table__resize:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: -2px;
 }
 /* Row selection checkboxes (selection, 0.2.9): the brand colour is the checked affordance, with
@@ -776,13 +1240,13 @@ body {
   cursor: default;
 }
 .ui-data-table__select:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
 /* stareSDK Tabs (2026-09-25). Keyboard focus ring for tab buttons. */
 .ui-tabs__tab:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
@@ -792,7 +1256,7 @@ body {
 
 /* stareSDK Stepper (2026-09-25). Focus ring for steps the caller lets the user jump back to. */
 .ui-stepper__step:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -827,13 +1291,13 @@ body {
   background: var(--color-glass-bg);
 }
 .ui-search-input__clear:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: -2px;
 }
 
 /* stareSDK SegmentedControl (0.2.25). Keyboard focus ring on each option. */
 .ui-segmented__option:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
@@ -851,7 +1315,7 @@ body {
 }
 .ui-item-card--interactive:focus-visible,
 .ui-person-card--interactive:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 .ui-item-card__icon-button:hover {
@@ -861,7 +1325,7 @@ body {
 .ui-item-card__icon-button:focus-visible,
 .ui-item-card__tag:focus-visible,
 .ui-person-card__skill:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
@@ -875,7 +1339,7 @@ body {
   color: var(--color-accent) !important;
 }
 .ui-person-chip--interactive:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
@@ -888,7 +1352,7 @@ body {
   color: var(--color-accent) !important;
 }
 .ui-breadcrumbs__link:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 
@@ -905,7 +1369,7 @@ body {
 }
 .ui-timeline__entry:focus-visible,
 .ui-timeline__plot:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--look-focus, var(--color-accent));
   outline-offset: 2px;
 }
 .ui-timeline__plot:focus-visible {
@@ -916,4 +1380,199 @@ body {
   .ui-timeline__mark {
     transition: none;
   }
+}
+
+/* ============================================================================
+   Look effects (#52)
+   ----------------------------------------------------------------------------
+   Every rule here reads a `--look-*` hook with a fallback that is exactly what standard renders,
+   and standard leaves every hook unset (`initial`), so none of these rules changes standard by a
+   pixel. They are deliberately NOT scoped to `[data-look=…]`: tokens inherit, so a panel inside a
+   nested `data-look="standard"` region falls back correctly where a scoped rule would leak.
+
+   Class hooks: .ui-button(--primary), .ui-page-header(__title), .ui-panel(__header, __title),
+   .ui-tabs--bar, .ui-modal(__header, __title), .ui-popover, .ui-side-nav.
+   ============================================================================ */
+
+/* Native chrome: selection and scrollbars. `::selection` is scoped to the two looks that set it
+   (an unset `::selection` background would wipe the browser's own highlight in standard). */
+html {
+  scrollbar-color: var(--look-scrollbar, auto);
+}
+[data-look="vaporwave"] ::selection,
+[data-look="vice"] ::selection {
+  background: var(--look-selection-bg);
+  color: var(--look-selection-fg);
+}
+
+/* Glass surfaces: blur what shows through the translucent look glass, glow at the edge. */
+.ui-panel,
+.ui-tabs--bar,
+.ui-modal {
+  box-shadow: var(--look-panel-glow, none);
+  backdrop-filter: var(--look-glass-blur, none);
+}
+.ui-page-header {
+  box-shadow: var(--look-header-glow, none);
+  border-image: var(--look-header-border-image, none);
+  backdrop-filter: var(--look-glass-blur, none);
+}
+
+/* Titles: neon glow (vaporwave), RGB split (vice). */
+.ui-page-header__title,
+.ui-panel__title,
+.ui-modal__title {
+  text-shadow: var(--look-title-glow, none);
+}
+.ui-page-header__title {
+  animation: var(--look-title-animation, none);
+}
+.ui-tabs__tab[aria-selected="true"] {
+  text-shadow: var(--look-title-glow, none);
+}
+
+/* Buttons: the sunset fill and glow for primary (its background comes from the inline
+   `--look-primary-bg` hook); vice's bevel for the rest and its VHS glitch on hover. */
+.ui-button {
+  box-shadow: var(--look-button-bevel, none);
+}
+.ui-button--primary {
+  box-shadow: var(--look-primary-glow, none);
+}
+.ui-button--primary:not(:disabled):hover {
+  animation: var(--look-glitch-animation, none);
+}
+
+/* Vice window chrome: a title-bar gradient on panel and dialog headers, three decorative
+   min / max / close nubs on panel headers (empty pseudo-content, never focusable or announced;
+   a panel has no real close control for them to be confused with). */
+.ui-panel__header,
+.ui-modal__header {
+  background: var(--look-titlebar-bg, none);
+}
+.ui-panel__header::after {
+  content: '';
+  display: var(--look-chrome-display, none);
+  flex-shrink: 0;
+  width: 46px;
+  height: 14px;
+  background:
+    linear-gradient(var(--color-glass-bg), var(--color-glass-bg)) 0 0 / 14px 14px no-repeat,
+    linear-gradient(var(--color-glass-bg), var(--color-glass-bg)) 16px 0 / 14px 14px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 32px 0 / 14px 14px no-repeat;
+  box-shadow: var(--look-bevel, none);
+  border: 1px solid var(--border-strong);
+  border-left: 0;
+  border-right: 0;
+}
+
+/* The scene behind the page: sky, sliced sun and a perspective grid floor. Shown only by looks
+   (`--look-scene-display`); visible where the app's root paints `var(--look-page-bg, …)`, which
+   looks set transparent. Fixed, behind everything, never interactive. */
+body::before,
+body::after {
+  content: '';
+  display: var(--look-scene-display, none);
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  inset: 0;
+  background:
+    var(--look-scene-far, none),
+    var(--look-scene-image, none),
+    var(--look-sky, none);
+  animation: var(--look-scene-animation, none);
+}
+body::after {
+  left: -50vw;
+  right: -50vw;
+  top: var(--look-horizon, 70vh);
+  height: 60vh;
+  background-color: var(--color-bg-primary);
+  background-image:
+    linear-gradient(var(--look-floor-line, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, var(--look-floor-line, transparent) 2px, transparent 2px),
+    var(--look-floor-bg, none);
+  background-size: 64px 64px, 64px 64px, 100% 100%;
+  background-position: 0 0, 50% 0, 0 0;
+  transform-origin: 50% 0;
+  transform: perspective(36vh) rotateX(62deg);
+  animation: var(--look-grid-animation, none);
+}
+
+/* Vice's CRT / VHS layer over everything: scanlines plus a slow flicker (html::after) and film
+   grain (html::before). Never interactive; gone under prefers-reduced-motion except the static
+   scanlines. */
+html::before,
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+html::before {
+  inset: -10%;
+  display: var(--look-noise-display, none);
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: look-grain 0.6s steps(3, end) infinite;
+}
+html::after {
+  display: var(--look-crt-display, none);
+  background:
+    repeating-linear-gradient(180deg, var(--look-scanline, transparent) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, var(--look-vignette, transparent) 100%);
+  animation: var(--look-crt-animation, none);
+}
+
+@keyframes look-grid-scroll {
+  from { background-position: 0 0, 50% 0, 0 0; }
+  to { background-position: 0 64px, 50% 0, 0 0; }
+}
+@keyframes look-sun-pulse {
+  from { filter: saturate(1) brightness(1); }
+  to { filter: saturate(1.25) brightness(1.08); }
+}
+@keyframes look-crt-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.82; }
+  42% { opacity: 1; }
+  77% { opacity: 0.9; }
+  78% { opacity: 1; }
+}
+@keyframes look-grain {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-3%, 2%); }
+  66% { transform: translate(2%, -3%); }
+}
+@keyframes look-rgb-jitter {
+  0%, 92%, 100% { transform: translate(0, 0); filter: none; }
+  93% { transform: translate(-2px, 0) skewX(-6deg); filter: hue-rotate(40deg); }
+  95% { transform: translate(2px, 0); filter: hue-rotate(-40deg); }
+  97% { transform: translate(-1px, 1px) skewX(4deg); }
+}
+@keyframes look-vhs-glitch {
+  0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+  50% { transform: translate(-1px, 1px) skewX(-4deg); filter: hue-rotate(25deg) saturate(1.4); }
+  100% { transform: translate(1px, 0); filter: hue-rotate(-20deg); }
+}
+
+/* Every look animation stops for anyone who asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html::before,
+  html::after,
+  body::before,
+  body::after,
+  .ui-page-header__title,
+  .ui-button--primary:not(:disabled):hover {
+    animation: none !important;
+  }
+}
+
+/* Aesthetic (#52): the fullwidth text picks up the title glow in vice. */
+.ui-aesthetic__text {
+  text-shadow: var(--look-title-glow, none);
 }

@@ -62,8 +62,8 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
   }
 
   return (
-    <div style={{
-      background: 'var(--color-glass-bg)',
+    <div className="ui-panel" style={{
+      background: 'var(--look-glass-bg, var(--color-glass-bg))',
       border: '1px solid var(--color-glass-border)',
       borderRadius: 8,
       overflow: 'hidden',
@@ -74,6 +74,7 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
     }}>
       {/* The whole row toggles on click; the title is the keyboard and screen-reader control. */}
       <div
+        className="ui-panel__header"
         onClick={toggle}
         style={{
           flexShrink: 0,
@@ -89,6 +90,7 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
         }}
       >
         <span
+          className="ui-panel__title"
           role="button"
           tabIndex={0}
           aria-expanded={open}
@@ -104,7 +106,7 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
             minWidth: 0,
             textAlign: 'left',
             color: 'var(--color-accent)',
-            fontFamily: 'var(--font-sans)',
+            fontFamily: 'var(--look-display-font, var(--font-sans))',
             fontSize: 12,
             fontWeight: 600,
             letterSpacing: '0.08em',

@@ -15,7 +15,7 @@
  * `no-restricted-syntax`) is not allowlisted for this file and must not be. All theme colors
  * come from `chromeTheme.ts`'s `themeFor()` scalars.
  */
-import { themeFor, type ThemeName } from '../styles/chromeTheme.js'
+import { themeFor, type LookName, type ThemeName } from '../styles/chromeTheme.js'
 import { withCspNonce } from '../csp/cspNonce.js'
 
 export type MermaidResult = { ok: true; svg: string } | { ok: false; message: string }
@@ -31,10 +31,10 @@ let renderCounter = 0
  * the failure is surfaced in the UI, and a streaming chat transcript would otherwise spam the
  * console on every partially-typed fence.
  */
-export async function renderMermaid(code: string, theme: ThemeName): Promise<MermaidResult> {
+export async function renderMermaid(code: string, theme: ThemeName, look: LookName = 'standard'): Promise<MermaidResult> {
   try {
     const mermaid = (await import('mermaid')).default
-    const t = themeFor(theme)
+    const t = themeFor(theme, look)
 
     // mermaid's config is a GLOBAL, module-singleton — there is no per-render config argument.
     // `initialize()` is therefore called on EVERY invocation, immediately before `render()`, so

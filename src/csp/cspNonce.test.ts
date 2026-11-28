@@ -274,6 +274,7 @@ describe('styles.css', () => {
     for (const selector of ['.wiki-md {', '.wiki-md h1 {', '.wiki-md h2 {', '.wiki-md code {', '.wiki-md pre {', '.wiki-md table {', '.wiki-md blockquote {']) {
       expect(css).toContain(selector)
     }
-    expect(css.match(/--wiki-code-border:/g)?.length).toBe(2)
+    // Declared by the dark and light blocks, and again by each look block (#52): at least twice.
+    expect(css.match(/--wiki-code-border:/g)?.length).toBeGreaterThanOrEqual(2)
   })
 })

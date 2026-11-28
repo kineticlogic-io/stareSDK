@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-look="vaporwave">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLAZA OPS — stareSDK looks</title>
+<meta name="description" content="PLAZA OPS, the night-security console of the Evergreen Galleria, an imaginary 1983 mall: a test website for stareSDK's standard, vaporwave and vice looks, each in dark and light.">
+<meta name="theme-color" content="#1A0B2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231A0B2E'/%3E%3Ccircle cx='16' cy='18' r='9' fill='%23FF71CE'/%3E%3Cpath d='M4 22h24M4 26h24' stroke='%2301CDFE' stroke-width='2'/%3E%3C/svg%3E">
+<!-- This site opts in to the looks' fonts (stareSDK names them but never fetches them). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&family=Audiowide&family=Share+Tech+Mono&family=Monoton&display=swap">
+<script>
+  // Paint the look and theme before first render: `?look=` / `?theme=` in the URL (for
+  // screenshots and shared links), else the saved choice, else vaporwave in the system's mode.
+  (function () {
+    var q = new URLSearchParams(location.search)
+    var t = q.get('theme'), l = q.get('look')
+    try { if (t !== 'dark' && t !== 'light') t = localStorage.getItem('theme') } catch (e) {}
+    try { if (l !== 'standard' && l !== 'vaporwave' && l !== 'vice') l = localStorage.getItem('look') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    if (l !== 'standard' && l !== 'vaporwave' && l !== 'vice') l = 'vaporwave'
+    document.documentElement.dataset.theme = t
+    document.documentElement.dataset.look = l
+  })()
+</script>
+<script type="module" src="./main.tsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>PLAZA OPS needs JavaScript: it is a live demo of stareSDK's components.</noscript>
+</body>
+</html>

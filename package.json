@@ -1,6 +1,6 @@
 {
   "name": "@kineticlogic/staresdk",
-  "version": "0.2.51",
+  "version": "0.2.52",
   "description": "React UI components, theming and design tokens for mission and geospatial applications: the design system behind OpenStare and OpenTrack.",
   "license": "MIT",
   "author": "kineticlogic.io <admin@kineticlogic.io>",
@@ -67,7 +67,9 @@
     "check": "tsc -p tsconfig.json --noEmit && eslint src && vitest run --maxWorkers 2",
     "lint": "eslint src",
     "prepublishOnly": "npm run build",
-    "docs": "vite build --config docs/vite.config.ts"
+    "docs": "vite build --config docs/vite.config.ts",
+    "demo:vaporwave": "vite --config demo/vaporwave/vite.config.ts",
+    "demo:vaporwave:build": "vite build --config demo/vaporwave/vite.config.ts"
   },
   "peerDependencies": {
     "@codemirror/autocomplete": "^6.20.0",

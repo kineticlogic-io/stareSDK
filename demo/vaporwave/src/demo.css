@@ -1,0 +1,27 @@
+/* PLAZA OPS layout helpers. Tokens only (DESIGN-CONTRACT §1.1); every colour comes from the look. */
+
+/* The contract's one split (§2 "Workspace row"): two equal-height panels, --space-md apart,
+   wrapping to one column when either would be narrower than about 420px. */
+.plaza-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+.plaza-row > * {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+/* A label above its control. */
+.plaza-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* Vice's subtitle beside the page title. */
+.plaza-aesthetic {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}

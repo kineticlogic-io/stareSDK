@@ -3,6 +3,7 @@ import { TbX } from 'react-icons/tb'
 import { BADGE_BG } from './badgeTokens.js'
 import { relativeLuminance } from '../internal/color.js'
 import { useTheme } from '../theme/useTheme.js'
+import { themeFor } from '../styles/chromeTheme.js'
 
 /**
  * Standardized pill Badge.
@@ -112,8 +113,9 @@ export function Badge({
   removeDisabled = false,
   style,
 }: BadgeProps) {
-  const { theme } = useTheme()
-  const bg = fill !== undefined && HEX_RE.test(fill) ? fill : BADGE_BG[theme][color]
+  const { theme, look } = useTheme()
+  // BADGE_BG is the standard look's map (unchanged); other looks carry their own badgeBg (#52).
+  const bg = fill !== undefined && HEX_RE.test(fill) ? fill : look === 'standard' ? BADGE_BG[theme][color] : themeFor(theme, look).badgeBg[color]
   return (
     <span
       title={title}

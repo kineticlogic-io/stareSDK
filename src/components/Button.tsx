@@ -26,7 +26,8 @@ const SIZE: Record<ButtonSize, { height: number; fontSize: number; padX: number;
 
 interface VariantColors { bg: string; bgHover: string; fg: string; border: string }
 const VARIANT: Record<ButtonVariant, VariantColors> = {
-  primary: { bg: 'var(--color-accent)', bgHover: 'var(--brand-primary-hover)', fg: 'var(--text-inverse)', border: 'transparent' },
+  // `--look-primary-bg*` (#52): a look's sunset gradient; unset in standard, so the fallback renders.
+  primary: { bg: 'var(--look-primary-bg, var(--color-accent))', bgHover: 'var(--look-primary-bg-hover, var(--brand-primary-hover))', fg: 'var(--text-inverse)', border: 'transparent' },
   secondary: { bg: 'transparent', bgHover: 'var(--color-glass-bg)', fg: 'var(--color-text-primary)', border: 'var(--color-glass-border)' },
   ghost: { bg: 'transparent', bgHover: 'var(--color-glass-bg)', fg: 'var(--color-text-secondary)', border: 'transparent' },
   // eslint-disable-next-line no-restricted-syntax -- PRE-EXISTING theme gap: danger.bgHover/fg literals predate Phase 89 and are pinned to specific hex values, not per-theme tokens — closing this needs a new hover/fg design decision, deferred (see deferred-items.md, same "picking new literal values" deferral pattern as 89-01 KNOWN_DARK_GAPS)
@@ -67,6 +68,7 @@ export function Button({
   type = 'button',
   justify = 'center',
   style,
+  className,
   ...rest
 }: ButtonProps) {
   const [hover, setHover] = useState(false)
@@ -108,6 +110,8 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
+      // Class hooks for the look effects in styles.css (#52); a caller's own class is kept.
+      className={`ui-button ui-button--${variant}${className ? ` ${className}` : ''}`}
       style={css}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

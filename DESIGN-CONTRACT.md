@@ -49,7 +49,7 @@ Every page is a full-height column, top to bottom:
 ```tsx
 <DockProvider>
   <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column',
-                background: 'var(--color-bg-primary)', fontFamily: 'var(--font-sans)' }}>
+                background: 'var(--look-page-bg, var(--color-bg-primary))', fontFamily: 'var(--font-sans)' }}>
     <PageHeader title="OpenTrack" appName="OpenTrack" actions={…} />
     <Tabs variant="bar" aria-label="Workspaces" tabs={…} value={view} onChange={setView} />
     <main style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-lg)',
@@ -159,7 +159,8 @@ Icon-only buttons are `variant="ghost"`, `size="xs"`, and always carry `aria-lab
   `--color-glass-bg` with `--color-glass-border`; inputs `--color-bg-secondary`.
 - **Tables are neutral**: header rows are distinguished by weight, uppercase, letter-spacing and a
   bottom border. No coloured header fill (`--brand-subtle`), no accent header text.
-- Both themes (`data-theme="dark"|"light"`) must work. Test both.
+- Both themes (`data-theme="dark"|"light"`) must work. Test both. If the app offers
+  [looks](#9-looks), test each look in both themes too.
 
 ## 6. Spacing and density
 
@@ -188,3 +189,41 @@ Every interactive element is reachable by keyboard and labelled: `aria-label` on
 buttons, `aria-label` on `Tabs`, `DataTable` and `SideNav`, `Label htmlFor` on inputs. Selection
 in tables is keyboard-operable (`DataTable` does this). Colour is never the only carrier of
 meaning: status badges carry text.
+
+## 9. Looks
+
+A look (`data-look`, `useTheme().look`) is a whole visual style, chosen separately from dark and
+light. It is set by tokens alone: the layout, components and rules above do not change with it.
+
+- **`standard`** is the default and the look everything above describes.
+- **`vaporwave`** follows this contract in full. Its effect comes only from token values: palette,
+  sunset gradient, glow, fonts, glass, and a static sky, sun and grid behind the page. No
+  decorative motion, no glyph affordances, no extra controls, sizing unchanged, WCAG AA throughout.
+  One amendment to §4, for every look: page, panel and dialog titles use the look's display face
+  (`--look-display-font`, Audiowide in `vaporwave` and `vice`) where §4 says sans; in `standard`
+  that token is unset and titles stay sans.
+- **`vice`** is exempt from this contract, as described below.
+
+Paint the page root with `var(--look-page-bg, var(--color-bg-primary))` (§2) so a look's scene
+shows behind the page. Never style for a look directly (no `[data-look=…]` selectors in an app);
+use the tokens, and every look follows.
+
+### The Vice look
+
+`vice` is vaporwave turned all the way up, in both dark and light. It sets these rules aside:
+
+| Rule | What `vice` does instead |
+|---|---|
+| §1.6 compositor-safe motion only, no decorative motion | A scrolling grid floor (it animates `background-position`), a pulsing sun, CRT flicker and film grain, an RGB jitter on the page title, and a VHS glitch on primary buttons while hovered. |
+| §1.3 / §1.5 no unrequested or dead controls | Decorative Win95 window chrome: a title-bar gradient on panel and dialog headers, min/max/close "nubs" on panel headers, bevels on buttons. The nubs are empty pseudo-elements, never focusable or announced, and appear only on panels, which have no real close control to confuse them with. |
+| §4 typography | RGB-split (chromatic aberration) title shadows, display fonts on titles, `Monoton` for `--font-header`, and `Aesthetic` fullwidth text with katakana taglines. |
+| Quiet, static chrome | Neon mountains in the scene, and a scanline, vignette and grain layer over the whole page (never interactive). |
+
+What `vice` still keeps, without exception:
+
+- Every animation stops under `prefers-reduced-motion`.
+- Body text, controls, badges and status colours meet WCAG AA in both modes; focus stays visible.
+- Every colour is a token, so `colorLiteralGate` still holds.
+- Effects are CSS only: no component behaves differently and no new props are required.
+  `Aesthetic` keeps the plain text available to screen readers.
+

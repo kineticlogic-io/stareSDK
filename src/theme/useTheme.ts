@@ -16,6 +16,9 @@ export const ThemeCtx = createContext<ThemeContextValue>({
   theme: 'dark',
   setTheme: () => {},
   commitTheme: () => {},
+  look: 'standard',
+  setLook: () => {},
+  commitLook: () => {},
 })
 
 export function useTheme() {

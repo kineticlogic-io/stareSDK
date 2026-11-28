@@ -89,12 +89,12 @@ function readPalette(el: HTMLElement, series: ChartSeries[]): Palette {
   }
 }
 
-/** Re-render when the app switches theme. */
+/** Re-render when the app switches theme or look. */
 function useThemeVersion(): number {
   const [v, setV] = useState(0)
   useEffect(() => {
     const obs = new MutationObserver(() => setV((n) => n + 1))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-look', 'class'] })
     return () => obs.disconnect()
   }, [])
   return v

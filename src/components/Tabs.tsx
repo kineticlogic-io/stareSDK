@@ -97,6 +97,7 @@ export function Tabs({
     <div
       role="tablist"
       aria-label={ariaLabel}
+      className={bar ? 'ui-tabs ui-tabs--bar' : 'ui-tabs'}
       onKeyDown={move}
       style={{
         display: 'flex',
