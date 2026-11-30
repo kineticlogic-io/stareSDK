@@ -293,6 +293,10 @@ thumbnail, above a row's content), e.g. an `ItemClassificationBar` for the item'
 - `ItemCard` `onOwnerClick` makes the owner a `PersonChip` button whose clicks never reach the
   card's `onClick`; without it the card is unchanged.
 
+0.2.53: a `Facets` option may carry `dividerBefore`, a thin rule (`role="separator"`) drawn above
+it that separates it from the options before it in the same group, for example Private / Cells /
+Public, then a rule, then Shared with me. The option toggles through `onToggle` like the others.
+
 0.2.27: a `Facets` option may carry `subOptions` (with `subLabel`), a second level rendered
 directly beneath that option — not after the whole list — toggled through `onToggleSub` and
 marked from `subSelected`.

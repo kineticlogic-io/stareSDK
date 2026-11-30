@@ -15,6 +15,7 @@
  *   (g) role="group" carries an aria-label matching `label`
  *   (h) subOptions render nested directly beneath their own option, not after the list (0.2.27)
  *   (i) a sub-option toggles through onToggleSub and reads subSelected
+ *   (j) dividerBefore draws one separator directly above its option, and the option still toggles (0.2.53)
  */
 
 import { createRoot } from 'react-dom/client'
@@ -181,5 +182,38 @@ describe('Facets subOptions (0.2.27)', () => {
     expect(onToggleSub).toHaveBeenCalledWith('layer:point')
     expect(onToggle).not.toHaveBeenCalled()
     h.unmount()
+  })
+})
+
+describe('Facets dividerBefore (0.2.53)', () => {
+  const WITH_DIVIDER: FacetOption[] = [
+    { value: 'private', label: 'Private', count: 4 },
+    { value: 'public', label: 'Public', count: 2 },
+    { value: 'mine', label: 'Shared with me', count: 7, dividerBefore: true },
+  ]
+
+  it('draws one separator, directly above its option', () => {
+    const r = renderFacets({ options: WITH_DIVIDER })
+    const separators = r.container.querySelectorAll('[role="separator"]')
+    expect(separators).toHaveLength(1)
+    const next = separators[0].nextElementSibling as HTMLButtonElement
+    expect(next.getAttribute('aria-pressed')).not.toBeNull()
+    expect(next.textContent).toContain('Shared with me')
+    r.unmount()
+  })
+
+  it('draws no separator when no option asks for one', () => {
+    const r = renderFacets()
+    expect(r.container.querySelector('[role="separator"]')).toBeNull()
+    r.unmount()
+  })
+
+  it('the option below the rule toggles through onToggle like the others', () => {
+    const r = renderFacets({ options: WITH_DIVIDER, selected: ['mine'] })
+    const mine = r.options()[2]
+    expect(mine.getAttribute('aria-pressed')).toBe('true')
+    click(mine)
+    expect(r.onToggle).toHaveBeenCalledWith('mine')
+    r.unmount()
   })
 })
