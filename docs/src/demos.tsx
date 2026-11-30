@@ -1274,6 +1274,7 @@ function TreeDemo() {
 function FacetsDemo() {
   const [domain, setDomain] = useState<string[]>(['air'])
   const [owner, setOwner] = useState<string[]>([])
+  const [sharing, setSharing] = useState<string[]>([])
   const flip = (set: (f: (v: string[]) => string[]) => void) => (v: string) => set(s => (s.includes(v) ? s.filter(x => x !== v) : [...s, v]))
   return (
     <div className="grid-2">
@@ -1283,6 +1284,12 @@ function FacetsDemo() {
         options={[
           { value: 'jdoe', label: 'Jane Doe', count: 31, icon: <Avatar size={16} username="jdoe" firstName="Jane" lastName="Doe" /> },
           { value: 'mk', label: 'Marek Kowalski', count: 12, icon: <Avatar size={16} username="mk" firstName="Marek" lastName="Kowalski" /> },
+        ]} />
+      <Facets label="Sharing" selected={sharing} onToggle={flip(setSharing)} onClear={() => setSharing([])}
+        options={[
+          { value: 'private', label: 'Private', count: 18 },
+          { value: 'public', label: 'Public', count: 240 },
+          { value: 'mine', label: 'Shared with me', count: 36, dividerBefore: true },
         ]} />
     </div>
   )

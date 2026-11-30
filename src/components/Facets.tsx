@@ -28,6 +28,10 @@ import type { CSSProperties, ReactNode } from 'react'
  * kinds of a selected type), indented beneath it rather than after the whole list. Sub-options
  * toggle through `onToggleSub` and read their state from `subSelected`; the caller decides when
  * an option carries them (typically only while the option itself is selected).
+ *
+ * `dividerBefore` (0.2.53) on an option draws a thin rule above it, separating it from the options
+ * before it in the same group (e.g. Private / Cells / Public, then a rule, then Shared with me).
+ * The rule is a `role="separator"`; the option still toggles through `onToggle` like any other.
  */
 
 export type FacetsSize = 'sm' | 'md' | 'lg'
@@ -42,6 +46,8 @@ export interface FacetOption {
   subOptions?: FacetOption[]
   /** Accessible name of the nested group (defaults to the option's label). */
   subLabel?: string
+  /** Draws a thin rule above this option, separating it from the options before it (0.2.53). */
+  dividerBefore?: boolean
 }
 
 export interface FacetsProps {
@@ -152,6 +158,12 @@ export function Facets({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {options.map(opt => (
               <div key={opt.value} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {opt.dividerBefore === true && (
+                  <div
+                    role="separator"
+                    style={{ borderTop: '1px solid var(--color-glass-border)', margin: 'var(--space-xs) 0' }}
+                  />
+                )}
                 <OptionButton opt={opt} active={selected.includes(opt.value)} onClick={() => onToggle?.(opt.value)} s={s} />
                 {opt.subOptions != null && opt.subOptions.length > 0 && (
                   <div
