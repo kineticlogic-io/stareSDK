@@ -158,9 +158,6 @@ describe('MDText', () => {
     expect(container.querySelector('svg#m')).not.toBeNull()
     expect(container.querySelector('pre')).toBeNull()
     expect(container.textContent).not.toContain('graph TD')
-    // fix(123-11): the svg host carries `.mermaid-diagram` so global.css's `margin-inline:
-    // auto` rule centers it — a future refactor that drops this class would silently
-    // un-center the diagram.
     expect(container.querySelector('.mermaid-diagram svg#m')).not.toBeNull()
   })
 
@@ -184,6 +181,15 @@ describe('MDText', () => {
     const svg = container.querySelector('.mermaid-diagram svg#m') as SVGSVGElement
     expect(svg.querySelector('style')?.getAttribute('nonce')).toBe('mdtext-nonce')
     expect(svg.style.maxWidth).toBe('80px')
+  })
+
+  it('closes unfinished inline markdown while streaming, and leaves finished text alone', async () => {
+    const { container, rerender, unmount } = await render(<MDText variant="chat" streaming markdown={'A **bold start and [a link'} />)
+    unmountFns.push(unmount)
+    expect(container.querySelector('strong')?.textContent).toBe('bold start and a link')
+    expect(container.querySelector('a')).toBeNull()
+    await rerender(<MDText variant="chat" markdown={'Price is 5 * 3'} />)
+    expect(container.textContent).toBe('Price is 5 * 3')
   })
 
   it('makes no <style> of its own: the .wiki-md rules ship in styles.css', async () => {

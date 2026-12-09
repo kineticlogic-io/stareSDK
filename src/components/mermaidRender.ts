@@ -15,14 +15,62 @@
  * `no-restricted-syntax`) is not allowlisted for this file and must not be. All theme colors
  * come from `chromeTheme.ts`'s `themeFor()` scalars.
  */
-import { themeFor, type LookName, type ThemeName } from '../styles/chromeTheme.js'
+import { themeFor, type ChromeTheme, type LookName, type ThemeName } from '../styles/chromeTheme.js'
 import { withCspNonce } from '../csp/cspNonce.js'
+import { CHART_TONE_ORDER, type ChartTone } from './chartTones.js'
 
 export type MermaidResult = { ok: true; svg: string } | { ok: false; message: string }
 
 // Module-level incrementing counter for mermaid's internal render-id — deliberately NOT
 // React's `useId()`, which emits `:r1:`, not a valid CSS/DOM id for mermaid's internal selectors.
 let renderCounter = 0
+
+/** Each chart tone's colour in a theme: the same series colours `TimeSeriesChart` draws. */
+function toneColor(t: ChromeTheme, tone: ChartTone): string {
+  const colors: Record<ChartTone, string> = {
+    accent: t.colorAccent,
+    info: t.statusInfo,
+    success: t.statusSuccess,
+    warning: t.statusWarning,
+    danger: t.colorDestructive,
+    neutral: t.colorTextSecondary,
+  }
+  return colors[tone]
+}
+
+/** Pie slices and xychart series take the chart tones in order, so a chart's colours are
+ *  distinct and readable in every theme instead of shades of the surface colours. Mermaid has
+ *  twelve pie slots; past six the tones repeat. */
+function chartVariables(t: ChromeTheme): Record<string, unknown> {
+  const series = CHART_TONE_ORDER.map((tone) => toneColor(t, tone))
+  const pie = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`pie${i + 1}`, series[i % series.length]]))
+  return {
+    ...pie,
+    pieStrokeColor: t.colorBgSecondary,
+    pieOuterStrokeColor: t.colorGlassBorder,
+    pieSectionTextColor: t.textInverse,
+    pieTitleTextColor: t.colorTextPrimary,
+    pieLegendTextColor: t.colorTextPrimary,
+    xyChart: {
+      plotColorPalette: series.join(','),
+      backgroundColor: t.colorBgSecondary,
+      titleColor: t.colorTextPrimary,
+      xAxisLabelColor: t.colorTextSecondary,
+      yAxisLabelColor: t.colorTextSecondary,
+      xAxisTitleColor: t.colorTextSecondary,
+      yAxisTitleColor: t.colorTextSecondary,
+      xAxisLineColor: t.colorGlassBorder,
+      yAxisLineColor: t.colorGlassBorder,
+      xAxisTickColor: t.colorGlassBorder,
+      yAxisTickColor: t.colorGlassBorder,
+    },
+  }
+}
+
+/** Diagrams whose text must stay legible: they render at their natural size and the host
+ *  scrolls (`.mermaid-diagram`'s wrapper), instead of shrinking to the host's width. Charts
+ *  (pie, xychart) still fit the host, since they scale without losing their labels. */
+const NATURAL_SIZE = { useMaxWidth: false }
 
 /**
  * Renders `code` (mermaid diagram source) to an SVG string themed for `theme`. Never throws —
@@ -51,8 +99,15 @@ export async function renderMermaid(code: string, theme: ThemeName, look: LookNa
       // Pairs with securityLevel: 'strict' for T-FGU-01 — labels render as SVG <text>, not HTML.
       htmlLabels: false,
       fontFamily: 'var(--font-sans)',
+      flowchart: NATURAL_SIZE,
+      sequence: NATURAL_SIZE,
+      class: NATURAL_SIZE,
+      state: NATURAL_SIZE,
+      er: NATURAL_SIZE,
+      mindmap: NATURAL_SIZE,
       theme: 'base',
       themeVariables: {
+        fontSize: '13px',
         background: t.colorBgSecondary,
         mainBkg: t.colorBgSecondary,
         primaryColor: t.surfaceLayer2,
@@ -62,6 +117,7 @@ export async function renderMermaid(code: string, theme: ThemeName, look: LookNa
         textColor: t.colorTextPrimary,
         secondaryColor: t.brandSubtle,
         tertiaryColor: t.colorBgPrimary,
+        ...chartVariables(t),
       },
     })
 
