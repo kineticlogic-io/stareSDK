@@ -27,6 +27,16 @@ export interface KeyValueNode {
    * part fetched on demand — even though it has no `children`.
    */
   expandable?: boolean
+  /** A heading that groups the rows below it (no value of its own): shown as a neutral caption. */
+  heading?: boolean
+  /** Rows of like records (bands, assets), shown as a table when the row is expanded. */
+  table?: KeyValueTable
+}
+
+/** A table under a row: a header per column and one string per cell. */
+export interface KeyValueTable {
+  columns: string[]
+  rows: string[][]
 }
 
 /** Every case-insensitive occurrence of `lowerQuery` in `text` as `[start, end)` pairs.

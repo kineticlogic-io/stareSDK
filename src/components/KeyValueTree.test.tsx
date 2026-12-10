@@ -150,6 +150,20 @@ describe('KeyValueTree', () => {
     expect(c.querySelectorAll('[aria-label="Version"] .ui-key-value-tree__match').length).toBe(2)
   })
 
+  it('shows a heading row as a caption and a table row as a table when expanded', () => {
+    const nodes: KeyValueNode[] = [
+      { id: 'g', label: 'Electro-optical', heading: true, children: [{ id: 'g.b', label: 'eo:bands', value: '[2]', table: { columns: ['name', 'common_name'], rows: [['B1', 'red'], ['B2', 'green']] } }] },
+    ]
+    const c = render(<Harness nodes={nodes} initial={['g']} />)
+    expect(item(c, 'Electro-optical').style.borderBottom).toContain('1px solid')
+    expect(item(c, 'Electro-optical').textContent).toBe('Electro-optical')
+    expect(c.querySelector('table')).toBeNull()
+    act(() => item(c, 'eo:bands').click())
+    const table = c.querySelector<HTMLTableElement>('table[aria-label="eo:bands"]')!
+    expect(Array.from(table.querySelectorAll('th')).map(th => th.textContent)).toEqual(['name', 'common_name'])
+    expect(table.querySelectorAll('tbody tr').length).toBe(2)
+  })
+
   it('caps the indentation depth', () => {
     let nodes: KeyValueNode[] = [{ id: 'leaf', label: 'Leaf', value: 'x' }]
     const ids: string[] = []
