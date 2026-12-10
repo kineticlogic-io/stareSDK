@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import uPlot from 'uplot'
+import { CHART_TONE_ORDER, type ChartTone } from './chartTones.js'
 
 /**
  * TimeSeriesChart — a compact line chart over time (stareSDK, operator-approved 2026-09-25; first
@@ -14,7 +15,7 @@ import uPlot from 'uplot'
  * Series pick a `tone`, never a colour. uPlot's legend is replaced by a compact token-styled one
  * that shows each series' value under the cursor, or its latest value. The chart adds no controls.
  */
-export type ChartTone = 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'neutral'
+export type { ChartTone } from './chartTones.js'
 
 export interface ChartSeries {
   label: string
@@ -44,11 +45,8 @@ const TONE_TOKEN: Record<ChartTone, string> = {
   neutral: '--color-text-secondary',
 }
 
-/** Tone for the i-th series when it names none: accent first, then distinct status colours. */
-const TONE_ORDER: ChartTone[] = ['accent', 'info', 'warning', 'danger', 'neutral', 'success']
-
 export function toneOf(s: ChartSeries, i: number): ChartTone {
-  return s.tone ?? TONE_ORDER[i % TONE_ORDER.length]
+  return s.tone ?? CHART_TONE_ORDER[i % CHART_TONE_ORDER.length]
 }
 
 /** Compact legend value: 1234 → 1.2k, 0.25 → 0.25, null → —. Exported for tests. */

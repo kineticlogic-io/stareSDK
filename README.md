@@ -29,7 +29,7 @@ The optional views need their own peer dependencies, installed only if you use t
 | `@kineticlogic/staresdk/flow-canvas` | `@xyflow/react` |
 | `@kineticlogic/staresdk/chart` | `uplot` |
 | `@kineticlogic/staresdk/code-editor` | `@codemirror/*` and `@lezer/highlight` |
-| Mermaid diagrams in `Markdown` | `mermaid` |
+| Mermaid diagrams (`MDText`, `MermaidDiagram`) | `mermaid d3-zoom d3-selection` |
 
 ## Usage
 
@@ -128,6 +128,13 @@ empty and error states every view must handle. Read it before building a page.
 
 Added 2026-09-25 from OpenStare's own shell (first consumer: OpenTrack):
 
+- `MDText` — Markdown (GitHub-flavoured, no raw HTML) in one of three prose skins (`wiki`,
+  `chat`, `tool`). Tables keep whole words and scroll sideways when too wide; links use the link
+  colour. `streaming` closes unfinished bold, italics, inline code and links (remend) while a
+  message is still arriving. Each ```mermaid fence renders as a `MermaidDiagram`.
+- `MermaidDiagram` — one Mermaid diagram in a pan-and-zoom view (drag, ctrl/cmd + wheel or pinch,
+  and zoom in, zoom out and fit buttons). It opens at a legible size; charts (pie, xychart) take
+  the same series colours as `TimeSeriesChart`. `renderError` replaces the default inline error.
 - `PageHeader` — the glass page title bar. A portable version of OpenStare's: same bar, grid and
   title styling, rendered in place, with the home button, clock badges, assistant and user chip
   as optional `leading` / `center` / `actions` slots.
@@ -464,11 +471,11 @@ mirroring the same two exceptions in `openstare`:
 
 stareSDK works under a strict policy: `style-src 'self' 'nonce-…'`, with no `'unsafe-inline'`
 ([W3C Content Security Policy Level 3](https://www.w3.org/TR/CSP3/)). Its CSS ships in
-`styles.css`, including MDText's `.wiki-md` prose rules. Only two things make styles at runtime,
+`styles.css`, including MDText's `.wiki-md`, `.chat-md` and `.tool-result-md` prose rules. Only two things make styles at runtime,
 and both take the page's nonce:
 
 - **CodeEditor:** CodeMirror's `<style>` gets it through `EditorView.cspNonce`.
-- **MDText Mermaid diagrams:**
+- **Mermaid diagrams (MDText, `MermaidDiagram`):**
   - While mermaid renders, the `<style>` it makes gets the nonce, and any `style` attribute set
     from script is applied through CSSOM instead.
   - The finished SVG is mounted the same way (`mountSvg`).
@@ -502,9 +509,9 @@ applied. So a page with Mermaid diagrams logs those reports. A page without them
 installed versions rather than getting a second copy bundled in:
 
 `react`, `react-dom`, `react-icons`, `framer-motion`, `@dnd-kit/core`, `@dnd-kit/sortable`,
-`@dnd-kit/utilities`, `react-markdown`, `remark-gfm`, `mdast-util-find-and-replace`, and `mermaid`
-(**optional** — only loaded via a dynamic `import('mermaid')` when `MDText` renders a Mermaid code
-block; omit it entirely if you never render Mermaid diagrams).
+`@dnd-kit/utilities`, `react-markdown`, `remark-gfm`, `remend`, `mdast-util-find-and-replace`, and `mermaid`
+with `d3-zoom` and `d3-selection` (**optional** — only loaded via dynamic imports when a Mermaid
+diagram renders; omit them entirely if you never render Mermaid diagrams).
 
 ## App-shell components (props only)
 
