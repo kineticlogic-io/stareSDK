@@ -81,7 +81,7 @@ function mountNatural(content: HTMLElement, svg: string): DiagramSize | null {
   mountSvg(content, svg)
   const el = content.querySelector('svg')
   const box = el?.viewBox.baseVal
-  if (!el || !box || box.width === 0) return null
+  if (!el || !box || !(box.width > 0 && box.height > 0)) return null
   el.setAttribute('width', String(box.width))
   el.setAttribute('height', String(box.height))
   el.style.maxWidth = 'none'
@@ -89,6 +89,7 @@ function mountNatural(content: HTMLElement, svg: string): DiagramSize | null {
 }
 
 interface ZoomState {
+  host: HTMLDivElement
   selection: Selection<HTMLDivElement, unknown, null, undefined>
   behavior: ZoomBehavior<HTMLDivElement, unknown>
   identity: ZoomTransform
@@ -97,47 +98,87 @@ interface ZoomState {
 
 interface ZoomView {
   height: number | null
+  /** d3-zoom is wired: the view pans and zooms, and its buttons work. */
+  ready: boolean
   zoomBy: (factor: number) => void
   fit: () => void
 }
 
-/** Mounts the rendered diagram and wires d3-zoom: the view transforms `content` inside `host`. */
-function useZoomView(svg: string | null, host: RefObject<HTMLDivElement | null>, content: RefObject<HTMLDivElement | null>): ZoomView {
+interface OpenView {
+  scale: number
+  x: number
+  height: number
+}
+
+/** The view a diagram opens at in a host `hostWidth` wide (0 before layout: natural size). */
+function openView(size: DiagramSize, hostWidth: number): OpenView {
+  const fitWidth = hostWidth > 0 ? hostWidth / size.width : 1
+  const wanted = size.chart ? fitWidth : Math.max(MIN_OPEN_SCALE, fitWidth)
+  const scale = Math.max(SCALE_EXTENT[0], Math.min(1, wanted))
+  return {
+    scale,
+    x: Math.max(0, (hostWidth - size.width * scale) / 2),
+    height: Math.min(MAX_VIEW_HEIGHT, Math.ceil(size.height * scale)),
+  }
+}
+
+/** d3-zoom on `host`, transforming `content`; resolves null when d3 cannot load. */
+async function wireZoom(host: HTMLDivElement, content: HTMLDivElement, size: DiagramSize): Promise<ZoomState | null> {
+  try {
+    const [{ zoom, zoomIdentity }, { select }] = await Promise.all([import('d3-zoom'), import('d3-selection')])
+    const behavior = zoom<HTMLDivElement, unknown>()
+      .scaleExtent(SCALE_EXTENT)
+      // As d3's default filter, except a plain wheel scrolls the page: ctrl/cmd + wheel (and a
+      // trackpad pinch) zooms. Touch events carry no button, so they pan and pinch.
+      .filter((e: MouseEvent) => (e.type === 'wheel' ? e.ctrlKey || e.metaKey : !e.button))
+      .on('zoom', ({ transform }: { transform: ZoomTransform }) => {
+        content.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.k})`
+      })
+    const selection = select(host)
+    selection.call(behavior)
+    return { host, selection, behavior, identity: zoomIdentity, size }
+  } catch {
+    // An app without the optional d3 peers gets the diagram at its opening view and no zoom
+    // buttons (`ready` stays false); there is nothing for the reader to act on.
+    return null
+  }
+}
+
+/** Mounts the rendered diagram and wires d3-zoom. A re-render of the same size (a theme switch,
+ *  a streamed edit) keeps the reader's pan and zoom. */
+function useZoomView(svg: string, host: RefObject<HTMLDivElement | null>, content: RefObject<HTMLDivElement | null>): ZoomView {
   const [height, setHeight] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
   const zoomRef = useRef<ZoomState | null>(null)
+  const lastRef = useRef<{ size: DiagramSize; transform: ZoomTransform } | null>(null)
 
   useEffect(() => {
     const hostEl = host.current
     const contentEl = content.current
-    if (svg === null || !hostEl || !contentEl) return
+    if (!hostEl || !contentEl) return
     let cancelled = false
     const size = mountNatural(contentEl, svg)
     if (!size) return
-    const fitWidth = hostEl.clientWidth / size.width
-    const scale = Math.min(1, size.chart ? fitWidth : Math.max(MIN_OPEN_SCALE, fitWidth))
-    const viewHeight = Math.min(MAX_VIEW_HEIGHT, Math.ceil(size.height * scale))
-    setHeight(viewHeight)
-
-    void Promise.all([import('d3-zoom'), import('d3-selection')]).then(([{ zoom, zoomIdentity }, { select }]) => {
+    const open = openView(size, hostEl.clientWidth)
+    void wireZoom(hostEl, contentEl, size).then((z) => {
       if (cancelled) return
-      const behavior = zoom<HTMLDivElement, unknown>()
-        .scaleExtent(SCALE_EXTENT)
-        // A plain wheel scrolls the page; ctrl/cmd + wheel (and a trackpad pinch) zooms.
-        .filter((e: MouseEvent) => (e.type === 'wheel' ? e.ctrlKey || e.metaKey : e.button === 0))
-        .on('zoom', ({ transform }: { transform: { x: number; y: number; k: number } }) => {
-          contentEl.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.k})`
-        })
-      const selection = select(hostEl)
-      selection.call(behavior)
-      zoomRef.current = { selection, behavior, identity: zoomIdentity, size }
-      const x = Math.max(0, (hostEl.clientWidth - size.width * scale) / 2)
-      behavior.transform(selection, zoomIdentity.translate(x, 0).scale(scale))
+      setHeight(open.height)
+      if (!z) return
+      zoomRef.current = z
+      const last = lastRef.current
+      const kept = last && last.size.width === size.width && last.size.height === size.height ? last.transform : null
+      z.behavior.on('end.keep', ({ transform }: { transform: ZoomTransform }) => {
+        lastRef.current = { size, transform }
+      })
+      z.behavior.transform(z.selection, kept ?? z.identity.translate(open.x, 0).scale(open.scale))
+      setReady(true)
     })
 
     return () => {
       cancelled = true
       zoomRef.current?.selection.on('.zoom', null)
       zoomRef.current = null
+      setReady(false)
     }
   }, [svg, host, content])
 
@@ -148,15 +189,15 @@ function useZoomView(svg: string | null, host: RefObject<HTMLDivElement | null>,
 
   const fit = useCallback(() => {
     const z = zoomRef.current
-    const hostEl = host.current
-    if (!z || !hostEl) return
-    const k = Math.min(hostEl.clientWidth / z.size.width, hostEl.clientHeight / z.size.height)
-    const x = (hostEl.clientWidth - z.size.width * k) / 2
-    const y = (hostEl.clientHeight - z.size.height * k) / 2
+    if (!z) return
+    const { clientWidth, clientHeight } = z.host
+    const k = Math.min(clientWidth / z.size.width, clientHeight / z.size.height)
+    const x = (clientWidth - z.size.width * k) / 2
+    const y = (clientHeight - z.size.height * k) / 2
     z.behavior.transform(z.selection, z.identity.translate(x, y).scale(k))
-  }, [host])
+  }, [])
 
-  return { height, zoomBy, fit }
+  return { height, ready, zoomBy, fit }
 }
 
 const viewStyle: CSSProperties = {
@@ -164,8 +205,6 @@ const viewStyle: CSSProperties = {
   overflow: 'hidden',
   border: '1px solid var(--color-glass-border)',
   borderRadius: 4,
-  cursor: 'grab',
-  touchAction: 'none',
 }
 
 const contentStyle: CSSProperties = { transformOrigin: '0 0', width: 'max-content' }
@@ -174,19 +213,21 @@ const contentStyle: CSSProperties = { transformOrigin: '0 0', width: 'max-conten
 function DiagramView({ svg }: { svg: string }) {
   const host = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
-  const { height, zoomBy, fit } = useZoomView(svg, host, content)
+  const { height, ready, zoomBy, fit } = useZoomView(svg, host, content)
   return (
     <div style={{ margin: '0.6em 0' }}>
-      <div ref={host} role="img" aria-label="Mermaid diagram" className="mermaid-diagram" style={{ ...viewStyle, height: height ?? undefined }}>
+      <div ref={host} role="img" aria-label="Mermaid diagram" className="mermaid-diagram" style={{ ...viewStyle, height: height ?? undefined, cursor: ready ? 'grab' : undefined }}>
         {/* Safe: the SVG comes only from renderMermaid(), whose securityLevel 'strict' and
             htmlLabels false sanitise labels and refuse click/script directives; mountSvg mounts it. */}
         <div ref={content} style={contentStyle} />
       </div>
-      <div role="toolbar" aria-label="View" style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 4 }}>
-        <Button size="xs" variant="secondary" icon={<TbZoomIn />} aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(ZOOM_STEP)} />
-        <Button size="xs" variant="secondary" icon={<TbZoomOut />} aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)} />
-        <Button size="xs" variant="secondary" icon={<TbFocusCentered />} aria-label="Fit to view" title="Fit to view" onClick={fit} />
-      </div>
+      {ready && (
+        <div role="toolbar" aria-label="View" style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 4 }}>
+          <Button size="xs" variant="secondary" icon={<TbZoomIn />} aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(ZOOM_STEP)} />
+          <Button size="xs" variant="secondary" icon={<TbZoomOut />} aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)} />
+          <Button size="xs" variant="secondary" icon={<TbFocusCentered />} aria-label="Fit to view" title="Fit to view" onClick={fit} />
+        </div>
+      )}
     </div>
   )
 }

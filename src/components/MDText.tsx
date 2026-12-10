@@ -14,24 +14,24 @@
  * `rehypePlugins` prop "for convenience" — that reopens the stored-XSS hole this component
  * exists to close across all four call sites at once.
  *
- * D-1 — `variant` is a closed union (`'wiki' | 'chat' | 'tool'`), not a free-form `className`.
+ * `variant` is a closed union (`'wiki' | 'chat' | 'tool'`), not a free-form `className`.
  * The three prose skins are genuinely different (15px serif-ish wiki prose vs 12px chat vs 12px
  * mono tool output) and were tuned by prior UAT rounds; collapsing them into one look would be
  * a visual regression, not a simplification.
  *
- * D-2 — the prose rules for all three classes MDText emits (`.wiki-md`, `.chat-md`,
+ * Styles: the prose rules for all three classes MDText emits (`.wiki-md`, `.chat-md`,
  * `.tool-result-md`) ship in `styles.css` (global.css), not a runtime `<style>`, so a strict
  * content security policy allows them and no consumer carries markdown styles of its own.
  *
- * D-4 — mermaid is loaded lazily; see `mermaidRender.ts`'s header comment for the full
+ * Mermaid is loaded lazily; see `mermaidRender.ts`'s header comment for the full
  * rationale (bundle size + jsdom test isolation). `MermaidDiagram` renders each fence.
  *
- * D-5 — mermaid dispatch happens on the `pre` override, not the `code` override. Overriding
+ * Mermaid dispatch happens on the `pre` override, not the `code` override. Overriding
  * `code` would leave the diagram wrapped in the active skin's `<pre>` (background, border,
  * `overflow-x`), which looks broken. `mermaidPre` inspects its single React child element for a
  * `className` matching `language-mermaid` and swaps the whole block for `<MermaidDiagram>`.
  *
- * D-6 — caller `components` are merged UNDER MDText's `pre` override:
+ * Caller `components` are merged UNDER MDText's `pre` override:
  * `{ ...defaults, ...props.components, pre: mermaidPre }` — a caller can never accidentally
  * disable mermaid dispatch by supplying its own `pre` override. No current caller does.
  */
@@ -75,7 +75,7 @@ function extractText(node: ReactNode): string {
   return ''
 }
 
-/** D-5: inspects the single React child of `<pre>`; if it is a `<code className="language-
+/** Inspects the single React child of `<pre>`; if it is a `<code className="language-
  *  mermaid">` element, dispatches to `<MermaidDiagram>` instead of the default `<pre><code>`. */
 function mermaidPre({ children }: { children?: ReactNode }) {
   const child = Array.isArray(children) ? children[0] : children
@@ -105,7 +105,7 @@ export interface MDTextProps {
   variant?: MDTextVariant
   /** Applied IN ADDITION to `remarkGfm`, which is always first and non-negotiable. */
   remarkPlugins?: PluggableList
-  /** Merged UNDER MDText's own defaults per D-6 — a caller can override `table` but never
+  /** Merged UNDER MDText's own defaults — a caller can override `table` but never
    *  disable the mermaid `pre` dispatcher. */
   components?: Components
   /** True while `markdown` is still arriving: remend closes its unfinished bold, italics, inline

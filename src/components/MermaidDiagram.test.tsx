@@ -24,17 +24,6 @@ async function render(ui: ReactElement) {
   return { container, unmount: () => { act(() => root.unmount()); container.remove() } }
 }
 
-/** jsdom has no SVG layout, so the viewBox the real browser parses is given here. */
-function withViewBox(): void {
-  Object.defineProperty(SVGSVGElement.prototype, 'viewBox', {
-    configurable: true,
-    get(this: SVGSVGElement) {
-      const [, , width, height] = (this.getAttribute('viewBox') ?? '0 0 0 0').split(' ').map(Number)
-      return { baseVal: { x: 0, y: 0, width, height } }
-    },
-  })
-}
-
 async function settle(ms: number) {
   await act(async () => { await vi.advanceTimersByTimeAsync(ms) })
   // The d3-zoom and d3-selection chunks load after the svg mounts.
@@ -53,7 +42,6 @@ describe('MermaidDiagram', () => {
   describe('view', () => {
     it('mounts the diagram at its natural size with zoom in, zoom out and fit controls', async () => {
       vi.useFakeTimers()
-      withViewBox()
       const { container, unmount } = await render(<MermaidDiagram code="flowchart LR; A-->B" />)
       cleanups.push(unmount)
       await settle(DEBOUNCE_MS)
@@ -67,7 +55,6 @@ describe('MermaidDiagram', () => {
 
     it('scales the content with a compositor-safe transform when zoomed in', async () => {
       vi.useFakeTimers()
-      withViewBox()
       const { container, unmount } = await render(<MermaidDiagram code="flowchart LR; A-->B" />)
       cleanups.push(unmount)
       await settle(DEBOUNCE_MS)
@@ -76,6 +63,16 @@ describe('MermaidDiagram', () => {
       await act(async () => { (container.querySelector('[aria-label="Zoom in"]') as HTMLButtonElement).click() })
       expect(content.style.transform).toMatch(/^translate\(.*\) scale\(.*\)$/)
       expect(content.style.transform).not.toBe(before)
+    })
+
+    it('shows no zoom controls when the diagram has no size to zoom', async () => {
+      vi.useFakeTimers()
+      renderMock.mockResolvedValueOnce({ svg: '<svg id="m"><title>diagram</title></svg>' })
+      const { container, unmount } = await render(<MermaidDiagram code="flowchart LR; A-->B" />)
+      cleanups.push(unmount)
+      await settle(DEBOUNCE_MS)
+      expect(container.querySelector('svg#m')).not.toBeNull()
+      expect(container.querySelector('[role="toolbar"]')).toBeNull()
     })
   })
 

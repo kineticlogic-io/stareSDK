@@ -67,10 +67,6 @@ function chartVariables(t: ChromeTheme): Record<string, unknown> {
   }
 }
 
-/** Diagrams whose text must stay legible: they render at their natural size and the host
- *  scrolls (`.mermaid-diagram`'s wrapper), instead of shrinking to the host's width. Charts
- *  (pie, xychart) still fit the host, since they scale without losing their labels. */
-const NATURAL_SIZE = { useMaxWidth: false }
 
 /**
  * Renders `code` (mermaid diagram source) to an SVG string themed for `theme`. Never throws —
@@ -99,12 +95,6 @@ export async function renderMermaid(code: string, theme: ThemeName, look: LookNa
       // Pairs with securityLevel: 'strict' for T-FGU-01 — labels render as SVG <text>, not HTML.
       htmlLabels: false,
       fontFamily: 'var(--font-sans)',
-      flowchart: NATURAL_SIZE,
-      sequence: NATURAL_SIZE,
-      class: NATURAL_SIZE,
-      state: NATURAL_SIZE,
-      er: NATURAL_SIZE,
-      mindmap: NATURAL_SIZE,
       theme: 'base',
       themeVariables: {
         fontSize: '13px',
