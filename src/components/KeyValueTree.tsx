@@ -8,7 +8,8 @@
  *   toggle with its depth. A row expands when it has `children`, a `block`, or is `expandable`
  *   (its body comes from `renderExpanded`, e.g. a part fetched on demand).
  * - **Values.** `label: value`; a row with `interpreted` shows `INTERPRETED (value)`. `muted`
- *   values (absent, sentinel) are dimmed. A `block` shows in a bounded, scrollable monospace box.
+ *   values (absent, sentinel) are dimmed. A `block` shows in a bounded, scrollable monospace box,
+ *   and a `table` in a neutral table. A `heading` row is a caption over the rows it groups.
  * - **Copy.** Each leaf value row reveals a "Copy value" button while the row is hovered or holds
  *   focus (always Tab-reachable); it copies the raw `value`, never the interpreted reading, shows a
  *   confirmed icon for a moment, and announces "Copied" or "Couldn't copy" politely.
@@ -24,7 +25,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { TbChevronRight, TbCopy, TbCopyCheck } from 'react-icons/tb'
 import { keyValueMatchRanges } from './KeyValueTree.helpers.js'
-import type { KeyValueNode } from './KeyValueTree.helpers.js'
+import type { KeyValueNode, KeyValueTable } from './KeyValueTree.helpers.js'
 
 export const KEY_VALUE_INDENT_PX = 10
 export const KEY_VALUE_MAX_INDENT_DEPTH = 5
@@ -91,6 +92,28 @@ const BLOCK_STYLE: CSSProperties = {
   padding: 'var(--space-sm)',
   marginLeft: EXPANDER_WIDTH,
 }
+const HEADING_ROW_STYLE: CSSProperties = { borderBottom: '1px solid var(--color-glass-border)' }
+const HEADING_STYLE: CSSProperties = {
+  fontSize: 10,
+  fontWeight: 600,
+  textTransform: 'uppercase',
+  letterSpacing: '0.08em',
+  color: 'var(--color-text-secondary)',
+}
+const TABLE_STYLE: CSSProperties = { borderCollapse: 'collapse', width: `calc(100% - ${EXPANDER_WIDTH}px)`, marginLeft: EXPANDER_WIDTH }
+const TH_STYLE: CSSProperties = {
+  ...HEADING_STYLE,
+  textAlign: 'left',
+  padding: '4px var(--space-sm) 4px 0',
+  fontFamily: 'var(--font-sans)',
+  borderBottom: '1px solid var(--color-glass-border)',
+}
+const TD_STYLE: CSSProperties = {
+  padding: '4px var(--space-sm) 4px 0',
+  overflowWrap: 'anywhere',
+  verticalAlign: 'top',
+  borderBottom: '1px solid var(--color-glass-border)',
+}
 const COPY_STYLE: CSSProperties = {
   position: 'absolute',
   right: 'var(--space-xs)',
@@ -125,6 +148,55 @@ function highlighted(text: string, lowerQuery: string): ReactNode {
   })
   if (at < text.length) parts.push(text.slice(at))
   return parts
+}
+
+function ValueTable({ label, table }: { label: string; table: KeyValueTable }) {
+  return (
+    <table style={TABLE_STYLE} aria-label={label}>
+      <thead>
+        <tr>
+          {table.columns.map(column => (
+            <th key={column} scope="col" style={TH_STYLE}>
+              {column}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row, r) => (
+          <tr key={r}>
+            {row.map((cell, c) => (
+              <td key={c} style={TD_STYLE}>
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function RowText({ node, lowerQuery }: { node: KeyValueNode; lowerQuery: string }) {
+  if (node.heading) return <span style={HEADING_STYLE}>{highlighted(node.label, lowerQuery)}</span>
+  return (
+    <>
+      <span style={KEY_STYLE}>{highlighted(node.label, lowerQuery)}</span>
+      {node.value !== undefined && (
+        <>
+          <span style={SEPARATOR_STYLE}>: </span>
+          {node.interpreted !== undefined ? (
+            <>
+              <span style={node.muted ? MUTED_STYLE : VALUE_STYLE}>{highlighted(node.interpreted.toUpperCase(), lowerQuery)}</span>
+              <span style={INTERPRETED_STYLE}> ({highlighted(node.value, lowerQuery)})</span>
+            </>
+          ) : (
+            <span style={node.muted ? MUTED_STYLE : VALUE_STYLE}>{highlighted(node.value, lowerQuery)}</span>
+          )}
+        </>
+      )}
+    </>
+  )
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -179,7 +251,7 @@ interface RowProps {
 function Row({ node, depth, tree, lowerQuery }: RowProps) {
   const [hovered, setHovered] = useState(false)
   const children = node.children ?? []
-  const expandable = children.length > 0 || node.block !== undefined || node.expandable === true
+  const expandable = children.length > 0 || node.block !== undefined || node.table !== undefined || node.expandable === true
   const expanded = expandable && tree.expandedIds.has(node.id)
   const copy = (tree.copyValues ?? true) && !expandable && !node.muted && node.value !== undefined
   const toggle = () => {
@@ -207,31 +279,20 @@ function Row({ node, depth, tree, lowerQuery }: RowProps) {
           paddingLeft: Math.min(depth, KEY_VALUE_MAX_INDENT_DEPTH) * KEY_VALUE_INDENT_PX,
           background: hovered && expandable ? 'var(--color-glass-bg)' : 'transparent',
           cursor: expandable ? 'pointer' : 'default',
+          ...(node.heading ? HEADING_ROW_STYLE : null),
         }}
       >
         <span aria-hidden style={{ ...EXPANDER_STYLE, transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)', opacity: expandable ? 1 : 0 }}>
           <TbChevronRight />
         </span>
         <div style={CONTENT_STYLE}>
-          <span style={KEY_STYLE}>{highlighted(node.label, lowerQuery)}</span>
-          {node.value !== undefined && (
-            <>
-              <span style={SEPARATOR_STYLE}>: </span>
-              {node.interpreted !== undefined ? (
-                <>
-                  <span style={node.muted ? MUTED_STYLE : VALUE_STYLE}>{highlighted(node.interpreted.toUpperCase(), lowerQuery)}</span>
-                  <span style={INTERPRETED_STYLE}> ({highlighted(node.value, lowerQuery)})</span>
-                </>
-              ) : (
-                <span style={node.muted ? MUTED_STYLE : VALUE_STYLE}>{highlighted(node.value, lowerQuery)}</span>
-              )}
-            </>
-          )}
+          <RowText node={node} lowerQuery={lowerQuery} />
         </div>
         {copy && <CopyButton value={node.value as string} />}
       </div>
       {expanded && node.block !== undefined && <div style={BLOCK_STYLE}>{node.block}</div>}
-      {expanded && node.block === undefined && children.length === 0 && tree.renderExpanded && tree.renderExpanded(node, depth + 1)}
+      {expanded && node.table !== undefined && <ValueTable label={node.label} table={node.table} />}
+      {expanded && node.block === undefined && node.table === undefined && children.length === 0 && tree.renderExpanded && tree.renderExpanded(node, depth + 1)}
       {expanded && children.length > 0 && (
         <div role="group">
           {children.map(child => (

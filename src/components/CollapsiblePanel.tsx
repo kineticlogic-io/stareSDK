@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { TbChevronUp, TbChevronDown } from 'react-icons/tb'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { readPanelState } from './CollapsiblePanel.helpers.js'
 
 interface Props {
@@ -61,6 +61,22 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
     }
   }
 
+  // Without title-row controls the whole header is the toggle button. With them, the title is,
+  // so no control sits inside another.
+  const toggleControl = {
+    role: 'button',
+    tabIndex: 0,
+    'aria-expanded': open,
+    'aria-label': open ? `Collapse ${title}` : `Expand ${title}`,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        toggle()
+      }
+    },
+  }
+  const rowIsToggle = !actions && !titleActions
+
   return (
     <div className="ui-panel" style={{
       background: 'var(--look-glass-bg, var(--color-glass-bg))',
@@ -72,9 +88,10 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
       flexDirection: 'column',
       ...style,
     }}>
-      {/* The whole row toggles on click; the title is the keyboard and screen-reader control. */}
+      {/* The whole row toggles on click. */}
       <div
         className="ui-panel__header"
+        {...(rowIsToggle ? toggleControl : {})}
         onClick={toggle}
         style={{
           flexShrink: 0,
@@ -91,16 +108,7 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
       >
         <span
           className="ui-panel__title"
-          role="button"
-          tabIndex={0}
-          aria-expanded={open}
-          aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              toggle()
-            }
-          }}
+          {...(rowIsToggle ? {} : toggleControl)}
           style={{
             flex: '0 1 auto',
             minWidth: 0,

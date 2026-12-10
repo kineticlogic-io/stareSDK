@@ -135,6 +135,18 @@ Added 2026-09-25 from OpenStare's own shell (first consumer: OpenTrack):
 - `MermaidDiagram` — one Mermaid diagram in a pan-and-zoom view (drag, ctrl/cmd + wheel or pinch,
   and zoom in, zoom out and fit buttons). It opens at a legible size; charts (pie, xychart) take
   the same series colours as `TimeSeriesChart`. `renderError` replaces the default inline error.
+- `CollapsibleSectionHeader` — the 32px header row of a collapsible section inside a panel:
+  chevron, uppercase label, optional `trailing` controls beside (never inside) the toggle. The
+  caller owns `expanded` and the content.
+- `ContentListFrame` — a searchable content list's page: search box and toolbar, facet rail, the
+  list's loading, error, empty and no-match states, and pagination. With `contentListLayout`'s
+  `GRID_COLUMNS` / `GRID_GAP` for a card grid of fixed-size cards. The app passes its page sizes
+  and result window.
+- `HeaderIconButton` — the page header's square icon button that opens a popover (an app
+  launcher, notifications), at the shared header-control height.
+- `KebabMenu` — a ⋮ actions menu: a ghost icon button and an anchored `Popover` menu whose items
+  the caller renders. Clicks never reach the surrounding row; open state is its own or the
+  caller's.
 - `PageHeader` — the glass page title bar. A portable version of OpenStare's: same bar, grid and
   title styling, rendered in place, with the home button, clock badges, assistant and user chip
   as optional `leading` / `center` / `actions` slots.
@@ -181,7 +193,8 @@ and token rules:
 - `KeyValueTree` (0.2.34) — a read-only, collapsible tree of `key: value` rows for structured
   metadata (file headers, decoded telemetry): caller-owned expansion, an optional interpreted
   reading shown before the raw value, muted absent values, long payloads in a bounded monospace
-  block, rows that expand to caller-rendered content, a per-value copy button (hover or focus,
+  block, `heading` rows that caption a group, `table` rows that expand to a neutral table (bands,
+  assets), rows that expand to caller-rendered content, a per-value copy button (hover or focus,
   copies the raw value), query highlighting, and an indent cap. Its helpers —
   `filterKeyValueTree` (prunes to matches, returns the ancestors to expand),
   `keyValueMatchRanges` and `jsonToKeyValueNodes` — are exported too. Since 0.2.35 its copy
