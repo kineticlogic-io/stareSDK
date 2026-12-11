@@ -212,7 +212,8 @@ and token rules:
   Since 0.2.9, `selection` adds a fixed checkbox column (row boxes + a header all/none/some box)
   for a caller-owned selection, and `onRowClick` receives the modifier keys held.
 - `MultiSelect` — a dropdown of checkboxes; since 0.2.6 optionally an `xs` icon button (`icon`)
-  whose list floats below it (`align`), for toolbars.
+  whose list floats below it (`align`), for toolbars. Since 0.2.56 the field's list floats too, in
+  a `Popover` above `Modal`, instead of pushing the form below it open.
 - `TagInput` — since 0.2.20, free-entry values as removable chips: Enter or comma adds (a pasted
   list is split; since 0.2.21 also a comma typed on a touch keyboard or autofilled, and the
   placeholder shows only while there are no chips), Backspace in the empty input removes the last, each chip has a ×; values are
