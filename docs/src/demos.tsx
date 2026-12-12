@@ -9,7 +9,7 @@ import {
   TbDotsVertical, TbFolderOpen, TbLayoutGrid, TbList, TbLock, TbTable, TbWorld,
 } from 'react-icons/tb'
 import {
-  AdminModal, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
+  AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
   Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, HomeButton, InfoTip,
   Input, ItemCard, ItemClassificationBar, Label, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
@@ -778,6 +778,29 @@ function CollapsiblePanelDemo() {
       <CollapsiblePanel title="Retention" defaultOpen={false}>
         <span>Tracks are kept for 30 days.</span>
       </CollapsiblePanel>
+    </div>
+  )
+}
+
+function AgentActivityDemo() {
+  return (
+    <div style={{ maxWidth: 380 }}>
+      <AgentActivity
+        summary="Asked 2 agents, 3 tool calls"
+        folded={false}
+        agents={[
+          {
+            id: 'gis', name: 'GIS analyst', state: 'working', current: 'Querying features',
+            steps: [
+              { kind: 'call', label: 'Listing layers', detail: '{}' },
+              { kind: 'result', label: 'Listing layers', detail: '{"layers": ["Ports", "Anchorages"]}' },
+              { kind: 'call', label: 'Querying features', detail: '{"layer": "Ports"}' },
+            ],
+            thinking: 'The analyst wants ports near the strait.\nPorts is the layer that holds them.\nQuery it inside the map extent.',
+          },
+          { id: 'tracks', name: 'Track analyst', state: 'done', steps: [{ kind: 'call', label: 'Searching tracks', detail: '{"q": "tanker"}' }] },
+        ]}
+      />
     </div>
   )
 }
@@ -1741,6 +1764,7 @@ export const DEMOS: Record<string, ComponentType> = {
   breadcrumbs: BreadcrumbsDemo,
   tabs: TabsDemo,
   collapsiblepanel: CollapsiblePanelDemo,
+  'agent-activity': AgentActivityDemo,
   disclosure: DisclosureDemo,
   stepper: StepperDemo,
   sidenav: SideNavDemo,

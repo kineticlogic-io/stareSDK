@@ -549,6 +549,9 @@ never depends on a router, an app context, or an API client; the host app keeps 
 - `PageHeader` accepts `portalTarget` to render the bar into an app-shell slot (keeping it full
   width beside docked panels) while an in-flow spacer reserves its footprint.
 - `Disclosure` (inline expander) and `VirtualList` (windowed list) are also here.
+- `AgentActivity` — since 0.2.57, the agents an assistant turn runs, live: a row per agent with its
+  state (Working, Done, Failed) and current step, opening to its steps and the last lines of its
+  streamed thinking; it folds into its `summary` line while the answer streams.
 
 ## Lint
 
