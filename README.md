@@ -214,6 +214,9 @@ and token rules:
 - `MultiSelect` — a dropdown of checkboxes; since 0.2.6 optionally an `xs` icon button (`icon`)
   whose list floats below it (`align`), for toolbars. Since 0.2.56 the field's list floats too, in
   a `Popover` above `Modal`, instead of pushing the form below it open.
+- `Textarea` — since 0.2.59, the multi-line field with `Input`'s look (it shares `ui-input`):
+  `rows` (default 6, resizes vertically), `mono` for text whose line breaks matter, `error`; every
+  other `<textarea>` attribute passes through.
 - `TagInput` — since 0.2.20, free-entry values as removable chips: Enter or comma adds (a pasted
   list is split; since 0.2.21 also a comma typed on a touch keyboard or autofilled, and the
   placeholder shows only while there are no chips), Backspace in the empty input removes the last, each chip has a ×; values are
