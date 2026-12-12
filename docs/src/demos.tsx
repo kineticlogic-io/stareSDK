@@ -7,6 +7,7 @@ import {
   TbGridDots, TbInfoCircle, TbLayersSubtract, TbMap2, TbPencil, TbPhoto, TbPlus, TbPointer, TbPolygon, TbRadar2,
   TbMenu2, TbRefresh, TbRuler2, TbSearch, TbSettings, TbShare, TbTag, TbTool, TbTrash, TbUpload, TbUsers, TbX,
   TbDotsVertical, TbFolderOpen, TbLayoutGrid, TbList, TbLock, TbTable, TbWorld,
+  TbArrowDown,
 } from 'react-icons/tb'
 import {
   AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
@@ -96,6 +97,7 @@ function ButtonDemo() {
         <Button variant="ghost" size="xs" icon={<TbRefresh />} aria-label="Refresh" title="Refresh" />
         <Button variant="secondary" active>Selected</Button>
         <Button variant="primary" disabled>Disabled</Button>
+        <Button variant="secondary" size="sm" floating icon={<TbArrowDown />}>Jump to latest</Button>
       </div>
       <div className="row">
         {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map(s =>
