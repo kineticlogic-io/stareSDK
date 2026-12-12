@@ -1,10 +1,8 @@
 # Fails when npm and GitHub releases disagree: a version on npm without a
 # matching GitHub release (tag on the commit npm built from), or a release that
-# never reached npm. Runs after every publish, on main, and daily.
+# never reached npm. Runs after every publish run and daily.
 name: release-sync
 on:
-  push:
-    branches: [main]
   workflow_run:
     workflows: [publish]
     types: [completed]
