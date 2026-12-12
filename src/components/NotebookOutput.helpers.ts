@@ -12,7 +12,8 @@ export type NotebookOutputData =
   | { output_type: 'execute_result'; execution_count: number | null; data: Record<string, unknown>; metadata: Record<string, unknown> }
   | { output_type: 'error'; ename: string; evalue: string; traceback: string[] }
 
-export const VEGA_LITE_MIMES = ['application/vnd.vegalite.v6+json', 'application/vnd.vegalite.v5+json', 'application/vnd.vegalite.v4+json']
+/** Vega-Lite MIME types, newest first. Altair 6 names v6 `.v6.json`; earlier versions use `+json`. */
+export const VEGA_LITE_MIMES = ['application/vnd.vegalite.v6.json', 'application/vnd.vegalite.v6+json', 'application/vnd.vegalite.v5+json', 'application/vnd.vegalite.v4+json']
 export const GEOJSON_MIME = 'application/geo+json'
 export const TABLE_MIME = 'application/vnd.dataresource+json'
 
