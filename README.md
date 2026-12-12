@@ -552,6 +552,8 @@ never depends on a router, an app context, or an API client; the host app keeps 
 - `AgentActivity` — since 0.2.57, the agents an assistant turn runs, live: a row per agent with its
   state (Working, Done, Failed) and current step, opening to its steps and the last lines of its
   streamed thinking; it folds into its `summary` line while the answer streams.
+  0.2.57 also drops `chromeTheme`'s `reasoningStep` colour, whose only user was the chain
+  `AgentActivity` replaces.
 
 ## Lint
 

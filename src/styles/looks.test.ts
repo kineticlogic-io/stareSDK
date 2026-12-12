@@ -244,7 +244,7 @@ const BORDER = 3
 describe('Look contrast gate (WCAG AA)', () => {
   const surfaces = ['colorBgPrimary', 'colorBgSecondary', 'colorGlassBg'] as const
   for (const [name, t] of NEW) {
-    for (const role of ['colorTextPrimary', 'colorTextSecondary', 'textMuted', 'colorAccent', 'colorDestructive', 'statusWarning', 'statusSuccess', 'statusInfo', 'reasoningStep'] as const) {
+    for (const role of ['colorTextPrimary', 'colorTextSecondary', 'textMuted', 'colorAccent', 'colorDestructive', 'statusWarning', 'statusSuccess', 'statusInfo'] as const) {
       for (const s of surfaces) {
         it(`${name}: ${role} / ${s} >= ${TEXT}:1`, () => {
           expect(contrastRatio(t[role], t[s])).toBeGreaterThanOrEqual(TEXT)
