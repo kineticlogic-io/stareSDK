@@ -3,9 +3,10 @@
  * FGAC #152).
  *
  * The closed control is a button the size of `Select`, summarising the choice ("None", the chosen
- * labels, or "N selected" when they do not fit). Opening it shows the options as checkbox rows
- * directly below the button, in flow rather than floating, so it is never clipped by a scrolling
- * modal body; Escape or a click outside closes it. A `locked` option is shown checked and cannot be
+ * labels, or "N selected" when they do not fit). Opening it shows the options as checkbox rows in
+ * a `Popover` at least as wide as the button, floating over the form below it (portaled, so a
+ * scrolling modal body never clips it, and above `Modal`); Escape closes the list and not the
+ * modal around it, and a press outside closes it. A `locked` option is shown checked and cannot be
  * changed (a value the user may keep but not add or remove).
  *
  * With `icon` (added 0.2.6 for OpenStare's attribute table column chooser, kineticlogic-io/OpenStare#64)
@@ -17,6 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { TbChevronDown } from 'react-icons/tb'
 import { Button } from './Button.js'
+import { Popover } from './Popover.js'
 
 export interface MultiSelectOption {
   value: string
@@ -41,6 +43,10 @@ export interface MultiSelectProps {
 
 /** Beyond this many chosen labels the summary becomes a count. */
 const SUMMARY_LIMIT = 3
+/** The field's list: above `Modal` (5000), like `InfoTip`, since a form in a modal holds it. */
+const LIST_Z = 5100
+/** The tallest the field's list grows before it scrolls. */
+const LIST_MAX_HEIGHT = 220
 
 const triggerStyle: CSSProperties = {
   height: 28,
@@ -61,25 +67,21 @@ const triggerStyle: CSSProperties = {
   textAlign: 'left',
 }
 
-const panelStyle: CSSProperties = {
-  marginTop: 4,
-  maxHeight: 220,
-  overflowY: 'auto',
-  background: 'var(--color-glass-bg)',
-  border: '1px solid var(--color-glass-border)',
-  borderRadius: 4,
-  padding: 'var(--space-xs) 0',
-}
-
-/** Icon mode: the list floats over what is below, above neighbouring chrome. */
-const floatingPanelStyle: CSSProperties = {
+/** Icon mode: the list floats below the button, over what is below and above neighbouring chrome. */
+const iconPanelStyle: CSSProperties = {
   position: 'absolute',
   top: '100%',
   zIndex: 10,
   minWidth: 200,
   maxWidth: 320,
+  marginTop: 4,
+  maxHeight: LIST_MAX_HEIGHT,
+  overflowY: 'auto',
   background: 'var(--color-bg-secondary)',
+  border: '1px solid var(--color-glass-border)',
+  borderRadius: 4,
   boxShadow: 'var(--shadow-standard)',
+  padding: 'var(--space-xs) 0',
 }
 
 const rowStyle: CSSProperties = {
@@ -96,10 +98,13 @@ const rowStyle: CSSProperties = {
 
 export function MultiSelect({ options, value, onChange, ariaLabel, placeholder = 'None', disabled, icon, align = 'left' }: MultiSelectProps) {
   const [open, setOpen] = useState(false)
+  const [fieldWidth, setFieldWidth] = useState(0)
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
 
+  // Icon mode closes itself; the field's Popover closes on its own outside press.
   useEffect(() => {
-    if (!open) return
+    if (!open || !icon) return
     const onPointer = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
     }
@@ -117,7 +122,7 @@ export function MultiSelect({ options, value, onChange, ariaLabel, placeholder =
       document.removeEventListener('pointerdown', onPointer)
       root?.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, icon])
 
   const chosen = options.filter(o => value.includes(o.value))
   const summary =
@@ -130,26 +135,17 @@ export function MultiSelect({ options, value, onChange, ariaLabel, placeholder =
   const toggle = (v: string) =>
     onChange(value.includes(v) ? value.filter(x => x !== v) : [...value, v])
 
-  const list = open && (
-    <div
-      role="listbox"
-      aria-multiselectable="true"
-      aria-label={ariaLabel}
-      style={icon ? { ...panelStyle, ...floatingPanelStyle, [align]: 0 } : panelStyle}
-    >
-      {options.map(o => (
-        <label key={o.value} style={{ ...rowStyle, cursor: o.locked ? 'default' : 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={o.locked || value.includes(o.value)}
-            disabled={o.locked}
-            onChange={() => toggle(o.value)}
-          />
-          {o.label}
-        </label>
-      ))}
-    </div>
-  )
+  const rows = options.map(o => (
+    <label key={o.value} style={{ ...rowStyle, cursor: o.locked ? 'default' : 'pointer' }}>
+      <input
+        type="checkbox"
+        checked={o.locked || value.includes(o.value)}
+        disabled={o.locked}
+        onChange={() => toggle(o.value)}
+      />
+      {o.label}
+    </label>
+  ))
 
   if (icon) {
     return (
@@ -166,7 +162,11 @@ export function MultiSelect({ options, value, onChange, ariaLabel, placeholder =
           disabled={disabled}
           onClick={() => setOpen(o => !o)}
         />
-        {list}
+        {open && (
+          <div role="listbox" aria-multiselectable="true" aria-label={ariaLabel} style={{ ...iconPanelStyle, [align]: 0 }}>
+            {rows}
+          </div>
+        )}
       </div>
     )
   }
@@ -174,12 +174,16 @@ export function MultiSelect({ options, value, onChange, ariaLabel, placeholder =
   return (
     <div ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={disabled}
-        onClick={() => setOpen(o => !o)}
+        onClick={() => {
+          setFieldWidth(triggerRef.current?.offsetWidth ?? 0)
+          setOpen(o => !o)
+        }}
         style={{ ...triggerStyle, opacity: disabled ? 0.5 : 1 }}
       >
         <span
@@ -194,7 +198,31 @@ export function MultiSelect({ options, value, onChange, ariaLabel, placeholder =
         </span>
         <TbChevronDown size={12} aria-hidden />
       </button>
-      {list}
+      <Popover
+        open={open}
+        onClose={() => setOpen(false)}
+        anchorRef={triggerRef}
+        ariaLabel={ariaLabel}
+        gap={4}
+        minWidth={fieldWidth}
+        maxHeight={LIST_MAX_HEIGHT}
+        zIndex={LIST_Z}
+        style={{ padding: 'var(--space-xs) 0', background: 'var(--color-bg-secondary)' }}
+      >
+        <div
+          role="listbox"
+          aria-multiselectable="true"
+          aria-label={ariaLabel}
+          onKeyDown={e => {
+            if (e.key !== 'Escape') return
+            // Close the list, not the modal around it.
+            e.stopPropagation()
+            setOpen(false)
+          }}
+        >
+          {rows}
+        </div>
+      </Popover>
     </div>
   )
 }

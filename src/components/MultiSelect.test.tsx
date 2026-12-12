@@ -53,13 +53,31 @@ function render(props: Partial<MultiSelectProps> & { onChange?: (v: string[]) =>
 const trigger = (c: HTMLElement) => c.querySelector('button[aria-label="Columns"]') as HTMLButtonElement
 
 describe('MultiSelect', () => {
-  it('summarises the choice and opens its list in flow', () => {
+  it('summarises the choice and floats its list over the page, above a modal', () => {
     const c = render({})
     expect(trigger(c).textContent).toContain('Alpha')
     act(() => trigger(c).click())
-    const list = c.querySelector('[role="listbox"]') as HTMLElement
-    expect(list).not.toBeNull()
-    expect(list.style.position).toBe('')
+    expect(c.querySelector('[role="listbox"]')).toBeNull()
+    const list = document.body.querySelector('[role="listbox"][aria-label="Columns"]') as HTMLElement
+    const panel = list.parentElement as HTMLElement
+    expect(panel.style.position).toBe('fixed')
+    expect(Number(panel.style.zIndex)).toBeGreaterThan(5000)
+  })
+
+  it('a field list closes on Escape without the Escape reaching the page', () => {
+    const onPageEscape = vi.fn()
+    document.addEventListener('keydown', onPageEscape)
+    cleanups.push(() => document.removeEventListener('keydown', onPageEscape))
+    const c = render({})
+    act(() => trigger(c).click())
+    const list = document.body.querySelector('[role="listbox"][aria-label="Columns"]') as HTMLElement
+    const bravo = Array.from(list.querySelectorAll('label')).find((l) => l.textContent === 'Bravo')!
+    act(() => {
+      bravo.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(document.body.querySelector('[role="listbox"][aria-label="Columns"]')).toBeNull()
+    expect(onPageEscape).not.toHaveBeenCalled()
+    expect(trigger(c).getAttribute('aria-expanded')).toBe('false')
   })
 
   it('icon mode: an xs icon button, labelled, whose list floats on the chosen edge', () => {
