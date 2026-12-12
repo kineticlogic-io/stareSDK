@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import DOMPurify from 'dompurify'
+import type { StyleSpecification } from 'maplibre-gl'
 import { DataTable } from './DataTable.js'
 import { KeyValueTree } from './KeyValueTree.js'
 import { jsonToKeyValueNodes } from './KeyValueTree.helpers.js'
@@ -34,12 +35,13 @@ import {
  * under the MIME type). Charts run under a strict content-security policy: Vega's expressions
  * are interpreted, never compiled.
  *
- * `outlines` and `tiles` are the map's basemap, as for `MapView`.
+ * `outlines`, `tiles` and `basemap` are the map's basemap, as for `MapView`.
  */
 export interface NotebookOutputProps {
   output: NotebookOutputData
   outlines?: GeoJSON.FeatureCollection | string
   tiles?: MapTiles
+  basemap?: StyleSpecification
 }
 
 const pre: CSSProperties = {
@@ -54,7 +56,7 @@ const pre: CSSProperties = {
 const block: CSSProperties = { borderBottom: '1px solid var(--color-glass-border)', background: 'var(--surface-layer-2)' }
 const captionStyle: CSSProperties = { fontSize: 11, color: 'var(--color-text-secondary)', padding: '4px 12px 8px' }
 
-export function NotebookOutput({ output, outlines, tiles }: NotebookOutputProps) {
+export function NotebookOutput({ output, outlines, tiles, basemap }: NotebookOutputProps) {
   switch (output.output_type) {
     case 'stream':
       return (
@@ -67,7 +69,7 @@ export function NotebookOutput({ output, outlines, tiles }: NotebookOutputProps)
     default:
       return (
         <div style={block} data-output-type={output.output_type}>
-          <Bundle data={output.data} metadata={output.metadata} outlines={outlines} tiles={tiles} />
+          <Bundle data={output.data} metadata={output.metadata} outlines={outlines} tiles={tiles} basemap={basemap} />
         </div>
       )
   }
@@ -91,9 +93,10 @@ interface BundleProps {
   metadata: Record<string, unknown>
   outlines?: GeoJSON.FeatureCollection | string
   tiles?: MapTiles
+  basemap?: StyleSpecification
 }
 
-function Bundle({ data, metadata, outlines, tiles }: BundleProps) {
+function Bundle({ data, metadata, outlines, tiles, basemap }: BundleProps) {
   const shown = pickRepresentation(data)
   switch (shown.kind) {
     case 'vega-lite':
@@ -101,7 +104,7 @@ function Bundle({ data, metadata, outlines, tiles }: BundleProps) {
     case 'map':
       return (
         <>
-          <NotebookMap geojson={shown.geojson} metadata={metadata} outlines={outlines} tiles={tiles} />
+          <NotebookMap geojson={shown.geojson} metadata={metadata} outlines={outlines} tiles={tiles} basemap={basemap} />
           {shown.table && <Table table={shown.table} total={totalOf(metadata, TABLE_MIME, 'total_rows')} />}
         </>
       )

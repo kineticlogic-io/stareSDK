@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties } from 'react'
+import type { StyleSpecification } from 'maplibre-gl'
 import { MapView, type MapTiles } from './MapView.js'
 import { GEOJSON_MIME, count, geojsonToMap, mapCoordinates, totalOf } from './NotebookOutput.helpers.js'
 
@@ -10,11 +11,13 @@ export function NotebookMap({
   metadata,
   outlines,
   tiles,
+  basemap,
 }: {
   geojson: GeoJSON.FeatureCollection
   metadata: Record<string, unknown>
   outlines?: GeoJSON.FeatureCollection | string
   tiles?: MapTiles
+  basemap?: StyleSpecification
 }) {
   const layers = useMemo(() => geojsonToMap(geojson), [geojson])
   const fitTo = useMemo(() => ({ coordinates: mapCoordinates(layers), key: 1, maxZoom: 9, padding: 24 }), [layers])
@@ -32,6 +35,7 @@ export function NotebookMap({
           fitTo={fitTo}
           outlines={outlines}
           tiles={tiles}
+          basemap={basemap}
           height={300}
           aria-label="Map output"
         />

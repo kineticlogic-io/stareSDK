@@ -8,7 +8,9 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 // chart records what it was given.
 vi.mock('maplibre-gl', () => ({ Map: class {}, Popup: class {}, AttributionControl: class {} }))
 vi.mock('./MapView.js', () => ({
-  MapView: (p: { points: unknown[]; areas: unknown[] }) => <div data-testid="map" data-points={p.points.length} data-areas={p.areas.length} />,
+  MapView: (p: { points: unknown[]; areas: unknown[]; basemap?: { name?: string } }) => (
+    <div data-testid="map" data-points={p.points.length} data-areas={p.areas.length} data-basemap={p.basemap?.name ?? ''} />
+  ),
 }))
 const embedded: Array<{ spec: unknown; opts: Record<string, unknown> }> = []
 vi.mock('vega-embed', () => ({
@@ -67,8 +69,12 @@ describe('NotebookOutput displays', () => {
   it('shows GeoJSON on a map with its table under it', async () => {
     const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [1, 2] }, properties: {} }] }
     const table = { data: [{ name: 'a' }] }
-    const c = await render(<NotebookOutput output={display({ 'application/geo+json': fc, 'application/vnd.dataresource+json': table }, { 'application/geo+json': { total_features: 3 } })} />)
-    expect(c.querySelector('[data-testid="map"]')!.getAttribute('data-points')).toBe('1')
+    const basemap = { version: 8 as const, name: 'app', sources: {}, layers: [] }
+    const output = display({ 'application/geo+json': fc, 'application/vnd.dataresource+json': table }, { 'application/geo+json': { total_features: 3 } })
+    const c = await render(<NotebookOutput output={output} basemap={basemap} />)
+    const map = c.querySelector('[data-testid="map"]')!
+    expect(map.getAttribute('data-points')).toBe('1')
+    expect(map.getAttribute('data-basemap')).toBe('app')
     expect(c.textContent).toContain('Showing 1 of 3 features')
     expect(c.textContent).toContain('1 row, 1 column')
   })

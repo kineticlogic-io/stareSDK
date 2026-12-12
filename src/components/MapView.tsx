@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AttributionControl, type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, Popup } from 'maplibre-gl'
-import { themeFor } from '../styles/chromeTheme.js'
+import { AttributionControl, type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, Popup, type StyleSpecification } from 'maplibre-gl'
+import { type ChromeTheme, themeFor } from '../styles/chromeTheme.js'
 import { useTheme } from '../theme/useTheme.js'
 
 /**
@@ -46,6 +46,10 @@ import { useTheme } from '../theme/useTheme.js'
  * the land fill and country borders are hidden and the tiles draw over the ocean colour; without
  * it (or with an empty `url`), the map is the offline basemap above. It can change while mounted.
  * Its `attribution`, when set, shows in a compact attribution control.
+ *
+ * `basemap` (0.2.58): the app's own MapLibre style (its offline vector basemap, say), read once at
+ * mount. The data layers draw over it, and `outlines`, `tiles` and the theme's basemap colours
+ * then have no effect: the map surface is the app's.
  *
  * `fitTo`: the parent moving the camera — whenever its `key` changes, the view eases to the
  * extent of its `coordinates` (a single coordinate centres on it at `maxZoom`). Same idiom as
@@ -122,6 +126,8 @@ export interface MapViewProps {
   outlines?: GeoJSON.FeatureCollection | string
   /** A raster basemap drawn instead of the outlines. */
   tiles?: MapTiles
+  /** The app's own basemap style, in place of the built-in one; read once at mount. */
+  basemap?: StyleSpecification
   /** Change to re-fit the view to the points. */
   fitKey?: string | number
   /** Fit the view to given coordinates whenever its `key` changes. */
@@ -232,12 +238,64 @@ export function coordinateBounds(coordinates: [number, number][]): [[number, num
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
+type BasemapColours = ChromeTheme['offlineBasemap']
+
+/** The built-in basemap: the ocean, and the land and borders of `outlines`. */
+function addBuiltInBasemap(m: MapLibreMap, b: BasemapColours) {
+  m.addSource('outlines', { type: 'geojson', data: EMPTY })
+  m.addLayer({ id: 'background', type: 'background', paint: { 'background-color': b.ocean } })
+  m.addLayer({
+    id: 'land',
+    type: 'fill',
+    source: 'outlines',
+    paint: { 'fill-color': b.landFill, 'fill-opacity': b.landFillOpacity },
+  })
+  m.addLayer({ id: 'borders', type: 'line', source: 'outlines', paint: { 'line-color': b.countryBorder, 'line-width': 0.6 } })
+}
+
+/** The data: areas, then lines, then points on top. */
+function addDataLayers(m: MapLibreMap, b: BasemapColours) {
+  m.addSource('areas', { type: 'geojson', data: EMPTY })
+  m.addSource('lines', { type: 'geojson', data: EMPTY })
+  m.addSource('points', { type: 'geojson', data: EMPTY })
+  m.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fillOpacity'] } })
+  m.addLayer({ id: 'areas-outline', type: 'line', source: 'areas', paint: { 'line-color': ['get', 'color'], 'line-width': 1.5 } })
+  // Solid and dashed strokes are two layers: `line-dasharray` cannot be data-driven.
+  const linePaint: LineLayerSpecification['paint'] = {
+    'line-color': ['get', 'color'],
+    'line-width': ['get', 'width'],
+    'line-opacity': ['get', 'opacity'],
+  }
+  const lineLayout: LineLayerSpecification['layout'] = { 'line-join': 'round', 'line-cap': 'round' }
+  m.addLayer({ id: 'lines', type: 'line', source: 'lines', filter: ['!', ['get', 'dashed']], layout: lineLayout, paint: linePaint })
+  m.addLayer({
+    id: 'lines-dashed',
+    type: 'line',
+    source: 'lines',
+    filter: ['get', 'dashed'],
+    layout: { 'line-join': 'round' },
+    paint: { ...linePaint, 'line-dasharray': [2, 2] },
+  })
+  m.addLayer({
+    id: 'points',
+    type: 'circle',
+    source: 'points',
+    paint: {
+      'circle-color': ['get', 'color'],
+      'circle-radius': ['case', ['get', 'selected'], 5, 3.5],
+      'circle-stroke-width': ['case', ['get', 'selected'], 2, 0.5],
+      'circle-stroke-color': b.ocean,
+    },
+  })
+}
+
 export function MapView({
   points,
   selectedId,
   onSelect,
   outlines,
   tiles,
+  basemap,
   lines,
   areas,
   fitKey,
@@ -262,12 +320,14 @@ export function MapView({
     paletteRef.current = palette
   })
 
-  // Mount once.
+  // Mount once, on the basemap given then.
+  const basemapAtMount = useRef(basemap)
   useEffect(() => {
     if (!host.current) return
+    const ownBasemap = basemapAtMount.current
     const m = new MapLibreMap({
       container: host.current,
-      style: { version: 8, sources: {}, layers: [] },
+      style: ownBasemap ?? { version: 8, sources: {}, layers: [] },
       center: [0, 20],
       zoom: 0.6,
       attributionControl: false,
@@ -278,47 +338,8 @@ export function MapView({
     m.touchZoomRotate.disableRotation()
     m.on('load', () => {
       const b = paletteRef.current.offlineBasemap
-      m.addSource('outlines', { type: 'geojson', data: EMPTY })
-      m.addSource('areas', { type: 'geojson', data: EMPTY })
-      m.addSource('lines', { type: 'geojson', data: EMPTY })
-      m.addSource('points', { type: 'geojson', data: EMPTY })
-      m.addLayer({ id: 'background', type: 'background', paint: { 'background-color': b.ocean } })
-      m.addLayer({
-        id: 'land',
-        type: 'fill',
-        source: 'outlines',
-        paint: { 'fill-color': b.landFill, 'fill-opacity': b.landFillOpacity },
-      })
-      m.addLayer({ id: 'borders', type: 'line', source: 'outlines', paint: { 'line-color': b.countryBorder, 'line-width': 0.6 } })
-      m.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fillOpacity'] } })
-      m.addLayer({ id: 'areas-outline', type: 'line', source: 'areas', paint: { 'line-color': ['get', 'color'], 'line-width': 1.5 } })
-      // Solid and dashed strokes are two layers: `line-dasharray` cannot be data-driven.
-      const linePaint: LineLayerSpecification['paint'] = {
-        'line-color': ['get', 'color'],
-        'line-width': ['get', 'width'],
-        'line-opacity': ['get', 'opacity'],
-      }
-      const lineLayout: LineLayerSpecification['layout'] = { 'line-join': 'round', 'line-cap': 'round' }
-      m.addLayer({ id: 'lines', type: 'line', source: 'lines', filter: ['!', ['get', 'dashed']], layout: lineLayout, paint: linePaint })
-      m.addLayer({
-        id: 'lines-dashed',
-        type: 'line',
-        source: 'lines',
-        filter: ['get', 'dashed'],
-        layout: { 'line-join': 'round' },
-        paint: { ...linePaint, 'line-dasharray': [2, 2] },
-      })
-      m.addLayer({
-        id: 'points',
-        type: 'circle',
-        source: 'points',
-        paint: {
-          'circle-color': ['get', 'color'],
-          'circle-radius': ['case', ['get', 'selected'], 5, 3.5],
-          'circle-stroke-width': ['case', ['get', 'selected'], 2, 0.5],
-          'circle-stroke-color': b.ocean,
-        },
-      })
+      if (!ownBasemap) addBuiltInBasemap(m, b)
+      addDataLayers(m, b)
       setReady(true)
     })
     m.on('click', (e) => {
@@ -349,10 +370,12 @@ export function MapView({
     const m = map.current
     if (!m || !ready) return
     const b = palette.offlineBasemap
-    m.setPaintProperty('background', 'background-color', b.ocean)
-    m.setPaintProperty('land', 'fill-color', b.landFill)
-    m.setPaintProperty('land', 'fill-opacity', b.landFillOpacity)
-    m.setPaintProperty('borders', 'line-color', b.countryBorder)
+    if (!basemapAtMount.current) {
+      m.setPaintProperty('background', 'background-color', b.ocean)
+      m.setPaintProperty('land', 'fill-color', b.landFill)
+      m.setPaintProperty('land', 'fill-opacity', b.landFillOpacity)
+      m.setPaintProperty('borders', 'line-color', b.countryBorder)
+    }
     m.setPaintProperty('points', 'circle-stroke-color', [
       'case',
       ['get', 'selected'],
@@ -363,7 +386,7 @@ export function MapView({
 
   useEffect(() => {
     const m = map.current
-    if (!m || !ready) return
+    if (!m || !ready || basemapAtMount.current) return
     ;(m.getSource('outlines') as GeoJSONSource).setData(outlines ?? EMPTY)
   }, [ready, outlines])
 
@@ -374,7 +397,7 @@ export function MapView({
   const tileMaxZoom = tiles?.maxZoom ?? 19
   useEffect(() => {
     const m = map.current
-    if (!m || !ready || !tileUrl) return
+    if (!m || !ready || !tileUrl || basemapAtMount.current) return
     m.addSource('basemap', { type: 'raster', tiles: [tileUrl], tileSize, maxzoom: tileMaxZoom, attribution: tileAttribution || undefined })
     m.addLayer({ id: 'basemap', type: 'raster', source: 'basemap' }, 'land')
     m.setLayoutProperty('land', 'visibility', 'none')
