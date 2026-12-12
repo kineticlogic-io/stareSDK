@@ -16,6 +16,7 @@ describe('pickRepresentation', () => {
   it('picks the richest representation in the bundle', () => {
     const spec = { mark: 'bar' }
     expect(pickRepresentation({ 'application/vnd.vegalite.v5+json': spec, 'text/plain': 'chart' })).toEqual({ kind: 'vega-lite', spec })
+    expect(pickRepresentation({ 'application/vnd.vegalite.v6.json': spec })).toEqual({ kind: 'vega-lite', spec })
     expect(pickRepresentation({ 'application/geo+json': fc, 'application/vnd.dataresource+json': table })).toMatchObject({ kind: 'map', table })
     expect(pickRepresentation({ 'application/vnd.dataresource+json': table, 'text/html': '<table/>' })).toEqual({ kind: 'table', table })
     expect(pickRepresentation({ 'image/png': 'iVBO\n', 'text/plain': '<Figure>' })).toEqual({ kind: 'image', src: 'data:image/png;base64,iVBO' })
