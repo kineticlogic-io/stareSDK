@@ -33,6 +33,11 @@ import { useTheme } from '../theme/useTheme.js'
  * trail; invalid pairs are dropped and a line with fewer than two valid pairs is not drawn. Lines
  * are not clickable: clicks still go to the points above them.
  *
+ * Areas (`areas`) are polygons drawn under the lines: a fill and an outline in a data colour
+ * (theme-invariant; default `statusInfo`). Each is its outer ring then any holes, `[lon, lat]`;
+ * invalid pairs are dropped and a ring left with fewer than four is not drawn. Areas are not
+ * clickable.
+ *
  * `fitKey`: whenever it changes (and on first data), the view fits all points. Keep it stable
  * while data merely updates so the map does not jump under the user.
  *
@@ -71,6 +76,16 @@ export interface MapLine {
   dashed?: boolean
 }
 
+export interface MapArea {
+  id: string
+  /** The outer ring, then any holes: closed `[longitude, latitude]` rings. */
+  rings: [number, number][][]
+  /** CSS colour for this area (a data colour; theme-invariant). */
+  color?: string
+  /** Fill opacity, 0–1 (default 0.25); the outline is drawn solid. */
+  fillOpacity?: number
+}
+
 /** A camera request: fit these coordinates whenever `key` changes. */
 export interface MapFitTo {
   /** `[longitude, latitude]` pairs to fit. */
@@ -99,6 +114,8 @@ export interface MapViewProps {
   points: MapPoint[]
   /** Polylines drawn under the points. */
   lines?: MapLine[]
+  /** Polygons drawn under the lines. */
+  areas?: MapArea[]
   selectedId?: string | null
   onSelect?: (id: string | null) => void
   /** Country outlines: a GeoJSON FeatureCollection or a URL to one. */
@@ -188,6 +205,24 @@ export function linesToGeoJSON(lines: MapLine[], defaultColor: string): GeoJSON.
   return { type: 'FeatureCollection', features }
 }
 
+type AreaProps = { id: string; color: string; fillOpacity: number }
+
+/** Areas as GeoJSON, dropping invalid coordinates and rings left too short; an area whose outer
+ *  ring goes is dropped. Exported for tests. */
+export function areasToGeoJSON(areas: MapArea[], defaultColor: string): GeoJSON.FeatureCollection<GeoJSON.Polygon, AreaProps> {
+  const features: GeoJSON.Feature<GeoJSON.Polygon, AreaProps>[] = []
+  for (const a of areas) {
+    const rings = a.rings.map((r) => r.filter(validCoord))
+    if (rings.length === 0 || rings[0].length < 4) continue
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: rings.filter((r) => r.length >= 4) },
+      properties: { id: a.id, color: a.color ?? defaultColor, fillOpacity: a.fillOpacity ?? 0.25 },
+    })
+  }
+  return { type: 'FeatureCollection', features }
+}
+
 /** Bounds of `[lon, lat]` coordinates as [[w, s], [e, n]], or null. Exported for tests. */
 export function coordinateBounds(coordinates: [number, number][]): [[number, number], [number, number]] | null {
   return pointBounds(
@@ -204,6 +239,7 @@ export function MapView({
   outlines,
   tiles,
   lines,
+  areas,
   fitKey,
   fitTo,
   height = 240,
@@ -243,6 +279,7 @@ export function MapView({
     m.on('load', () => {
       const b = paletteRef.current.offlineBasemap
       m.addSource('outlines', { type: 'geojson', data: EMPTY })
+      m.addSource('areas', { type: 'geojson', data: EMPTY })
       m.addSource('lines', { type: 'geojson', data: EMPTY })
       m.addSource('points', { type: 'geojson', data: EMPTY })
       m.addLayer({ id: 'background', type: 'background', paint: { 'background-color': b.ocean } })
@@ -253,6 +290,8 @@ export function MapView({
         paint: { 'fill-color': b.landFill, 'fill-opacity': b.landFillOpacity },
       })
       m.addLayer({ id: 'borders', type: 'line', source: 'outlines', paint: { 'line-color': b.countryBorder, 'line-width': 0.6 } })
+      m.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fillOpacity'] } })
+      m.addLayer({ id: 'areas-outline', type: 'line', source: 'areas', paint: { 'line-color': ['get', 'color'], 'line-width': 1.5 } })
       // Solid and dashed strokes are two layers: `line-dasharray` cannot be data-driven.
       const linePaint: LineLayerSpecification['paint'] = {
         'line-color': ['get', 'color'],
@@ -371,6 +410,12 @@ export function MapView({
     if (!m || !ready) return
     ;(m.getSource('lines') as GeoJSONSource).setData(linesToGeoJSON(lines ?? [], palette.statusInfo))
   }, [ready, lines, palette.statusInfo])
+
+  useEffect(() => {
+    const m = map.current
+    if (!m || !ready) return
+    ;(m.getSource('areas') as GeoJSONSource).setData(areasToGeoJSON(areas ?? [], palette.statusInfo))
+  }, [ready, areas, palette.statusInfo])
 
   // Camera requests: once per key.
   useEffect(() => {
