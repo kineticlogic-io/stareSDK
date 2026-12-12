@@ -131,11 +131,6 @@ export interface ChromeTheme {
    * needs `parseInt`-able hex, not a `var()` string (standing CLAUDE.md exception). */
   badgeBg: Record<'grey' | 'brand' | 'blue' | 'success' | 'warning' | 'danger', string>
 
-  /** ReasoningChain.tsx's non-tool-call reasoning-step marker color, paired beside
-   * `var(--color-accent)` for the tool-call case — a real semantic distinction that must survive
-   * both themes without collapsing into the accent hue. Read-only for plan 89-08; authored here. */
-  reasoningStep: string
-
   /**
    * StareMapEngine's offline PMTiles default basemap flavor (Phase 134 plan 09, D-02). JS-only —
    * no CSS custom-property equivalent, since `@protomaps/basemaps`' `namedFlavor()` takes this
@@ -150,7 +145,7 @@ export interface ChromeTheme {
    * `shadowStandard`/`shadowDeep` above are full CSS `box-shadow` shorthand STRINGS (offset + blur
    * + color combined), unusable by a deck.gl `getFillColor` accessor, which needs a plain
    * `[r, g, b, a]` tuple. This pair restates each theme's own `shadowStandard` color/alpha as a
-   * canvas-consumable scalar split — same standing exception as `badgeBg`/`reasoningStep`/
+   * canvas-consumable scalar split — same standing exception as `badgeBg` and
    * `offlineBasemap` above ("JS-only groups/scalars with NO CSS custom-property equivalent").
    */
   spiderfyBoxShadowRgb: [number, number, number]
@@ -219,7 +214,6 @@ export const DARK_THEME: ChromeTheme = {
     danger: '#E03C3C',
   },
 
-  reasoningStep: '#78DC64',
 
   // Restates shadowStandard's own 'rgba(0, 0, 0, 0.35)' as a canvas-usable tuple (Phase 114, D-02).
   spiderfyBoxShadowRgb: [0, 0, 0],
@@ -314,7 +308,6 @@ export const LIGHT_THEME: ChromeTheme = {
   // Olive-lime green (hue ~88deg), deliberately distinct from --color-accent's ~155deg teal-green
   // hue (~66.5deg hue distance) so the tool-call/reasoning-step visual distinction survives light
   // mode. Contrast: 5.94:1 / 5.53:1 / 5.11:1 vs bg-primary/bg-secondary/glass-bg — all clear 4.5:1.
-  reasoningStep: '#3D6B0A',
 
   // Restates shadowStandard's own 'rgba(23, 21, 15, 0.10)' as a canvas-usable tuple (Phase 114, D-02).
   spiderfyBoxShadowRgb: [23, 21, 15],
@@ -396,7 +389,6 @@ export const VAPORWAVE_DARK: ChromeTheme = {
     danger: '#FF6B8B',
   },
 
-  reasoningStep: '#B9F8D3',
 
   spiderfyBoxShadowRgb: [5, 0, 15],
   spiderfyBoxShadowAlpha: 0.55,
@@ -466,7 +458,6 @@ export const VAPORWAVE_LIGHT: ChromeTheme = {
     danger: '#B81D3C',
   },
 
-  reasoningStep: '#3E6A0B',
 
   spiderfyBoxShadowRgb: [90, 30, 110],
   spiderfyBoxShadowAlpha: 0.14,
@@ -536,7 +527,6 @@ export const VICE_DARK: ChromeTheme = {
     danger: '#FF6A4D',
   },
 
-  reasoningStep: '#C6FF6B',
 
   spiderfyBoxShadowRgb: [0, 0, 0],
   spiderfyBoxShadowAlpha: 0.6,
@@ -606,7 +596,6 @@ export const VICE_LIGHT: ChromeTheme = {
     danger: '#B32D10',
   },
 
-  reasoningStep: '#3B6A00',
 
   spiderfyBoxShadowRgb: [120, 30, 70],
   spiderfyBoxShadowAlpha: 0.16,
