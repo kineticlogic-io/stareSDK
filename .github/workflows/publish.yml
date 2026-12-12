@@ -68,11 +68,12 @@ jobs:
         env:
           NAME: ${{ steps.version.outputs.name }}
           VERSION: ${{ steps.version.outputs.version }}
+        # npm can take several minutes to list a new version; release-sync runs when this ends.
         run: |
-          for i in $(seq 1 12); do
+          for i in $(seq 1 30); do
             head=$(npm view "$NAME@$VERSION" gitHead --prefer-online 2>/dev/null || true)
             if [ "$head" = "$GITHUB_SHA" ]; then echo "npm $NAME@$VERSION is $GITHUB_SHA"; exit 0; fi
-            sleep 10
+            sleep 30
           done
           echo "::error::npm $NAME@$VERSION reports gitHead '${head}', expected $GITHUB_SHA."
           exit 1
