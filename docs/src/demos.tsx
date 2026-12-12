@@ -1680,6 +1680,7 @@ const TimeSeriesChartDemo = lazy(() => import('./views').then(m => ({ default: m
 const GraphViewDemo = lazy(() => import('./views').then(m => ({ default: m.GraphViewDemo })))
 const FlowCanvasDemo = lazy(() => import('./views').then(m => ({ default: m.FlowCanvasDemo })))
 const MapViewDemo = lazy(() => import('./views').then(m => ({ default: m.MapViewDemo })))
+const NotebookOutputDemo = lazy(() => import('./views').then(m => ({ default: m.NotebookOutputDemo })))
 const CodeEditorDemo = lazy(() => import('./views').then(m => ({ default: m.CodeEditorDemo })))
 
 // ---------------------------------------------------------------- page anatomy
@@ -1800,5 +1801,6 @@ export const DEMOS: Record<string, ComponentType> = {
   graphview: GraphViewDemo,
   flowcanvas: FlowCanvasDemo,
   mapview: MapViewDemo,
+  notebookoutput: NotebookOutputDemo,
   codeeditor: CodeEditorDemo,
 }

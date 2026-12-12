@@ -1636,3 +1636,42 @@ html::after {
 .ui-aesthetic__text {
   text-shadow: var(--look-title-glow, none);
 }
+
+/* NotebookOutput: sanitized HTML output, in the app's own type (inline styles are stripped). */
+.ui-notebook-output__html {
+  padding: 8px 12px;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.ui-notebook-output__html ul,
+.ui-notebook-output__html ol {
+  padding-left: 20px;
+}
+.ui-notebook-output__html ul {
+  list-style: disc;
+}
+.ui-notebook-output__html ol {
+  list-style: decimal;
+}
+.ui-notebook-output__html table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.ui-notebook-output__html th,
+.ui-notebook-output__html td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-glass-border);
+  text-align: left;
+}
+.ui-notebook-output__html th {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ui-notebook-output__html a {
+  color: var(--color-accent);
+}

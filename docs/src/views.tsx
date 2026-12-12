@@ -14,7 +14,8 @@ import { Badge, Button } from '../../src/index'
 import { TimeSeriesChart } from '../../src/chart'
 import { GraphView, type GraphViewEdge, type GraphViewNode } from '../../src/graph-view'
 import { FlowCanvas, type FlowCanvasEdge, type FlowCanvasNode, type FlowPaletteItem } from '../../src/flow-canvas'
-import { MapView, type MapLine, type MapPoint } from '../../src/map-view'
+import { MapView, type MapArea, type MapLine, type MapPoint } from '../../src/map-view'
+import { NotebookOutput, type NotebookOutputData } from '../../src/notebook-output'
 import { CodeEditor, type CodeEditorDiagnostic } from '../../src/code-editor'
 
 setWorkerUrl(maplibreWorkerUrl)
@@ -174,18 +175,50 @@ const LINES: MapLine[] = [
   { id: 'maersk-trail', color: '#7C5CFA', dashed: true, coordinates: [[25.0, 34.0], [28.6, 32.8], [32.3, 31.3]] },
 ]
 
+const AREAS: MapArea[] = [
+  { id: 'patrol-box', color: '#1FCFE8', rings: [[[12.0, 36.0], [16.0, 36.0], [16.0, 38.5], [12.0, 38.5], [12.0, 36.0]]] },
+]
+
 export function MapViewDemo() {
   const [selected, setSelected] = useState<string | null>(null)
   const [fit, setFit] = useState(0)
   const point = POINTS.find(p => p.id === selected)
   return (
     <div className="stack" style={{ gap: 'var(--space-sm)' }}>
-      <MapView aria-label="Tracks in the Mediterranean" height={340} outlines={COUNTRIES} points={POINTS} lines={LINES}
+      <MapView aria-label="Tracks in the Mediterranean" height={340} outlines={COUNTRIES} points={POINTS} lines={LINES} areas={AREAS}
         selectedId={selected} onSelect={setSelected} fitKey={fit} />
       <div className="row">
         <Button size="sm" variant="secondary" icon={<TbFocusCentered />} onClick={() => setFit(f => f + 1)}>Fit to tracks</Button>
         {point ? <Badge size="sm" color="blue">{point.label}</Badge> : <span className="caption">Click a point to select it.</span>}
       </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- NotebookOutput
+
+const PORTS = [['Rotterdam', 412, 4.05, 51.95], ['Antwerp', 375, 4.35, 51.27], ['Hamburg', 338, 9.97, 53.54], ['Valencia', 301, -0.32, 39.44], ['Piraeus', 264, 23.62, 37.94]] as const
+const OUTPUTS: NotebookOutputData[] = [
+  { output_type: 'stream', name: 'stdout', text: 'Fetched 1,204 records\n' },
+  {
+    output_type: 'execute_result', execution_count: 3, metadata: { 'application/vnd.dataresource+json': { total_rows: 12345 } },
+    data: { 'application/vnd.dataresource+json': { schema: { fields: [{ name: 'port' }, { name: 'calls' }] }, data: PORTS.map(([port, calls]) => ({ port, calls })) }, 'text/plain': 'port calls' },
+  },
+  {
+    output_type: 'display_data', metadata: {},
+    data: { 'application/vnd.vegalite.v5+json': { width: 'container', height: 180, data: { values: PORTS.map(([port, calls]) => ({ port, calls })) }, mark: 'bar', encoding: { x: { field: 'port', type: 'nominal', sort: '-y' }, y: { field: 'calls', type: 'quantitative' } } } },
+  },
+  {
+    output_type: 'display_data', metadata: {},
+    data: { 'application/geo+json': { type: 'FeatureCollection', features: PORTS.map(([port, , lon, lat]) => ({ type: 'Feature', id: port, geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { port } })) } },
+  },
+  { output_type: 'error', ename: 'ZeroDivisionError', evalue: 'division by zero', traceback: ['Cell In[4], line 1', '----> 1 1/0', 'ZeroDivisionError: division by zero'] },
+]
+
+export function NotebookOutputDemo() {
+  return (
+    <div className="stack" style={{ gap: 0, border: '1px solid var(--color-glass-border)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+      {OUTPUTS.map((output, i) => <NotebookOutput key={i} output={output} outlines={COUNTRIES} />)}
     </div>
   )
 }

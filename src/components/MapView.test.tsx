@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 
 // MapLibre needs WebGL, which jsdom lacks; the pure helpers are what is tested here.
 vi.mock('maplibre-gl', () => ({ Map: class {}, Popup: class {} }))
-const { coordinateBounds, linesToGeoJSON, pointBounds, pointsToGeoJSON } = await import('./MapView.js')
+const { areasToGeoJSON, coordinateBounds, linesToGeoJSON, pointBounds, pointsToGeoJSON } = await import('./MapView.js')
 
 describe('MapView helpers', () => {
   const points = [
@@ -27,6 +27,22 @@ describe('MapView helpers', () => {
       [-117.2, 32.7],
     ])
     expect(pointBounds([])).toBeNull()
+  })
+
+  it('builds areas, dropping invalid coordinates, short holes and areas whose outer ring is too short', () => {
+    const square: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 0]]
+    const fc = areasToGeoJSON(
+      [
+        { id: 'zone', rings: [[...square.slice(0, 3), [Number.NaN, 0], [0, 0]], [[0.2, 0.2], [0.4, 0.2]]], color: '#e53935', fillOpacity: 0.5 },
+        { id: 'plain', rings: [square] },
+        { id: 'short', rings: [[[0, 0], [1, 0], [0, 0]]] },
+      ],
+      'DEFAULT',
+    )
+    expect(fc.features.map((f) => f.properties.id)).toEqual(['zone', 'plain'])
+    expect(fc.features[0].geometry.coordinates).toEqual([square])
+    expect(fc.features[0].properties).toEqual({ id: 'zone', color: '#e53935', fillOpacity: 0.5 })
+    expect(fc.features[1].properties).toMatchObject({ color: 'DEFAULT', fillOpacity: 0.25 })
   })
 
   it('builds lines, dropping invalid coordinates and lines left too short', () => {
