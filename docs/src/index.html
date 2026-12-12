@@ -163,6 +163,7 @@ commitTheme('light')  // paint and remember the choice (localStorage 'theme')</c
         <tr><td>A person named anywhere else (owner, author, "deleted by")</td><td><a href="#personchip"><code>PersonChip</code></a></td><td>an <code>Avatar</code> and a name as separate controls, a bare name</td></tr>
         <tr><td>Nothing to show</td><td><a href="#emptystate"><code>EmptyState</code></a></td><td>an empty area, illustrations</td></tr>
         <tr><td>Text / number field</td><td><a href="#label-and-input"><code>Label</code> + <code>Input</code></a></td><td>bare <code>&lt;input&gt;</code></td></tr>
+        <tr><td>Multi-line text</td><td><a href="#textarea"><code>Textarea</code></a></td><td>bare <code>&lt;textarea&gt;</code></td></tr>
         <tr><td>Pick one of a list</td><td><a href="#fieldselect"><code>FieldSelect</code></a>, <a href="#select"><code>Select</code></a></td><td>bare <code>&lt;select&gt;</code></td></tr>
         <tr><td>Pick a unit or convention</td><td><a href="#unitselect"><code>UnitSelect</code></a></td><td>inline unit math</td></tr>
         <tr><td>On/off setting</td><td><a href="#toggle"><code>Toggle</code></a></td><td>checkboxes for settings</td></tr>
@@ -351,6 +352,17 @@ commitTheme('light')  // paint and remember the choice (localStorage 'theme')</c
 <pre><code>&lt;Label htmlFor="callsign"&gt;Callsign&lt;/Label&gt;
 &lt;Input id="callsign" value={value} onChange={e =&gt; setValue(e.target.value)} placeholder="e.g. VIPER 21" /&gt;
 &lt;Input error value="12.3.4" aria-invalid /&gt;</code></pre>
+    </div>
+
+    <h3>Textarea <span class="since">Available in 0.2.59+</span></h3>
+    <p>The multi-line field: <code>Input</code>'s surface, border, focus and placeholder, for text that runs to several
+      lines. <code>rows</code> sets the starting height (default 6) and the user resizes it vertically. <code>mono</code>
+      sets it in the monospace face, for text whose line breaks matter; <code>error</code> turns the border destructive.</p>
+    <div class="example">
+      <div class="example-label">Example <code>Textarea</code></div>
+      <div class="demo" data-demo="textarea"></div>
+<pre><code>&lt;Label htmlFor="instructions"&gt;Instructions&lt;/Label&gt;
+&lt;Textarea id="instructions" mono rows={8} value={value} onChange={e =&gt; setValue(e.target.value)} /&gt;</code></pre>
     </div>
 
     <h3>SearchInput <span class="since">Available in 0.2.25+</span></h3>

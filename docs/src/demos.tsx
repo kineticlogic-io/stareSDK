@@ -14,7 +14,7 @@ import {
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, HomeButton, InfoTip,
   Input, ItemCard, ItemClassificationBar, Label, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
   Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
-  SortableList, Stepper, TabPanel, Tabs, TagInput, Timeline, PlaybackTimeline, advanceSelection, Toggle, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
+  SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
   type BadgeColor, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
   type DataTableSort,
@@ -996,6 +996,22 @@ function AppCardDemo() {
 
 // ---------------------------------------------------------------- catalog (0.2.25)
 
+function TextareaDemo() {
+  const [value, setValue] = useState('Your role: report counts and presence only.\n\nRULES:\n1. Give each fact its place and time.')
+  return (
+    <div className="grid-2">
+      <div className="field">
+        <Label htmlFor="demo-notes">Notes</Label>
+        <Textarea id="demo-notes" rows={4} placeholder="Add notes for the next shift" />
+      </div>
+      <div className="field">
+        <Label htmlFor="demo-instructions">Instructions, mono</Label>
+        <Textarea id="demo-instructions" mono rows={4} value={value} onChange={e => setValue(e.target.value)} />
+      </div>
+    </div>
+  )
+}
+
 function SearchInputDemo() {
   const [text, setText] = useState('')
   const [query, setQuery] = useState('')
@@ -1740,6 +1756,7 @@ export const DEMOS: Record<string, ComponentType> = {
   savebutton: SaveButtonDemo,
   popovermenubutton: PopoverMenuButtonDemo,
   input: InputDemo,
+  textarea: TextareaDemo,
   select: SelectDemo,
   fieldselect: FieldSelectDemo,
   multiselect: MultiSelectDemo,
