@@ -710,6 +710,15 @@ durationToSeconds(2, 'h') // 7200</code></pre>
 <pre><code>&lt;Disclosure label="sensors (3)"&gt;…&lt;/Disclosure&gt;</code></pre>
     </div>
 
+    <h3>AgentActivity <span class="since">Available in 0.2.57+</span></h3>
+    <p>The agents an assistant turn runs, live: one row per agent with its state and what it is doing
+    now, opening to its steps and streamed thinking. It folds into its summary while the answer streams.</p>
+    <div class="example">
+      <div class="example-label">Example <code>AgentActivity</code></div>
+      <div class="demo" data-demo="agent-activity"></div>
+<pre><code>&lt;AgentActivity agents={agents} summary="Asked 2 agents, 3 tool calls" folded={answering} /&gt;</code></pre>
+    </div>
+
     <h3>Stepper <span class="since">Available in 0.2.0+</span></h3>
     <p>A compact wizard step header. Completed or failed steps can be revisited; upcoming ones cannot.</p>
     <div class="example">

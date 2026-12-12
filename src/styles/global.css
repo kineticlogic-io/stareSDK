@@ -988,6 +988,14 @@ body {
   animation: imagery-spin 0.9s linear infinite;
 }
 
+/* AgentActivity: a working agent's spinner (transform only). */
+.ui-agent-activity__spinner {
+  animation: imagery-spin 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-agent-activity__spinner { animation: none; }
+}
+
 /* Standardized opacity slider — the single slider control across the app. The
    `.imagery-opacity-slider` back-compat alias (for the retired ImageryLayerControls) was
    removed in Phase 131 (ICUT). */
