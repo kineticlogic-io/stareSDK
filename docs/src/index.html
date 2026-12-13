@@ -1009,7 +1009,9 @@ if (await confirm('Delete source "AIS — Channel"?', { confirmLabel: 'Delete' }
     <h3>MapView <span class="since">Available in 0.2.0+</span></h3>
     <p><code>@kineticlogic/staresdk/map-view</code>. A MapLibre GL map of points and polylines on the offline basemap
       style (theme-aware), with selection, fit-to-points and parent-driven <code>fitTo</code>. Point and line colours are
-      data colours and stay the same in both themes. Click a point.</p>
+      data colours and stay the same in both themes. Since 0.2.62 the basemap also follows the look: under
+      <code>vaporwave</code> and <code>vice</code> it takes the look's map colours, its borders and selection ring glow,
+      and it keeps vice's grain but not its scanlines. Click a point.</p>
     <div class="example">
       <div class="example-label">Example <code>MapView</code></div>
       <div class="demo" data-demo="mapview"></div>

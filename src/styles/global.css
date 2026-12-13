@@ -1322,16 +1322,20 @@ body {
 }
 
 /* stareSDK MapView (2026-09-25). MapLibre's hover popup, restyled compact with tokens (its
-   default is a white card). The tip arrow is hidden: the popup is a label, not a callout. */
+   default is a white card). The tip arrow is hidden: the popup is a label, not a callout. Under a
+   look (#66) it takes the look's glass, glow and focus-colour edge; standard leaves those hooks
+   unset, so it is unchanged there. */
 .ui-map-view__popup .maplibregl-popup-content {
   padding: 2px 6px;
   font-family: var(--font-sans);
   font-size: 11px;
   color: var(--color-text-primary);
-  background: var(--surface-layer-2);
-  border: 1px solid var(--border-strong);
+  background: var(--look-glass-bg, var(--surface-layer-2));
+  border: 1px solid var(--look-focus, var(--border-strong));
   border-radius: var(--radius-sm);
-  box-shadow: none;
+  box-shadow: var(--look-panel-glow, none);
+  -webkit-backdrop-filter: var(--look-glass-blur, none);
+  backdrop-filter: var(--look-glass-blur, none);
 }
 .ui-map-view__popup .maplibregl-popup-tip {
   display: none;
@@ -1574,7 +1578,9 @@ body::after {
 
 /* Vice's CRT / VHS layer over everything: scanlines plus a slow flicker (html::after) and film
    grain (html::before). Never interactive; gone under prefers-reduced-motion except the static
-   scanlines. */
+   scanlines. A map can opt out of the scanlines and flicker (#66): `optOutOfCrt` / `useCrtOptOut`
+   write `--ui-crt-mask`, which cuts the map's rectangle out of html::after only, so the map keeps
+   the grain and never moves above anything. */
 html::before,
 html::after {
   content: '';
@@ -1596,6 +1602,8 @@ html::after {
     repeating-linear-gradient(180deg, var(--look-scanline, transparent) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse at 50% 50%, transparent 62%, var(--look-vignette, transparent) 100%);
   animation: var(--look-crt-animation, none);
+  -webkit-mask: var(--ui-crt-mask, none);
+  mask: var(--ui-crt-mask, none);
 }
 
 @keyframes look-grid-scroll {

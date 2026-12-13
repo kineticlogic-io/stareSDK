@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AttributionControl, type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, Popup, type StyleSpecification } from 'maplibre-gl'
-import { type ChromeTheme, themeFor } from '../styles/chromeTheme.js'
+import { type ChromeTheme, MAP_GLOW, themeFor } from '../styles/chromeTheme.js'
+import { useCrtOptOut } from '../theme/crtOptOut.js'
 import { useTheme } from '../theme/useTheme.js'
 
 /**
@@ -14,16 +15,19 @@ import { useTheme } from '../theme/useTheme.js'
  * `MapLibreBasemapLayer` does (Vite: `import url from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'`
  * then `setWorkerUrl(url)`). The SDK cannot do this itself: it is bundler-agnostic.
  *
- * Looks like OpenStare's offline basemap (the airgapped default): the ocean, country borders
- * and land fill come from `chromeTheme`'s `offlineBasemap` for the active theme — a JS render
- * path cannot read CSS custom properties, so per CLAUDE.md it uses the JS theme objects, never
- * `getComputedStyle`. Country outlines are passed in (`outlines`: a GeoJSON FeatureCollection
- * or its URL), so the SDK does not bundle Natural Earth; with none given, the map is plain
- * ocean.
+ * Looks like OpenStare's offline basemap (the airgapped default): the water, land and country
+ * borders come from `chromeTheme`'s `appMap` for the active look and theme — a JS render path
+ * cannot read CSS custom properties, so per CLAUDE.md it uses the JS theme objects, never
+ * `getComputedStyle`. Under `vaporwave` and `vice` (#66) the borders and the selection ring glow
+ * (`mapGlow`: full neon in dark, a soft halo in light), the hover label takes the look's glass
+ * and glow, and the map opts out of vice's scanlines and flicker (it keeps the grain); under
+ * `standard` it renders exactly as before. Country outlines are passed in (`outlines`: a
+ * GeoJSON FeatureCollection or its URL), so the SDK does not bundle Natural Earth; with none
+ * given, the map is plain water.
  *
  * Points are feature/data colours and therefore theme-invariant (CLAUDE.md): each point may
  * carry its own `color` (e.g. an affiliation colour); the default is `statusInfo`. The selected
- * point gets a ring in the theme's primary text colour. Points render as a GPU circle layer, so
+ * point gets a ring in the look's `appMap.selectionRing`. Points render as a GPU circle layer, so
  * thousands are cheap. Clicking a point calls `onSelect(id)`; clicking empty map calls
  * `onSelect(null)`.
  *
@@ -43,13 +47,14 @@ import { useTheme } from '../theme/useTheme.js'
  *
  * `tiles`: a raster basemap in place of the outlines — an XYZ URL template such as
  * `https://tiles.example/{z}/{x}/{y}.png` (`{z}`, `{x}`, `{y}`; `{s}` is not expanded). With it,
- * the land fill and country borders are hidden and the tiles draw over the ocean colour; without
+ * the land fill and country borders are hidden and the tiles draw over the water colour; without
  * it (or with an empty `url`), the map is the offline basemap above. It can change while mounted.
  * Its `attribution`, when set, shows in a compact attribution control.
  *
  * `basemap` (0.2.58): the app's own MapLibre style (its offline vector basemap, say), read once at
  * mount. The data layers draw over it, and `outlines`, `tiles` and the theme's basemap colours
- * then have no effect: the map surface is the app's.
+ * then have no effect: the map surface is the app's. With `tiles` or `basemap`, only the data
+ * layers and the selection follow the look.
  *
  * `fitTo`: the parent moving the camera — whenever its `key` changes, the view eases to the
  * extent of its `coordinates` (a single coordinate centres on it at `maxZoom`). Same idiom as
@@ -238,23 +243,47 @@ export function coordinateBounds(coordinates: [number, number][]): [[number, num
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-type BasemapColours = ChromeTheme['offlineBasemap']
-
-/** The built-in basemap: the ocean, and the land and borders of `outlines`. */
-function addBuiltInBasemap(m: MapLibreMap, b: BasemapColours) {
+/** The built-in basemap: the water, and the land and (glowing) borders of `outlines`. Its colours
+ *  are set by `paintBasemap`. */
+function addBuiltInBasemap(m: MapLibreMap) {
   m.addSource('outlines', { type: 'geojson', data: EMPTY })
-  m.addLayer({ id: 'background', type: 'background', paint: { 'background-color': b.ocean } })
-  m.addLayer({
-    id: 'land',
-    type: 'fill',
-    source: 'outlines',
-    paint: { 'fill-color': b.landFill, 'fill-opacity': b.landFillOpacity },
-  })
-  m.addLayer({ id: 'borders', type: 'line', source: 'outlines', paint: { 'line-color': b.countryBorder, 'line-width': 0.6 } })
+  m.addLayer({ id: 'background', type: 'background' })
+  m.addLayer({ id: 'land', type: 'fill', source: 'outlines' })
+  // The glow is a wide blurred stroke under the crisp one, hidden when the look has none.
+  m.addLayer({ id: 'borders-glow', type: 'line', source: 'outlines', layout: { visibility: 'none' } })
+  m.addLayer({ id: 'borders', type: 'line', source: 'outlines' })
 }
 
-/** The data: areas, then lines, then points on top. */
-function addDataLayers(m: MapLibreMap, b: BasemapColours) {
+/** The basemap's colours and glow for a look and theme. `standard` (no glow) is the pre-#66 map:
+ *  0.6px borders and no glow layer. `tiles` hides the land and borders, glow included. */
+function paintBasemap(m: MapLibreMap, palette: ChromeTheme, tiles: boolean) {
+  const a = palette.appMap
+  const glow = MAP_GLOW[palette.mapGlow]
+  m.setPaintProperty('background', 'background-color', a.water)
+  m.setPaintProperty('land', 'fill-color', a.land)
+  m.setPaintProperty('land', 'fill-opacity', a.landOpacity)
+  m.setPaintProperty('borders', 'line-color', a.border)
+  m.setPaintProperty('borders', 'line-width', palette.mapGlow === 'none' ? 0.6 : 1)
+  m.setPaintProperty('borders-glow', 'line-color', a.border)
+  m.setPaintProperty('borders-glow', 'line-width', glow.width)
+  m.setPaintProperty('borders-glow', 'line-blur', glow.blur)
+  m.setPaintProperty('borders-glow', 'line-opacity', glow.opacity)
+  m.setLayoutProperty('borders-glow', 'visibility', palette.mapGlow === 'none' || tiles ? 'none' : 'visible')
+}
+
+/** The selection ring (and its glow) and the halo round every other point. */
+function paintSelection(m: MapLibreMap, palette: ChromeTheme) {
+  const a = palette.appMap
+  const glow = MAP_GLOW[palette.mapGlow]
+  m.setPaintProperty('points', 'circle-stroke-color', ['case', ['get', 'selected'], a.selectionRing, a.water])
+  m.setPaintProperty('selection-glow', 'circle-color', a.selectionRing)
+  m.setPaintProperty('selection-glow', 'circle-radius', 5 + glow.width)
+  m.setPaintProperty('selection-glow', 'circle-opacity', glow.opacity)
+  m.setLayoutProperty('selection-glow', 'visibility', palette.mapGlow === 'none' ? 'none' : 'visible')
+}
+
+/** The data: areas, then lines, then points on top. Selection colours are set by `paintSelection`. */
+function addDataLayers(m: MapLibreMap) {
   m.addSource('areas', { type: 'geojson', data: EMPTY })
   m.addSource('lines', { type: 'geojson', data: EMPTY })
   m.addSource('points', { type: 'geojson', data: EMPTY })
@@ -277,6 +306,14 @@ function addDataLayers(m: MapLibreMap, b: BasemapColours) {
     paint: { ...linePaint, 'line-dasharray': [2, 2] },
   })
   m.addLayer({
+    id: 'selection-glow',
+    type: 'circle',
+    source: 'points',
+    filter: ['get', 'selected'],
+    layout: { visibility: 'none' },
+    paint: { 'circle-blur': 1 },
+  })
+  m.addLayer({
     id: 'points',
     type: 'circle',
     source: 'points',
@@ -284,7 +321,6 @@ function addDataLayers(m: MapLibreMap, b: BasemapColours) {
       'circle-color': ['get', 'color'],
       'circle-radius': ['case', ['get', 'selected'], 5, 3.5],
       'circle-stroke-width': ['case', ['get', 'selected'], 2, 0.5],
-      'circle-stroke-color': b.ocean,
     },
   })
 }
@@ -312,12 +348,15 @@ export function MapView({
   const onSelectRef = useRef(onSelect)
   const fitted = useRef<string | number | undefined | null>(null)
   const fittedTo = useRef<string | number | null>(null)
-  const paletteRef = useRef(palette)
+  const tileUrl = tiles?.url.trim() || ''
+  const paintedRef = useRef({ palette, tiles: Boolean(tileUrl) })
+  // Keep vice's scanlines and flicker off the map (#66); it still gets the grain.
+  useCrtOptOut(host)
   // Latest callback/palette for the map's own event handlers (load, click), which outlive any one
   // render. Synced after commit, before paint and before any event can fire.
   useLayoutEffect(() => {
     onSelectRef.current = onSelect
-    paletteRef.current = palette
+    paintedRef.current = { palette, tiles: Boolean(tileUrl) }
   })
 
   // Mount once, on the basemap given then.
@@ -337,9 +376,14 @@ export function MapView({
     })
     m.touchZoomRotate.disableRotation()
     m.on('load', () => {
-      const b = paletteRef.current.offlineBasemap
-      if (!ownBasemap) addBuiltInBasemap(m, b)
-      addDataLayers(m, b)
+      // Painted before the first frame, so the map never shows MapLibre's default colours.
+      const { palette: p, tiles: t } = paintedRef.current
+      if (!ownBasemap) {
+        addBuiltInBasemap(m)
+        paintBasemap(m, p, t)
+      }
+      addDataLayers(m)
+      paintSelection(m, p)
       setReady(true)
     })
     m.on('click', (e) => {
@@ -365,24 +409,13 @@ export function MapView({
     }
   }, [])
 
-  // Theme: basemap palette and selection ring.
+  // Look and theme: basemap colours and glow, and the selection ring.
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return
-    const b = palette.offlineBasemap
-    if (!basemapAtMount.current) {
-      m.setPaintProperty('background', 'background-color', b.ocean)
-      m.setPaintProperty('land', 'fill-color', b.landFill)
-      m.setPaintProperty('land', 'fill-opacity', b.landFillOpacity)
-      m.setPaintProperty('borders', 'line-color', b.countryBorder)
-    }
-    m.setPaintProperty('points', 'circle-stroke-color', [
-      'case',
-      ['get', 'selected'],
-      palette.colorTextPrimary,
-      b.ocean,
-    ])
-  }, [ready, palette])
+    if (!basemapAtMount.current) paintBasemap(m, palette, Boolean(tileUrl))
+    paintSelection(m, palette)
+  }, [ready, palette, tileUrl])
 
   useEffect(() => {
     const m = map.current
@@ -390,8 +423,8 @@ export function MapView({
     ;(m.getSource('outlines') as GeoJSONSource).setData(outlines ?? EMPTY)
   }, [ready, outlines])
 
-  // Basemap tiles: a raster layer just above the ocean, in place of the land and borders.
-  const tileUrl = tiles?.url.trim() || ''
+  // Basemap tiles: a raster layer just above the water, in place of the land and borders (the
+  // border glow is hidden by paintBasemap).
   const tileAttribution = tiles?.attribution?.trim() || ''
   const tileSize = tiles?.tileSize ?? 256
   const tileMaxZoom = tiles?.maxZoom ?? 19

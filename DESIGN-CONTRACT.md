@@ -208,6 +208,16 @@ Paint the page root with `var(--look-page-bg, var(--color-bg-primary))` (§2) so
 shows behind the page. Never style for a look directly (no `[data-look=…]` selectors in an app);
 use the tokens, and every look follows.
 
+**Maps follow the look.** A map's basemap takes the look's colours: water, land, roads, borders,
+place labels, the coordinate grid and the selection ring, from `chromeTheme`'s `appMap`, with
+borders, major roads and the selection ring glowing as strongly as `mapGlow` says (full neon on
+dark, a soft halo on light, none in `standard`). `MapView` does this by itself; an app drawing its
+own map reads the same values through `themeFor(theme, look)`. **Data colours never follow the
+look:** points, lines, areas and tracks keep the colours their caller gives them. Under `vice` a
+map keeps the film grain but not the scanlines or flicker: `MapView` opts out of them by itself,
+and any other map container calls `useCrtOptOut(ref)`. The opt-out never lifts a map above
+modals, popovers or toasts.
+
 ### The Vice look
 
 `vice` is vaporwave turned all the way up, in both dark and light. It sets these rules aside:
@@ -217,7 +227,7 @@ use the tokens, and every look follows.
 | §1.6 compositor-safe motion only, no decorative motion | A scrolling grid floor (it animates `background-position`), a pulsing sun, CRT flicker and film grain, an RGB jitter on the page title, and a VHS glitch on primary buttons while hovered. |
 | §1.3 / §1.5 no unrequested or dead controls | Decorative Win95 window chrome: a title-bar gradient on panel and dialog headers, min/max/close "nubs" on panel headers, bevels on buttons. The nubs are empty pseudo-elements, never focusable or announced, and appear only on panels, which have no real close control to confuse them with. |
 | §4 typography | RGB-split (chromatic aberration) title shadows, display fonts on titles, `Monoton` for `--font-header`, and `Aesthetic` fullwidth text with katakana taglines. |
-| Quiet, static chrome | Neon mountains in the scene, and a scanline, vignette and grain layer over the whole page (never interactive). |
+| Quiet, static chrome | Neon mountains in the scene, and a scanline, vignette and grain layer over the whole page (never interactive). Maps get the grain but not the scanlines or flicker (see above). |
 
 What `vice` still keeps, without exception:
 
