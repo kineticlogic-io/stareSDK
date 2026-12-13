@@ -260,7 +260,8 @@ commitTheme('light')  // paint and remember the choice (localStorage 'theme')</c
     <h3>Button <span class="since">Available in 0.2.0+</span></h3>
     <p>Variants <code>primary</code> (at most one per panel or drawer), <code>secondary</code>, <code>ghost</code> (icon-only)
       and <code>danger</code>; sizes <code>xs</code> (square, icon-only) to <code>xl</code>. Use <code>size="sm"</code> in panel headers and drawers.
-      Icon-only buttons always carry <code>aria-label</code> and <code>title</code>.</p>
+      Icon-only buttons always carry <code>aria-label</code> and <code>title</code>. <code>floating</code> (0.2.61) is for a
+      button over scrolling content or a map: a solid glass fill, border and shadow so it reads whatever is behind it.</p>
     <div class="example">
       <div class="example-label">Example <code>Button</code></div>
       <div class="demo" data-demo="button"></div>
@@ -268,7 +269,8 @@ commitTheme('light')  // paint and remember the choice (localStorage 'theme')</c
 &lt;Button variant="secondary"&gt;Cancel&lt;/Button&gt;
 &lt;Button variant="danger" icon={&lt;TbTrash /&gt;}&gt;Delete&lt;/Button&gt;
 &lt;Button variant="ghost" size="xs" icon={&lt;TbRefresh /&gt;} aria-label="Refresh" title="Refresh" /&gt;
-&lt;Button variant="secondary" active&gt;Selected&lt;/Button&gt;</code></pre>
+&lt;Button variant="secondary" active&gt;Selected&lt;/Button&gt;
+&lt;Button variant="secondary" size="sm" floating icon={&lt;TbArrowDown /&gt;}&gt;Jump to latest&lt;/Button&gt;</code></pre>
     </div>
 
     <h3>ButtonPalette <span class="since">Available in 0.2.0+</span></h3>

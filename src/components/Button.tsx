@@ -10,6 +10,9 @@ import type { ReactNode, CSSProperties, ButtonHTMLAttributes } from 'react'
  *
  * Variants: primary (solid brand) / secondary (brand outline) / ghost (text) / danger (solid red).
  *
+ * `floating` is for a button that sits over scrolling content or a map: it gets a solid surface,
+ * a border and a shadow so it reads whatever is behind it.
+ *
  * Prefer placing related buttons in a <ButtonPalette> rather than stacking full-width.
  */
 
@@ -51,11 +54,29 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
    * the left edge instead of floating centered in the wide popover box.
    */
   justify?: 'center' | 'flex-start'
+  /**
+   * Sits over scrolling content or a map (a "Jump to latest" pill, a map overlay action). A
+   * transparent variant (secondary, ghost) gets a solid glass fill and border; every variant gets
+   * the standard shadow. Hover turns the border to the accent, a press nudges the button down.
+   */
+  floating?: boolean
 }
 
 // Active/selected toggle look — a solid, darker fill so the on state is unmistakable.
 const ACTIVE_BG = 'var(--brand-primary-active)'
 const ACTIVE_BG_HOVER = 'var(--color-accent)'
+
+interface SurfaceState { variant: ButtonVariant; active: boolean; disabled: boolean; hover: boolean; floating: boolean }
+
+/** The fill and border colour for the button's current state. */
+function surface({ variant, active, disabled, hover, floating }: SurfaceState): { background: string; borderColor: string } {
+  const v = VARIANT[variant]
+  const solid = floating && v.bg === 'transparent'
+  if (disabled) return { background: 'var(--color-glass-bg)', borderColor: solid ? 'var(--color-glass-border)' : v.border }
+  if (active) return { background: hover ? ACTIVE_BG_HOVER : ACTIVE_BG, borderColor: 'var(--color-accent)' }
+  if (!solid) return { background: hover ? v.bgHover : v.bg, borderColor: v.border }
+  return { background: 'var(--color-glass-bg)', borderColor: hover ? 'var(--color-accent)' : 'var(--color-glass-border)' }
+}
 
 export function Button({
   size = 'md',
@@ -67,6 +88,7 @@ export function Button({
   disabled = false,
   type = 'button',
   justify = 'center',
+  floating = false,
   style,
   className,
   ...rest
@@ -75,6 +97,7 @@ export function Button({
   const s = SIZE[size]
   const v = VARIANT[variant]
   const isXs = size === 'xs'
+  const { background, borderColor } = surface({ variant, active, disabled, hover, floating })
 
   const css: CSSProperties = {
     display: 'inline-flex',
@@ -84,14 +107,10 @@ export function Button({
     height: s.height,
     width: isXs ? s.height : fullWidth ? '100%' : undefined,
     padding: isXs ? 0 : `0 ${s.padX}px`,
-    background: disabled
-      ? 'var(--color-glass-bg)'
-      : active
-      ? hover ? ACTIVE_BG_HOVER : ACTIVE_BG
-      : hover ? v.bgHover : v.bg,
+    background,
     // eslint-disable-next-line no-restricted-syntax -- PRE-EXISTING theme gap: active-state fg is pinned to raw white rather than a themed token — same deferral as line 32 above
     color: disabled ? 'var(--color-text-secondary)' : active ? '#FFFFFF' : v.fg,
-    border: `1px solid ${active ? 'var(--color-accent)' : v.border === 'transparent' ? 'transparent' : v.border}`,
+    border: `1px solid ${borderColor}`,
     borderRadius: 4,
     fontFamily: 'var(--font-sans)',
     fontSize: s.fontSize,
@@ -102,7 +121,8 @@ export function Button({
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.6 : 1,
     boxSizing: 'border-box',
-    transition: 'background 0.15s, border-color 0.15s',
+    // A floating button keeps compositor-only motion: its press is a transform (styles.css).
+    ...(floating ? { boxShadow: 'var(--shadow-standard)', transition: 'transform 0.1s' } : { transition: 'background 0.15s, border-color 0.15s' }),
     ...style,
   }
 
@@ -111,7 +131,7 @@ export function Button({
       type={type}
       disabled={disabled}
       // Class hooks for the look effects in styles.css (#52); a caller's own class is kept.
-      className={`ui-button ui-button--${variant}${className ? ` ${className}` : ''}`}
+      className={`ui-button ui-button--${variant}${floating ? ' ui-button--floating' : ''}${className ? ` ${className}` : ''}`}
       style={css}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

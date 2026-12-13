@@ -171,6 +171,9 @@ and token rules:
   since 0.2.13 `maxHeight` caps its height; since 0.2.14 it is placed by its rendered width (kept on
   screen; `align="end"` lines up with the anchor's right edge) and a press inside anything its
   children portal (e.g. a colour picker) does not close it.
+- `Button` `floating` (0.2.61) — for a button over scrolling content or a map: a transparent
+  variant gets a solid glass fill and border, every variant the standard shadow; hover turns the
+  border to the accent, a press nudges it down, keyboard focus draws the accent ring.
 - `Checkbox` (0.2.12) — a themed real checkbox with label, indeterminate and disabled states.
 - `RadioGroup` (0.2.15) — one choice from a short visible list: real radios in a `radiogroup` (one
   tab stop, arrow keys move and choose), options with `description`/`disabled`, vertical or
