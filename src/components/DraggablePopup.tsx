@@ -1,32 +1,19 @@
 /**
- * DraggablePopup — shared draggable floating-popup shell for the frontend.
+ * DraggablePopup — the draggable floating popup shell.
  *
- * Built on the existing useDraggable hook (drag-from-header + localStorage
- * position persistence). Renders the ⠿ Braille grip char top-left of its header
- * so every draggable panel has a consistent, discoverable drag affordance.
+ * Dragged by its header, with the position persisted under `storageKey` (`useDraggable`), and
+ * resized from its bottom-right corner (opt out with `resizable={false}`); a resized popup becomes
+ * a column with a scrolling body, and its size persists too.
  *
- * Map-safe: the shell is PORTALED to document.body, OUTSIDE the Leaflet map's
- * DOM subtree — so native mouse/pointer/click/wheel events on the popup never
- * bubble to the map's drag handler or deck.gl's picking (the map can't be
- * dragged, and features behind the popup can't be selected, through it). React
- * synthetic events still work: React portals preserve the React tree, so events
- * bubble to the React root regardless of DOM position, and `position:fixed`
- * keeps viewport-anchored placement unchanged by the new DOM parent. The native
- * wheel/dblclick stopPropagation below is kept as defense-in-depth (harmless on
- * body; stopPropagation only, never preventDefault, so popup overflow still
- * scrolls natively).
- *
- * Resizable: bottom-right corner grip (default on; opt out with
- * resizable={false}). While resized, the shell forces a column-flex layout
- * with an internally scrolling body so content never overflows the box.
- *
- * Callers (TrackResultsList, ToolsPanel, FeatureAttributePopup) override container/
- * header styling to preserve their exact look while sharing the drag logic.
+ * It is portaled to document.body, outside any map's DOM, so native pointer, click and wheel events
+ * on it never reach a map's drag or picking handlers; React events still bubble through the React
+ * tree. Callers override the container and header styles to keep their own look.
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { TbChevronDownRight } from 'react-icons/tb'
+import { CornerGrip } from '../internal/CornerGrip.js'
+import { assignRef } from '../internal/assignRef.js'
 import { useDraggable, type DragPos } from '../internal/useDraggable.js'
 
 export interface DraggablePopupProps {
@@ -54,8 +41,7 @@ export interface DraggablePopupProps {
   bodyStyle?: React.CSSProperties
   /**
    * Content pinned below the (scrolling) body — use for a control that must stay visible
-   * regardless of body scroll (e.g. a multi-hit candidate stepper). Omitted → the rendered
-   * output is byte-identical to today (no empty wrapper div).
+   * regardless of body scroll (e.g. a multi-hit candidate stepper). Omitted, no wrapper renders.
    */
   footer?: React.ReactNode
   /** Merged onto the footer wrapper div. Ignored when `footer` is omitted. */
@@ -69,21 +55,6 @@ export interface DraggablePopupProps {
 const MIN_W = 240
 const MIN_H = 140
 const VIEWPORT_MARGIN = 12
-
-/**
- * Apply a caller-forwarded `containerRef` prop (function or object ref) to the
- * portaled container element. Module-level (both the ref and the element are
- * plain parameters, not a closure capturing the component's own props) so the
- * `.current` write isn't flagged as mutating a component prop
- * (react-hooks/immutability) — matches the pattern established in
- * SketchToolbar.tsx/ImagerySpatialFilter.tsx (87-28).
- */
-function applyContainerRef(containerRef: DraggablePopupProps['containerRef'], el: HTMLDivElement | null) {
-  if (typeof containerRef === 'function') containerRef(el)
-  else if (containerRef && typeof containerRef === 'object') {
-    ;(containerRef as React.MutableRefObject<HTMLDivElement | null>).current = el
-  }
-}
 
 /** Read a persisted resize size for `storageKey`, clamped to sane bounds. */
 function loadPersistedSize(storageKey: string): { w: number; h: number } | null {
@@ -103,42 +74,22 @@ function loadPersistedSize(storageKey: string): { w: number; h: number } | null 
   }
 }
 
-export function DraggablePopup({
-  storageKey,
-  getDefaultPos,
-  title,
-  headerLeft,
-  headerRight,
-  children,
-  width = 320,
-  zIndex = 4000,
-  containerStyle,
-  headerStyle,
-  bodyStyle,
-  footer,
-  footerStyle,
-  containerRef,
-  resizable = true,
-}: DraggablePopupProps) {
-  const { pos, dragHandleProps } = useDraggable(storageKey, getDefaultPos)
-  const localRef = useRef<HTMLDivElement | null>(null)
-  // Explicit size once the user has resized; null = natural (caller-styled) sizing. Seeded from
-  // localStorage so a resize persists across mounts/reloads (keyed off `storageKey`, same as the
-  // drag position — a separate `:size` entry).
-  const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey))
+type Size = { w: number; h: number }
 
-  const setRefs = (el: HTMLDivElement | null) => {
-    localRef.current = el
-    applyContainerRef(containerRef, el)
-  }
+function sizedContainerStyle(size: Size): React.CSSProperties {
+  // While explicitly sized, a column-flex box with an internally scrolling body; this wins over
+  // containerStyle so resizing works for every caller.
+  return { width: size.w, height: size.h, maxWidth: 'none', maxHeight: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+}
 
-  // Native event isolation from the underlying Leaflet map (see header comment).
-  // stopPropagation only — never preventDefault — so the popup's own overflow
-  // regions still scroll natively. Do NOT extend this to pointer/mouse events:
-  // native stopPropagation on this root would kill React's synthetic events for
-  // everything inside the popup (React listens at the app root).
+/**
+ * Stops native wheel and double-click events at the popup so they never reach a map beneath it.
+ * stopPropagation only, so the popup's own overflow still scrolls; never pointer or mouse events,
+ * which would stop React's own listeners at the app root.
+ */
+function useNativeEventIsolation(ref: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    const el = localRef.current
+    const el = ref.current
     if (!el) return
     const stop = (e: Event) => e.stopPropagation()
     el.addEventListener('wheel', stop)
@@ -147,10 +98,18 @@ export function DraggablePopup({
       el.removeEventListener('wheel', stop)
       el.removeEventListener('dblclick', stop)
     }
-  }, [])
+  }, [ref])
+}
+
+/** The corner-grip resize: an explicit size once resized (null = natural sizing), persisted. */
+function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
+  // Explicit size once the user has resized; null = natural (caller-styled) sizing. Seeded from
+  // localStorage so a resize persists across mounts/reloads (keyed off `storageKey`, same as the
+  // drag position — a separate `:size` entry).
+  const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey))
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = localRef.current
+    const el = ref.current
     if (!el) return
     e.preventDefault()
     e.stopPropagation()
@@ -185,23 +144,77 @@ export function DraggablePopup({
     document.addEventListener('pointermove', onMove)
     document.addEventListener('pointerup', onUp)
   }
+  return { size, onGripPointerDown }
+}
 
-  // While explicitly sized, force a column-flex box with internal body scroll —
-  // this wins over containerStyle so resize behaves for every caller.
-  const sizedContainer: React.CSSProperties = size
-    ? {
-        width: size.w,
-        height: size.h,
-        maxWidth: 'none',
-        maxHeight: 'none',
+interface PopupHeaderProps {
+  dragHandleProps: ReturnType<typeof useDraggable>['dragHandleProps']
+  headerStyle?: React.CSSProperties
+  title?: React.ReactNode
+  headerLeft?: React.ReactNode
+  headerRight?: React.ReactNode
+}
+
+function PopupHeader({ dragHandleProps, headerStyle, title, headerLeft, headerRight }: PopupHeaderProps) {
+  return (
+    <div
+      {...dragHandleProps}
+      style={{
         display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }
-    : {}
-  const sizedBody: React.CSSProperties = size
-    ? { flex: 1, minHeight: 0, overflowY: 'auto' }
-    : {}
+        alignItems: 'center',
+        gap: 6,
+        padding: '6px 8px',
+        borderBottom: '1px solid var(--color-glass-border)',
+        background: 'var(--surface-layer-2)',
+        flexShrink: 0,
+        ...dragHandleProps.style,
+        ...headerStyle,
+      }}
+    >
+      <span style={{ color: 'var(--color-text-secondary)', fontSize: 12, flexShrink: 0 }}>⠿</span>
+      {headerLeft}
+      {title != null && (
+        <span style={{ color: 'var(--color-accent)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: 11 }}>
+          {title}
+        </span>
+      )}
+      {headerRight != null && <span style={{ flex: 1 }} />}
+      {headerRight != null && (
+        <div onPointerDown={e => e.stopPropagation()}>{headerRight}</div>
+      )}
+    </div>
+  )
+}
+
+
+export function DraggablePopup({
+  storageKey,
+  getDefaultPos,
+  title,
+  headerLeft,
+  headerRight,
+  children,
+  width = 320,
+  zIndex = 4000,
+  containerStyle,
+  headerStyle,
+  bodyStyle,
+  footer,
+  footerStyle,
+  containerRef,
+  resizable = true,
+}: DraggablePopupProps) {
+  const { pos, dragHandleProps } = useDraggable(storageKey, getDefaultPos)
+  const localRef = useRef<HTMLDivElement | null>(null)
+  const setRefs = (el: HTMLDivElement | null) => {
+    localRef.current = el
+    assignRef(containerRef, el)
+  }
+
+  const { size, onGripPointerDown } = useResize(storageKey, localRef)
+  useNativeEventIsolation(localRef)
+  const sizedContainer: React.CSSProperties = size ? sizedContainerStyle(size) : {}
+  const sizedBody: React.CSSProperties = size ? { flex: 1, minHeight: 0, overflowY: 'auto' } : {}
 
   return createPortal(
     <div
@@ -221,32 +234,7 @@ export function DraggablePopup({
         ...sizedContainer,
       }}
     >
-      <div
-        {...dragHandleProps}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          padding: '6px 8px',
-          borderBottom: '1px solid var(--color-glass-border)',
-          background: 'var(--surface-layer-2)',
-          flexShrink: 0,
-          ...dragHandleProps.style,
-          ...headerStyle,
-        }}
-      >
-        <span style={{ color: 'var(--color-text-secondary)', fontSize: 12, flexShrink: 0 }}>⠿</span>
-        {headerLeft}
-        {title != null && (
-          <span style={{ color: 'var(--color-accent)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: 11 }}>
-            {title}
-          </span>
-        )}
-        {headerRight != null && <span style={{ flex: 1 }} />}
-        {headerRight != null && (
-          <div onPointerDown={e => e.stopPropagation()}>{headerRight}</div>
-        )}
-      </div>
+      <PopupHeader dragHandleProps={dragHandleProps} headerStyle={headerStyle} title={title} headerLeft={headerLeft} headerRight={headerRight} />
       {bodyStyle || size
         ? <div style={{ ...bodyStyle, ...sizedBody }}>{children}</div>
         : children}
@@ -255,30 +243,7 @@ export function DraggablePopup({
           {footer}
         </div>
       )}
-      {resizable && (
-        <div
-          role="separator"
-          aria-label="Resize popup"
-          onPointerDown={onGripPointerDown}
-          style={{
-            position: 'absolute',
-            right: 1,
-            bottom: 1,
-            width: 16,
-            height: 16,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'nwse-resize',
-            color: 'var(--color-text-secondary)',
-            opacity: 0.7,
-            touchAction: 'none',
-            userSelect: 'none',
-          }}
-        >
-          <TbChevronDownRight size={12} />
-        </div>
-      )}
+      {resizable && <CornerGrip label="Resize popup" inset={1} size={16} iconSize={12} onPointerDown={onGripPointerDown} />}
     </div>,
     document.body,
   )

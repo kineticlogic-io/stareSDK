@@ -1,33 +1,18 @@
 /**
- * ColorPicker — app-wide standard color input (D-19).
+ * ColorPicker — the standard colour input.
  *
- * Controlled contract mirrors OpacitySlider: `value` (a resolved hex string) + `onChange`.
- * Renders a compact swatch grid of curated design-token colors — resolved to literal hex
- * ONCE at module load, never `var()` (Pitfall 3: Leaflet writes path colors as raw SVG
- * presentation attributes, where `var()` is not a valid value — a feature styled with a
- * token reference renders stroke-less with a near-invisible fill). A "Custom" affordance
- * reveals a native `<input type="color">` plus a hex text field; typing a valid `#rrggbb`
- * normalizes to lowercase and calls `onChange`. Popover chrome reuses the same tokens as
- * GisLayerRow's kebab popover (layerRowStyles.ts) for visual consistency across the app's
- * two popover surfaces.
+ * Controlled like OpacitySlider: `value` (a resolved hex string) and `onChange`. It shows a compact
+ * grid of curated swatches, held as literal hex rather than `var()` because map renderers write
+ * colours as raw SVG attributes, where `var()` is not a valid value. "Custom" reveals a native
+ * `<input type="color">` and a hex field; a valid `#rrggbb` is normalised to lowercase.
  *
- * `placement` (optional, defaults to `'bottom'`, T-VOV quick task): the popover normally opens
- * DOWNWARD (`top: calc(100% + 2px)`, the `popoverContainer` base). `placement="top"` flips it to
- * open UPWARD (`bottom: calc(100% + 2px)`, `top: auto`) for a consumer anchored near the bottom of
- * an `overflow: hidden` container — the VANTAGE floating Annotate toolbar, which sits at the
- * bottom of the stage. This is an additive, backwards-compatible option on the existing shared
- * component, not a new primitive: `RampPicker`, `StyleEditor`, `SketchToolbar` and
- * `MarkStylePopover` all pass nothing and keep today's downward behaviour unchanged.
- *
- * **Portaled (0.2.4).** The popover renders into `document.body`, `position: fixed`, placed from
- * the trigger's live `getBoundingClientRect()` and kept there while anything scrolls or the window
- * resizes — like the layer-row kebab popover (`layerRowStyles.ts`). Nested in the trigger's own
- * box it was clipped by any `overflow` ancestor (OpenStare's Style pane: a categorized class's
- * colour opened behind the map). It sits on the floating-popover tier (z 4500): above the map and
- * panels, below `Modal` (5000) and the classification banner (9999). It still opens below the
- * trigger, right edges aligned (or above it with `placement="top"`), and stays inside the window.
+ * The popover is portaled to `document.body`, `position: fixed`, placed from the trigger's live
+ * rect and kept there while anything scrolls or the window resizes, so no `overflow` ancestor
+ * clips it. It sits on the floating-popover tier (4500): above the map and panels, below `Modal`
+ * (5000) and the classification banner (9999). It opens below the trigger, right edges aligned, or
+ * above it with `placement="top"`, and stays inside the window.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { TbColorPicker, TbCheck } from 'react-icons/tb'
 import { Button } from './Button.js'
@@ -55,7 +40,7 @@ interface Swatch {
   hex: string
 }
 
-// Resolved ONCE at module load from the Elite Command Design System tokens
+// Resolved ONCE at module load from the stareSDK Design System tokens
 // (global.css :root) — literal hex only. Never pass a `var(...)` string to onChange.
 const SWATCHES: Swatch[] = [
   { label: 'Brand', hex: '#0faf73' },
@@ -93,6 +78,136 @@ function isLightHex(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150
 }
 
+/** The trigger's rect while the popover is open, kept current through scrolls and resizes. */
+function useTriggerAnchor(open: boolean, ref: RefObject<HTMLDivElement | null>): DOMRect | null {
+  const [anchor, setAnchor] = useState<DOMRect | null>(null)
+  useLayoutEffect(() => {
+    if (!open) return
+    const place = () => setAnchor(ref.current?.getBoundingClientRect() ?? null)
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
+  }, [open, ref])
+  return anchor
+}
+
+function SwatchGrid({ value, onChoose }: { value: string; onChoose: (hex: string) => void }) {
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(6, 1fr)',
+        gap: 4,
+        marginBottom: 8,
+      }}
+    >
+      {SWATCHES.map(s => {
+        const selected = s.hex.toLowerCase() === value.toLowerCase()
+        return (
+          <Button
+            key={s.hex}
+            size="xs"
+            variant="ghost"
+            icon={
+              selected ? (
+                <TbCheck color={isLightHex(s.hex) ? '#0b0f14' : '#ffffff'} />
+              ) : undefined
+            }
+            aria-label={s.label}
+            title={s.label}
+            onClick={() => onChoose(s.hex)}
+            style={{
+              width: 24,
+              height: 24,
+              background: s.hex,
+              border: selected
+                ? '2px solid var(--color-accent)'
+                : '1px solid var(--color-glass-border)',
+            }}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
+/** The "Custom" toggle with a native colour input and a hex field. */
+function CustomColor({ value, validValue, onChange }: { value: string; validValue: string; onChange: (hex: string) => void }) {
+  const [customOpen, setCustomOpen] = useState(false)
+  const [hexInput, setHexInput] = useState(value)
+  // Follow the controlled value when the parent changes it (a reset to default, for example).
+  useEffect(() => {
+    setHexInput(value)
+  }, [value])
+  const commit = (raw: string) => {
+    const normalized = normalizeHex(raw)
+    if (normalized) onChange(normalized)
+  }
+  return (
+    <div style={{ marginTop: 8 }}>
+      <Button
+        size="sm"
+        variant="ghost"
+        fullWidth
+        icon={<TbColorPicker />}
+        onClick={() => setCustomOpen(v => !v)}
+      >
+        Custom
+      </Button>
+
+      {customOpen && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+          <input
+            type="color"
+            aria-label="Custom color picker"
+            value={validValue}
+            onChange={e => {
+              setHexInput(e.target.value)
+              onChange(e.target.value.toLowerCase())
+            }}
+            style={{
+              width: 28,
+              height: 28,
+              padding: 0,
+              border: '1px solid var(--color-glass-border)',
+              borderRadius: 4,
+              background: 'none',
+              cursor: 'pointer',
+            }}
+          />
+          <input
+            type="text"
+            value={hexInput}
+            aria-label="Custom hex value"
+            placeholder="#rrggbb"
+            onChange={e => setHexInput(e.target.value)}
+            onBlur={e => commit(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') commit((e.target as HTMLInputElement).value)
+            }}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 28,
+              padding: '0 6px',
+              background: 'var(--color-bg-primary)',
+              border: '1px solid var(--color-glass-border)',
+              borderRadius: 4,
+              color: 'var(--color-text-primary)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
+            }}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function ColorPicker({
   value,
   onChange,
@@ -101,29 +216,8 @@ export function ColorPicker({
   placement = 'bottom',
 }: ColorPickerProps) {
   const [open, setOpen] = useState(false)
-  const [customOpen, setCustomOpen] = useState(false)
-  const [hexInput, setHexInput] = useState(value)
   const containerRef = useRef<HTMLDivElement>(null)
-  // Where the trigger is on screen while the popover is open (see the module doc).
-  const [anchor, setAnchor] = useState<DOMRect | null>(null)
-  useLayoutEffect(() => {
-    if (!open) return
-    const place = () => setAnchor(containerRef.current?.getBoundingClientRect() ?? null)
-    place()
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
-    return () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
-    }
-  }, [open])
-
-  // Keep the free-text field in sync when the controlled value changes externally
-  // (e.g. Reset-to-default in the parent StyleEditor).
-  useEffect(() => {
-    setHexInput(value)
-  }, [value])
-
+  const anchor = useTriggerAnchor(open, containerRef)
   useEffect(() => {
     if (!open) return
     const handler = (e: KeyboardEvent) => {
@@ -138,19 +232,13 @@ export function ColorPicker({
     setOpen(false)
   }
 
-  function commitHexInput(raw: string) {
-    const normalized = normalizeHex(raw)
-    if (normalized) onChange(normalized)
-  }
-
   const validValue = HEX_RE.test(value) ? value : '#000000'
 
   return (
     <div
       ref={containerRef}
-      // Explicit height matches the trigger Button's fixed `xs` size (Button.tsx: 28px) exactly —
-      // without it, this wrapper's auto-height in an `align-items: stretch` flex row (e.g. the
-      // VANTAGE Annotate toolbar's ButtonPalette) can render a hair taller than sibling buttons.
+      // The trigger Button's `xs` height, so a stretching flex row cannot make the wrapper taller
+      // than its sibling buttons.
       style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', height: 28 }}
     >
       <Button
@@ -185,101 +273,11 @@ export function ColorPicker({
             }}
           >
             <div style={popoverLabel}>Swatches</div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(6, 1fr)',
-                gap: 4,
-                marginBottom: 8,
-              }}
-            >
-              {SWATCHES.map(s => {
-                const selected = s.hex.toLowerCase() === value.toLowerCase()
-                return (
-                  <Button
-                    key={s.hex}
-                    size="xs"
-                    variant="ghost"
-                    icon={
-                      selected ? (
-                        <TbCheck color={isLightHex(s.hex) ? '#0b0f14' : '#ffffff'} />
-                      ) : undefined
-                    }
-                    aria-label={s.label}
-                    title={s.label}
-                    onClick={() => selectSwatch(s.hex)}
-                    style={{
-                      width: 24,
-                      height: 24,
-                      background: s.hex,
-                      border: selected
-                        ? '2px solid var(--color-accent)'
-                        : '1px solid var(--color-glass-border)',
-                    }}
-                  />
-                )
-              })}
-            </div>
+            <SwatchGrid value={value} onChoose={selectSwatch} />
 
             <div style={popoverDivider} />
 
-            <div style={{ marginTop: 8 }}>
-              <Button
-                size="sm"
-                variant="ghost"
-                fullWidth
-                icon={<TbColorPicker />}
-                onClick={() => setCustomOpen(v => !v)}
-              >
-                Custom
-              </Button>
-
-              {customOpen && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                  <input
-                    type="color"
-                    aria-label="Custom color picker"
-                    value={validValue}
-                    onChange={e => {
-                      setHexInput(e.target.value)
-                      onChange(e.target.value.toLowerCase())
-                    }}
-                    style={{
-                      width: 28,
-                      height: 28,
-                      padding: 0,
-                      border: '1px solid var(--color-glass-border)',
-                      borderRadius: 4,
-                      background: 'none',
-                      cursor: 'pointer',
-                    }}
-                  />
-                  <input
-                    type="text"
-                    value={hexInput}
-                    aria-label="Custom hex value"
-                    placeholder="#rrggbb"
-                    onChange={e => setHexInput(e.target.value)}
-                    onBlur={e => commitHexInput(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') commitHexInput((e.target as HTMLInputElement).value)
-                    }}
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      height: 28,
-                      padding: '0 6px',
-                      background: 'var(--color-bg-primary)',
-                      border: '1px solid var(--color-glass-border)',
-                      borderRadius: 4,
-                      color: 'var(--color-text-primary)',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 11,
-                    }}
-                  />
-                </div>
-              )}
-            </div>
+            <CustomColor value={value} validValue={validValue} onChange={onChange} />
           </div>
         </>,
         document.body,

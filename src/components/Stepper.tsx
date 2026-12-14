@@ -3,8 +3,7 @@ import { Fragment } from 'react'
 import { TbAlertTriangle, TbCheck } from 'react-icons/tb'
 
 /**
- * Stepper — compact horizontal step header for multi-step flows such as a wizard
- * (stareSDK, operator-approved 2026-09-25).
+ * Stepper — compact horizontal step header for multi-step flows such as a wizard.
  *
  * Presentational: the caller owns the current step and renders the step body and the
  * back/next buttons (with the shared `Button`). Each step shows a 20px marker and a 12px label

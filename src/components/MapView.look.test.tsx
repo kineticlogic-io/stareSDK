@@ -33,7 +33,7 @@ class FakeMap {
     this.data.set(id, null)
   }
   getSource(id: string) {
-    return { setData: (d: unknown) => this.data.set(id, d) }
+    return { setData: (d: unknown) => { this.data.set(id, d); return Promise.resolve(this) } }
   }
   removeSource() {}
   addLayer(spec: { id: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> }, before?: string) {

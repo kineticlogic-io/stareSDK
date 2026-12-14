@@ -4,11 +4,10 @@ import { TbChevronRight, TbSquare, TbSquareCheckFilled, TbSquareMinusFilled } fr
 import { Tooltip } from './Tooltip.js'
 
 /**
- * ui/Tree — generic collapsible, multi-select checkbox tree (D-03).
+ * ui/Tree — generic collapsible, multi-select checkbox tree.
  *
  * Intentionally domain-agnostic: no external-integration-specific props or copy.
- * Built for a Phase 63 capabilities picker, but shaped for reuse by any future
- * title-only hierarchical picker (e.g. a "Group Layer" capability).
+ * Fits any title-only hierarchical picker (e.g. a service's layer capabilities).
  *
  * Fully controlled: `checkedIds`/`expandedIds` are owned by the caller. The only
  * internal state is transient per-row hover (purely visual, never read by a
@@ -28,13 +27,11 @@ import { Tooltip } from './Tooltip.js'
  * => ...)` form — multiple synchronous calls during one cascade must each see the
  * previous call's result.
  *
- * Phase 81 D-30: `selectable='single'` is a real, additive row-click selection mode
- * (row click + Enter/Space + `aria-selected` + `--brand-subtle`/accent active highlight).
- * The `selectable='multi'` and `selectable='none'` render paths are deliberately UNTOUCHED
- * by D-30 — no new click handler, no cascade math change — so the two shipped multi-select
- * consumers (`ServiceLayerPicker`, `ManageServiceLayersModal`) render byte-identically.
+ * `selectable='single'` is a row-click selection mode (row click + Enter/Space +
+ * `aria-selected` + `--brand-subtle`/accent active highlight). It adds no click handler and no
+ * cascade math to the `selectable='multi'` and `selectable='none'` render paths.
  *
- * Descriptions (0.2.17, OpenStare#262): a node's optional `description` shows in a {@link Tooltip}
+ * Descriptions: a node's optional `description` shows in a {@link Tooltip}
  * while its row is hovered (following the pointer) or keyboard-focused (below the row), and the
  * row points at it with `aria-describedby`. A node with a description drops the native `title`
  * on its label so the two never show together.
@@ -52,7 +49,7 @@ export interface TreeNode {
   disabledReason?: string
   name?: string
   bbox?: [number, number, number, number]
-  /** Shown in a tooltip while the row is hovered or focused (0.2.17). */
+  /** Shown in a tooltip while the row is hovered or focused. */
   description?: string
 }
 
@@ -66,16 +63,15 @@ export interface TreeProps {
   expandedIds: Set<string>
   onExpandedChange: (id: string, expanded: boolean) => void
   /**
-   * The currently active node id (Phase 81 D-30). Read only when `selectable === 'single'`;
-   * ignored for `'multi'`/`'none'`. Optional so existing multi-select consumers compile and
-   * behave unchanged with zero code changes.
+   * The currently active node id. Read only when `selectable === 'single'`;
+   * ignored for `'multi'`/`'none'`. Optional: multi-select callers leave it out.
    */
   selectedId?: string | null
   /**
    * Called with a node's id when its row is clicked, or Enter/Space is pressed while it is
-   * focused (Phase 81 D-30). Read only when `selectable === 'single'` — never invoked for
-   * `'multi'`/`'none'`, and never invoked for a `disabled` node. Optional so existing
-   * multi-select consumers compile and behave unchanged with zero code changes.
+   * focused. Read only when `selectable === 'single'` — never invoked for
+   * `'multi'`/`'none'`, and never invoked for a `disabled` node. Optional: multi-select
+   * callers leave it out.
    */
   onSelect?: (id: string) => void
 }
@@ -89,7 +85,7 @@ type CheckState = 'checked' | 'indeterminate' | 'unchecked'
 
 /** Row rhythm — matches layerRowMainLine's 28px row height. */
 const ROW_HEIGHT = 28
-/** Per-depth indent — mirrors the `--space-md` (16px) token per 63-UI-SPEC §1. */
+/** Per-depth indent — mirrors the `--space-md` (16px) token. */
 const INDENT_PER_DEPTH = 16
 /** Chevron/leaf-spacer hit-area width — matches layerRowChevron's 22px convention. */
 const EXPANDER_WIDTH = 22
@@ -217,6 +213,68 @@ interface TreeRowProps {
   onSelect?: (id: string) => void
 }
 
+/** A row's description tooltip: follows the pointer, or sits under the row when it takes focus. */
+function useDescriptionTip(description: string | undefined) {
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
+  const tipId = useId()
+  const tipHandlers = description
+    ? {
+        onMouseMove: (e: React.MouseEvent) => setTip({ x: e.clientX, y: e.clientY }),
+        onFocus: (e: React.FocusEvent<HTMLDivElement>) => {
+          if (e.target !== e.currentTarget) return
+          const r = e.currentTarget.getBoundingClientRect()
+          setTip({ x: r.left + INDENT_PER_DEPTH, y: r.bottom + INDENT_PER_DEPTH })
+        },
+        onBlur: () => setTip(null),
+        'aria-describedby': tip ? tipId : undefined,
+      }
+    : {}
+  return { tip, tipId, setTip, tipHandlers }
+}
+
+function Expander({ node, hasChildren, expanded, onToggle }: { node: TreeNode; hasChildren: boolean; expanded: boolean; onToggle: (e: React.MouseEvent) => void }) {
+  if (!hasChildren) return <span style={{ ...expanderStyle, cursor: 'default' }} aria-hidden />
+  return (
+    <span
+      onClick={onToggle}
+      style={{ ...expanderStyle, transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+      aria-label={expanded ? `Collapse ${node.title}` : `Expand ${node.title}`}
+    >
+      <TbChevronRight />
+    </span>
+  )
+}
+
+function RowCheckbox({ node, state, onToggle }: { node: TreeNode; state: CheckState; onToggle: (e: React.MouseEvent) => void }) {
+  if (node.disabled) {
+    return (
+      <span
+        style={{ ...checkboxStyle, color: 'var(--color-text-secondary)', opacity: 0.3, cursor: 'not-allowed' }}
+        aria-hidden
+      >
+        <TbSquare />
+      </span>
+    )
+  }
+  const CheckIcon = CHECK_ICON[state]
+  return (
+    <span
+      onClick={onToggle}
+      style={{
+        ...checkboxStyle,
+        color: CHECK_COLOR[state],
+        opacity: CHECK_OPACITY[state],
+        cursor: 'pointer',
+      }}
+      role="checkbox"
+      aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
+      aria-label={node.title}
+    >
+      <CheckIcon />
+    </span>
+  )
+}
+
 function TreeRow({
   node,
   depth,
@@ -229,15 +287,13 @@ function TreeRow({
   onSelect,
 }: TreeRowProps) {
   const [hovered, setHovered] = useState(false)
-  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
-  const tipId = useId()
   const description = node.description || undefined
+  const { tip, tipId, setTip, tipHandlers } = useDescriptionTip(description)
   const hasChildren = (node.children?.length ?? 0) > 0
   const expanded = expandedIds.has(node.id)
   const state: CheckState = selectable === 'multi' ? checkState(node, checkedIds) : 'unchecked'
   const hasReason = Boolean(node.disabled && node.disabledReason)
-  const CheckIcon = CHECK_ICON[state]
-  // Phase 81 D-30 — 'multi' and 'none' never compute/use these; only 'single' does.
+  // Only 'single' selection has an active row.
   const isSingle = selectable === 'single'
   const isActive = isSingle && selectedId === node.id
   const isSelectableSingleRow = isSingle && !node.disabled
@@ -280,60 +336,15 @@ function TreeRow({
         }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => { setHovered(false); setTip(null) }}
-        {...(description
-          ? {
-              onMouseMove: (e: React.MouseEvent) => setTip({ x: e.clientX, y: e.clientY }),
-              onFocus: (e: React.FocusEvent<HTMLDivElement>) => {
-                if (e.target !== e.currentTarget) return
-                const r = e.currentTarget.getBoundingClientRect()
-                setTip({ x: r.left + INDENT_PER_DEPTH, y: r.bottom + INDENT_PER_DEPTH })
-              },
-              onBlur: () => setTip(null),
-              'aria-describedby': tip ? tipId : undefined,
-            }
-          : {})}
+        {...tipHandlers}
         onClick={isSingle ? handleSelect : undefined}
         {...(isSelectableSingleRow
           ? { 'aria-selected': isActive, tabIndex: 0, onKeyDown: handleRowKeyDown }
           : {})}
       >
-        {hasChildren ? (
-          <span
-            onClick={handleToggleExpand}
-            style={{ ...expanderStyle, transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
-            aria-label={expanded ? `Collapse ${node.title}` : `Expand ${node.title}`}
-          >
-            <TbChevronRight />
-          </span>
-        ) : (
-          <span style={{ ...expanderStyle, cursor: 'default' }} aria-hidden />
-        )}
+        <Expander node={node} hasChildren={hasChildren} expanded={expanded} onToggle={handleToggleExpand} />
 
-        {selectable === 'multi' && (
-          node.disabled ? (
-            <span
-              style={{ ...checkboxStyle, color: 'var(--color-text-secondary)', opacity: 0.3, cursor: 'not-allowed' }}
-              aria-hidden
-            >
-              <TbSquare />
-            </span>
-          ) : (
-            <span
-              onClick={handleToggleCheck}
-              style={{
-                ...checkboxStyle,
-                color: CHECK_COLOR[state],
-                opacity: CHECK_OPACITY[state],
-                cursor: 'pointer',
-              }}
-              role="checkbox"
-              aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
-              aria-label={node.title}
-            >
-              <CheckIcon />
-            </span>
-          )
-        )}
+        {selectable === 'multi' && <RowCheckbox node={node} state={state} onToggle={handleToggleCheck} />}
 
         <div style={titleColumnStyle}>
           <span

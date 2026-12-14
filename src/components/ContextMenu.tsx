@@ -1,29 +1,22 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 
 /**
- * ContextMenu — shared presentational shell for right-click menus.
+ * ContextMenu — the shared presentational shell for right-click menus.
  *
- * Provides: fixed-position placement with viewport edge-flip math, the App.tsx
- * left-dock offset correction, glass design tokens, an optional uppercase
- * section header, close-on-Escape / close-on-outside-click, and keyboard navigation. Purely
- * presentational — callers own their own menu-item content and click
- * semantics; compose items with {@link ContextMenuItem}.
+ * Provides fixed-position placement that flips at the viewport edges and allows for a docked left
+ * panel, glass design tokens, an optional uppercase section header, close on Escape or an outside
+ * click, and keyboard navigation. Callers own the items and what they do; compose them with
+ * {@link ContextMenuItem}.
  *
- * Extracted (Phase 91, operator direction) from a since-retired command-dispatch
- * menu so a second right-click menu would not hand-roll a second copy of this
- * shell — CLAUDE.md's shared `ui/*` HARD RULE.
+ * Keyboard: the first enabled item takes focus when the menu opens; ArrowDown/ArrowUp move between
+ * enabled items (wrapping), Home/End jump to the first/last; Enter or Space activates the focused
+ * item; Escape and Tab close the menu. When the menu closes while focus is in it (or nowhere),
+ * focus returns to the element that had it when the menu opened — never when an item has moved
+ * focus elsewhere on purpose (e.g. into a dialog it opened). Disabled items are skipped.
  *
- * Keyboard (0.2.11, for OpenStare's attribute-table row menu, kineticlogic-io/OpenStare#318):
- * the first enabled item takes focus when the menu opens; ArrowDown/ArrowUp move between enabled
- * items (wrapping), Home/End jump to the first/last; Enter or Space activates the focused item;
- * Escape and Tab close the menu. When the menu closes while focus is in it (or nowhere), focus
- * returns to the element that had it when the menu opened — never when an item has moved focus
- * elsewhere on purpose (e.g. into a dialog it opened). Disabled items are skipped.
- *
- * Size (0.2.16, kineticlogic-io/OpenStare map right-click menu): `size="sm"` is the compact menu
- * — 10px text, tight rows, as wide as its content — for a map's one-line menus. `md` (default) is
- * the roomier menu with 36px rows.
+ * Size: `sm` is the compact menu — 10px text, tight rows, as wide as its content — for a map's
+ * one-line menus. `md` (default) is the roomier menu with 36px rows.
  */
 export type ContextMenuSize = 'md' | 'sm'
 
@@ -45,8 +38,91 @@ export interface ContextMenuProps {
   width?: number
   /** Estimated menu height, used only for the viewport edge-flip math. Default 300. */
   estimatedHeight?: number
-  /** `sm` is the compact menu (10px text, tight rows, as wide as its content). Default `md`. 0.2.16+ */
+  /** `sm` is the compact menu (10px text, tight rows, as wide as its content). Default `md`. */
   size?: ContextMenuSize
+}
+
+type MenuRef = RefObject<HTMLDivElement | null>
+
+/** Focus the first enabled item on open; give focus back to the opener on close. */
+function useMenuFocus(ref: MenuRef) {
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const menu = ref.current
+    enabledItems(menu)[0]?.focus()
+    return () => {
+      const active = document.activeElement
+      const focusWasInMenu = !active || active === document.body || (menu?.contains(active) ?? false)
+      if (focusWasInMenu && opener && opener.isConnected) opener.focus()
+    }
+  }, [ref])
+}
+
+/** Close on Escape, Tab out of the menu, or a mousedown outside it. */
+function useMenuDismiss(ref: MenuRef, onClose: () => void) {
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' || (e.key === 'Tab' && ref.current?.contains(document.activeElement))) {
+        if (e.key === 'Tab') e.preventDefault()
+        onClose()
+      }
+    }
+    function onMouseDown(e: MouseEvent) {
+      if (ref.current && ref.current.contains(e.target as Node)) return
+      // A click inside the menu can open a portaled overlay (a Modal confirm dialog) whose
+      // backdrop covers the viewport; a mousedown on that overlay is not outside the menu. The
+      // target may be a text node, so resolve to the nearest Element before calling closest().
+      const targetEl = e.target instanceof Element ? e.target : (e.target as Node | null)?.parentElement ?? null
+      if (targetEl?.closest?.('[data-portal-overlay]')) return
+      onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onMouseDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onMouseDown)
+    }
+  }, [ref, onClose])
+}
+
+/** Arrow, Home/End, Enter and Space navigation between the menu's enabled items. */
+function onMenuKeyDown(e: ReactKeyboardEvent<HTMLDivElement>, menu: HTMLElement | null) {
+  const items = enabledItems(menu)
+  if (items.length === 0) return
+  const at = items.indexOf(document.activeElement as HTMLElement)
+  let next: HTMLElement | undefined
+  if (e.key === 'ArrowDown') next = items[(at + 1) % items.length]
+  else if (e.key === 'ArrowUp') next = items[(at - 1 + items.length) % items.length]
+  else if (e.key === 'Home') next = items[0]
+  else if (e.key === 'End') next = items[items.length - 1]
+  else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) {
+    e.preventDefault()
+    items[at].click()
+    return
+  }
+  if (next) {
+    e.preventDefault()
+    next.focus()
+  }
+}
+
+function MenuHeader({ sm, children }: { sm: boolean; children: ReactNode }) {
+  return (
+    <div
+      style={{
+        padding: sm ? '3px 10px 4px' : '4px 12px 6px',
+        fontSize: 9,
+        fontWeight: 600,
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        color: 'var(--color-text-secondary)',
+        borderBottom: '1px solid var(--color-glass-border)',
+        marginBottom: 2,
+      }}
+    >
+      {children}
+    </div>
+  )
 }
 
 export function ContextMenu({
@@ -63,46 +139,8 @@ export function ContextMenu({
   const sm = size === 'sm'
   const menuRef = useRef<HTMLDivElement>(null)
 
-  // Focus the first enabled item on open; give focus back to the opener on close.
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const menu = menuRef.current
-    enabledItems(menu)[0]?.focus()
-    return () => {
-      const active = document.activeElement
-      const focusWasInMenu = !active || active === document.body || (menu?.contains(active) ?? false)
-      if (focusWasInMenu && opener && opener.isConnected) opener.focus()
-    }
-  }, [])
-
-  // Close on Escape or outside click
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' || (e.key === 'Tab' && menuRef.current?.contains(document.activeElement))) {
-        if (e.key === 'Tab') e.preventDefault()
-        onClose()
-      }
-    }
-    function onMouseDown(e: MouseEvent) {
-      if (menuRef.current && menuRef.current.contains(e.target as Node)) return
-      // 91-12 (WR-10): a click that begins inside the menu can open a portaled
-      // overlay (ui/Modal confirm dialog) as its direct result. That overlay's
-      // backdrop covers the whole viewport, so the NEXT mousedown target is the
-      // overlay itself, outside menuRef — without this exemption the menu would
-      // unmount itself the instant its own confirm dialog opens. The target may
-      // be a text node, so resolve to the nearest Element before calling
-      // closest(), and don't throw if a target has no closest() at all.
-      const targetEl = e.target instanceof Element ? e.target : (e.target as Node | null)?.parentElement ?? null
-      if (targetEl?.closest?.('[data-portal-overlay]')) return
-      onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
-    }
-  }, [onClose])
+  useMenuFocus(menuRef)
+  useMenuDismiss(menuRef, onClose)
 
   // Viewport edge flip — keep menu inside window
   const vpW = window.innerWidth
@@ -110,45 +148,21 @@ export function ContextMenu({
   const left = x + width > vpW ? x - width : x
   const top = y + estimatedHeight > vpH ? y - estimatedHeight : y
 
-  const onMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const items = enabledItems(menuRef.current)
-    if (items.length === 0) return
-    const at = items.indexOf(document.activeElement as HTMLElement)
-    let next: HTMLElement | undefined
-    if (e.key === 'ArrowDown') next = items[(at + 1) % items.length]
-    else if (e.key === 'ArrowUp') next = items[(at - 1 + items.length) % items.length]
-    else if (e.key === 'Home') next = items[0]
-    else if (e.key === 'End') next = items[items.length - 1]
-    else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) {
-      e.preventDefault()
-      items[at].click()
-      return
-    }
-    if (next) {
-      e.preventDefault()
-      next.focus()
-    }
-  }
-
   return (
     <div
       ref={menuRef}
       role="menu"
       aria-label={ariaLabel}
       aria-orientation="vertical"
-      onKeyDown={onMenuKeyDown}
+      onKeyDown={(e) => onMenuKeyDown(e, menuRef.current)}
       style={{
         position: 'fixed',
-        // Rendered inside App.tsx's collapse container (transform: translateZ(0)),
-        // whose left edge is inset by --dock-left-width when a left panel docks.
-        // The edge-flip math above stays viewport-based; only the final left is offset.
+        // Inside a host container inset by --dock-left-width when a left panel docks. The edge
+        // flip above stays viewport-based; only the final left is offset.
         left: `calc(${left}px - var(--dock-left-width, 0px))`,
         top,
-        // A context menu is an IN-PAGE control (CLAUDE.md's layering contract):
-        // below ui/Modal (5000), far below the ClassificationBanner (9999). With
-        // the WR-10 outside-click fix above, the menu now stays mounted while a
-        // confirm dialog it opened is open — at 9999 it would render ON TOP of
-        // that dialog instead of behind it.
+        // An in-page control: below Modal (5000) and the ClassificationBanner (9999), so a
+        // confirm dialog the menu opened renders over it while the menu stays mounted.
         zIndex: 4900,
         // A compact menu is as wide as its content; `width` then only feeds the edge flip.
         minWidth: sm ? 'max-content' : width,
@@ -160,22 +174,7 @@ export function ContextMenu({
         opacity: 1,
       }}
     >
-      {header != null && (
-        <div
-          style={{
-            padding: sm ? '3px 10px 4px' : '4px 12px 6px',
-            fontSize: 9,
-            fontWeight: 600,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            color: 'var(--color-text-secondary)',
-            borderBottom: '1px solid var(--color-glass-border)',
-            marginBottom: 2,
-          }}
-        >
-          {header}
-        </div>
-      )}
+      {header != null && <MenuHeader sm={sm}>{header}</MenuHeader>}
       <ContextMenuSizeContext.Provider value={size}>{children}</ContextMenuSizeContext.Provider>
     </div>
   )

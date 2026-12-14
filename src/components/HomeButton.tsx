@@ -3,7 +3,7 @@ import { navigationClickHandler } from '../internal/navigationLink.js'
 
 /**
  * Header "Home" link. Renders a real link so Ctrl/⌘-click opens a new tab; pass `onNavigate` to
- * route a plain click through the app's router instead of a full page load (#31).
+ * route a plain click through the app's router instead of a full page load.
  */
 export interface HomeButtonProps {
   /** Where "Home" goes. Default `/`. */

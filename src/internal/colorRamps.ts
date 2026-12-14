@@ -1,8 +1,8 @@
 /**
  * colorRamps.ts — the ONE colour-ramp registry for every ramp-driven style (graduated,
  * categorized, random colour by ID, track colour by ID, heatmap, hexbin) and its sampling helpers.
- * OpenStare and every other consumer import it from `@kineticlogic/staresdk`; nobody keeps a copy
- * (operator, 2026-11-10: "the same ramps available anywhere ramps are"). `RampPicker` lists all of
+ * Every consumer imports it from `@kineticlogic/staresdk`, so the same ramps are available anywhere
+ * ramps are; nobody keeps a copy. `RampPicker` lists all of
  * them, so what a picker previews is exactly what the map draws.
  *
  * NO React/DOM/map-library imports — a pure TypeScript module.
@@ -68,10 +68,10 @@ export const RAMPS: ColorRamp[] = [
   { id: 'seq-purples', label: 'Purples', kind: 'sequential-single', anchors: ['#fcfbfd', '#efedf5', '#dadaeb', '#bcbddc', '#9e9ac8', '#807dba', '#6a51a3', '#54278f', '#3f007d'] },
   { id: 'seq-greys', label: 'Greys', kind: 'sequential-single', anchors: ['#ffffff', '#f0f0f0', '#d9d9d9', '#bdbdbd', '#969696', '#737373', '#525252', '#252525', '#000000'] },
   // ---- Sequential, multi-hue ----
-  // Heat: OpenStare's own heat-map gradient (operator, 2026-11-10) — dark blue, blue, cyan, green,
+  // Heat — dark blue, blue, cyan, green,
   // yellow, red: the classic density-surface gradient.
   { id: 'seq-heat', label: 'Heat', kind: 'sequential-multi', anchors: ['#000080', '#0000ff', '#00ffff', '#00ff00', '#ffff00', '#ff0000'] },
-  // matplotlib (CC0), 9 points (Viridis, unchanged) and 11 points (the others).
+  // matplotlib (CC0), 9 points (Viridis) and 11 points (the others).
   { id: 'seq-viridis', label: 'Viridis', kind: 'sequential-multi', anchors: ['#440154', '#472d7b', '#3b528b', '#2c728e', '#21918c', '#28ae80', '#5ec962', '#addc30', '#fde725'] },
   { id: 'seq-magma', label: 'Magma', kind: 'sequential-multi', anchors: ['#000004', '#140e36', '#3b0f70', '#641a80', '#8c2981', '#b73779', '#de4968', '#f7705c', '#fe9f6d', '#fecf92', '#fcfdbf'] },
   { id: 'seq-inferno', label: 'Inferno', kind: 'sequential-multi', anchors: ['#000004', '#160b39', '#420a68', '#6a176e', '#932667', '#bc3754', '#dd513a', '#f37819', '#fca50a', '#f6d746', '#fcffa4'] },
@@ -103,7 +103,7 @@ export const RAMPS: ColorRamp[] = [
   { id: 'div-brbg', label: 'BrBG', kind: 'diverging', anchors: ['#543005', '#8c510a', '#bf812d', '#dfc27d', '#f6e8c3', '#f5f5f5', '#c7eae5', '#80cdc1', '#35978f', '#01665e', '#003c30'] },
   { id: 'div-piyg', label: 'PiYG', kind: 'diverging', anchors: ['#8e0152', '#c51b7d', '#de77ae', '#f1b6da', '#fde0ef', DIVERGING_MIDPOINT, '#e6f5d0', '#b8e186', '#7fbc41', '#4d9221', '#276419'] },
   // ---- Qualitative ----
-  // Category 10: OpenStare's own categorical palette (the Categorized default).
+  // Category 10: the Categorized default.
   {
     id: 'qual-category10',
     label: 'Category 10',
@@ -123,13 +123,13 @@ export const RAMPS: ColorRamp[] = [
   { id: 'qual-accent', label: 'Accent', kind: 'qualitative', anchors: ['#7fc97f', '#beaed4', '#fdc086', '#ffff99', '#386cb0', '#f0027f', '#bf5b17', '#666666'] },
 ]
 
-/** Default graduated ramp id (D-08/UI-SPEC §2: "Graduated default ramp: Blues"). */
+/** Default graduated ramp id. */
 export const DEFAULT_GRADUATED_RAMP_ID = 'seq-blues'
 
-/** Default categorized (qualitative) ramp id (UI-SPEC §2: "Categorized default ramp: Category 10"). */
+/** Default categorized (qualitative) ramp id. */
 export const DEFAULT_CATEGORIZED_RAMP_ID = 'qual-category10'
 
-/** Default heatmap ramp id (operator, 2026-11-10). */
+/** Default heatmap ramp id. */
 export const DEFAULT_HEATMAP_RAMP_ID = 'seq-heat'
 
 /** The ramp with `id`, if any. */
@@ -138,13 +138,11 @@ export function rampById(id: string): ColorRamp | undefined {
 }
 
 // ---------------------------------------------------------------------------
-// hex <-> rgb lerp (D-24, 87-20: hexToRgb shared via internal/color.ts;
-// this module's own parse-fallback (black) is preserved explicitly, since it
-// differs from the shared default (white) and ramp anchors are curated
-// literals where a black fallback is effectively unreachable in practice)
+// hex <-> rgb (hexToRgb from internal/color.ts, with a black parse fallback:
+// ramp anchors are curated literals, so the fallback is effectively unreachable)
 // ---------------------------------------------------------------------------
 
-/** Malformed-input fallback preserved from this module's pre-reconciliation `hexToRgb` (black). */
+/** Malformed-input fallback for ramp anchors: black. */
 const RAMP_HEX_FALLBACK: RGB = [0, 0, 0]
 
 function channelToHex(v: number): string {
@@ -156,7 +154,7 @@ function rgbToHex([r, g, b]: RGB): string {
   return `#${channelToHex(r)}${channelToHex(g)}${channelToHex(b)}`
 }
 
-// #456: interpolation runs in OKLab (Björn Ottosson, 2020), a perceptual colour space, so the
+// Interpolation runs in OKLab (Björn Ottosson, 2020), a perceptual colour space, so the
 // steps between two stops look even rather than dipping through grey as straight RGB does.
 type Lab = [number, number, number]
 
@@ -194,7 +192,7 @@ function lerpHex(a: string, b: string, t: number): string {
 }
 
 /**
- * #456: the `i`-th colour past a qualitative palette's own — hues a golden angle apart in OKLCH at
+ * The `i`-th colour past a qualitative palette's own — hues a golden angle apart in OKLCH at
  * a fixed mid lightness and chroma, so no class past the palette repeats an earlier one.
  */
 function extraQualitative(i: number): string {
@@ -211,7 +209,7 @@ function extraQualitative(i: number): string {
  * - `sequential-single`/`sequential-multi`/`diverging`: piecewise interpolation in OKLab across
  *   `ramp.anchors` (the published stops), evenly spaced.
  * - `qualitative`: returns the first `n` anchors; past the anchor count, further distinct colours
- *   ([`extraQualitative`], #456) — never a repeat of an earlier class's colour.
+ *   ([`extraQualitative`]) — never a repeat of an earlier class's colour.
  * `reversed` reverses the anchor order before sampling/cycling. Never throws;
  * every returned string is a valid `#rrggbb` hex literal.
  */
@@ -220,7 +218,7 @@ export function sampleRamp(ramp: ColorRamp, n: number, reversed = false): string
   if (count === 0) return []
 
   const anchors = reversed ? [...ramp.anchors].reverse() : ramp.anchors
-  if (anchors.length === 0) return new Array(count).fill('#000000')
+  if (anchors.length === 0) return Array<string>(count).fill('#000000')
 
   if (ramp.kind === 'qualitative') {
     const out: string[] = []
@@ -229,7 +227,7 @@ export function sampleRamp(ramp: ColorRamp, n: number, reversed = false): string
   }
 
   if (anchors.length === 1 || count === 1) {
-    return new Array(count).fill(anchors[0])
+    return Array<string>(count).fill(anchors[0])
   }
 
   const out: string[] = []
@@ -264,7 +262,7 @@ function fnv1aHash(str: string): number {
 }
 
 /**
- * Deterministic `idValue` -> palette index in `[0, n)` (STYLE-10). Same id
+ * Deterministic `idValue` -> palette index in `[0, n)`. Same id
  * string always resolves to the same index — the "same ID -> same color,
  * always" contract that makes this scheme deterministic across reloads AND
  * across the two independent renderers (vector features, track entities)
@@ -278,7 +276,7 @@ export function hashToPaletteIndex(idValue: string, n: number): number {
 }
 
 // ---------------------------------------------------------------------------
-// Random-by-ID palette cache (STYLE-10) — `resolveRandomByIdColor`
+// Random-by-ID palette cache — `resolveRandomByIdColor`
 // (thematicStyleEngine.ts) calls this ONCE PER FEATURE (potentially thousands
 // of times per render); memoizing on (rampId, n, reversed) means `sampleRamp`
 // itself only runs once per distinct style config, not once per feature.
@@ -288,8 +286,8 @@ const randomByIdPaletteCache = new Map<string, string[]>()
 
 /**
  * Sample (and cache) a palette of `n` colors from ramp `rampId` for the
- * Random-by-ID symbology mode / Track per-entity color-by-ID option
- * (STYLE-10). Falls back to the qualitative Category-10 ramp when `rampId`
+ * Random-by-ID symbology mode / Track per-entity color-by-ID option.
+ * Falls back to the qualitative Category-10 ramp when `rampId`
  * doesn't resolve to a registered ramp (never throws, mirrors `sampleRamp`'s
  * own defensive posture).
  */

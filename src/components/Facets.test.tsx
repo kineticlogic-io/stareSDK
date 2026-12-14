@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Facets tests (97-03 addendum, 2026-08-22).
+ * Facets tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react; see Toggle.test.tsx / TypeaheadPicker.test.tsx).
@@ -13,9 +13,9 @@
  *   (e) emptyCopy (default 'None') renders when options is empty
  *   (f) the group-level icon renders when provided
  *   (g) role="group" carries an aria-label matching `label`
- *   (h) subOptions render nested directly beneath their own option, not after the list (0.2.27)
+ *   (h) subOptions render nested directly beneath their own option, not after the list
  *   (i) a sub-option toggles through onToggleSub and reads subSelected
- *   (j) dividerBefore draws one separator directly above its option, and the option still toggles (0.2.53)
+ *   (j) dividerBefore draws one separator directly above its option, and the option still toggles
  */
 
 import { createRoot } from 'react-dom/client'
@@ -50,8 +50,8 @@ function renderFacets(props: Partial<FacetsProps> = {}) {
     container,
     onToggle,
     onClear,
-    options: () => Array.from(container.querySelectorAll('button[aria-pressed]')) as HTMLButtonElement[],
-    clearButton: () => container.querySelector('button[aria-label="Clear Type filters"]') as HTMLButtonElement | null,
+    options: () => Array.from(container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')),
+    clearButton: () => container.querySelector<HTMLButtonElement>('button[aria-label="Clear Type filters"]'),
     unmount: () => {
       act(() => { root.unmount() })
       container.remove()
@@ -150,7 +150,7 @@ describe('Facets', () => {
   })
 })
 
-describe('Facets subOptions (0.2.27)', () => {
+describe('Facets subOptions', () => {
   const NESTED: FacetOption[] = [
     { value: 'layer', label: 'Layer', count: 5, subLabel: 'Layer type', subOptions: [
       { value: 'layer:point', label: 'Point', count: 2 },
@@ -173,7 +173,7 @@ describe('Facets subOptions (0.2.27)', () => {
     const onToggleSub = vi.fn()
     const onToggle = vi.fn()
     const h = renderFacets({ options: NESTED, selected: ['layer'], subSelected: ['layer:polygon'], onToggleSub, onToggle })
-    const buttons = Array.from(h.container.querySelectorAll('button[aria-pressed]')) as HTMLButtonElement[]
+    const buttons = Array.from(h.container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'))
     const point = buttons.find(b => b.textContent === 'Point2')!
     const polygon = buttons.find(b => b.textContent === 'Polygon3')!
     expect(point.getAttribute('aria-pressed')).toBe('false')
@@ -185,7 +185,7 @@ describe('Facets subOptions (0.2.27)', () => {
   })
 })
 
-describe('Facets dividerBefore (0.2.53)', () => {
+describe('Facets dividerBefore', () => {
   const WITH_DIVIDER: FacetOption[] = [
     { value: 'private', label: 'Private', count: 4 },
     { value: 'public', label: 'Public', count: 2 },

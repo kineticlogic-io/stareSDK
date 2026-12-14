@@ -1,7 +1,7 @@
 /**
- * PlaybackTimeline helpers (0.2.46, kineticlogic-io/OpenStare#532) — the pure arithmetic of the
+ * PlaybackTimeline helpers — the pure arithmetic of the
  * range window: clamping to the extent, moving, resizing, scrubbing and stepping it, and the step
- * presets. The caller's clock (#535) steps and plays through `advanceSelection`, so the
+ * presets. The caller's clock steps and plays through `advanceSelection`, so the
  * stop-at-the-edge rule lives here once.
  */
 import { durationToSeconds, type TimeUnit } from '../units/units.js'
@@ -17,7 +17,7 @@ const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-/** The default step sizes (operator-approved 2026-11-18): 1 s to 1 day. */
+/** The default step sizes: 1 s to 1 day. */
 export const STEP_PRESETS_MS: readonly number[] = [SECOND, 10 * SECOND, MINUTE, 5 * MINUTE, 15 * MINUTE, HOUR, 6 * HOUR, DAY]
 
 /** The default step: one minute (the ATLAS timeslider's former fixed step). */
@@ -119,7 +119,7 @@ export function advanceSelection(
 }
 
 /**
- * A resizable timeline's persisted height (0.2.48): `null` when there is no key, nothing stored, a
+ * A resizable timeline's persisted height: `null` when there is no key, nothing stored, a
  * stored value that is not a positive whole number of pixels, or storage that throws. Opt-in by key
  * presence, like `SideNav`'s width.
  */
@@ -141,6 +141,6 @@ export function writeTimelineHeight(storageKey: string | undefined, height: numb
   try {
     localStorage.setItem(storageKey, String(Math.round(height)))
   } catch {
-    /* ignore */
+    // Storage full or disabled: the height still applies for this session.
   }
 }

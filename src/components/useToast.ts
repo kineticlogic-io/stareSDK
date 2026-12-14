@@ -1,11 +1,10 @@
 /**
- * useToast — the `ui/Toast` consumer hook, split from `Toast.tsx` (87-27, D-08) to satisfy
+ * useToast — the `ui/Toast` consumer hook, split from `Toast.tsx` to satisfy
  * `react-refresh/only-export-components` (a component module may only export components). The
  * `createContext(...)` call and the `useToast()` hook live here; `ToastProvider` and all
  * presentational Toast/Confirm UI stay in `Toast.tsx`, which imports `ToastCtx` back to wire its
- * `<ToastCtx.Provider>`. Matches the two-way value/type split pattern 87-25 established for
- * `src/context/*.tsx` — `ToastContextValue` moves here in full since nothing outside this pair
- * ever imported it (it was not even exported from `Toast.tsx` before this split).
+ * `<ToastCtx.Provider>`, the same value/type split as `src/context/*.tsx`. `ToastContextValue`
+ * lives here, since nothing outside this pair imports it.
  *
  * `useToast()`'s contract is unchanged: throws if called outside a `<ToastProvider>`.
  */

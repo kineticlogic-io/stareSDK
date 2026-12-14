@@ -1,31 +1,29 @@
 /**
  * chromeTheme.ts — the single TypeScript-side source of truth for the dark/light chrome
- * palette (Phase 89 Light Mode, plan 01, D-11).
+ * palette.
  *
  * WHY THIS FILE EXISTS: deck.gl layers, the landing canvas render loop (Canvas2D), and Leaflet
  * `PathOptions`/`divIcon` SVG strings cannot read CSS custom properties. Every one of those
  * render surfaces must import a typed value directly — never `getComputedStyle` inside a render
- * path (D-11's hard rule).
+ * path.
  *
  * TWO HALVES:
  * 1. Twenty CSS-mirrored scalar fields — these mirror `global.css`'s `:root` / `[data-theme="light"]`
- *    custom-property blocks 1:1 (same 19 D-03 tokens plus `--color-link-hover`, which is a raw hex
+ *    custom-property blocks 1:1 (19 colour tokens plus `--color-link-hover`, which is a raw hex
  *    literal in `global.css`, not a `var()`). `theme.test.ts`'s drift gate parses `global.css` at
  *    test time and asserts these values match exactly — do NOT hand-edit one without the other.
  * 2. JS-only groups/scalars with NO CSS custom-property equivalent — consumed directly by Canvas2D,
  *    Leaflet, MapLibre and plain-object lookups (severity ramp, landing canvas basemap half and
  *    tracks, the app maps' colours and glow, offline vector basemap, badge fills).
  *
- * `DARK_THEME`'s 20 scalar fields are byte-identical to the current (pre-Phase-89) `:root`
- * declarations — dark mode is a provable no-op. `LIGHT_THEME`'s values are transcribed verbatim
- * from `89-UI-SPEC.md`'s computed WCAG contrast table; do not re-derive them by algorithmic
- * inversion (D-01).
+ * `LIGHT_THEME`'s values come from a computed WCAG contrast table; do not re-derive them by
+ * algorithmic inversion of the dark palette.
  */
 
 export type ThemeName = 'dark' | 'light'
 
 /**
- * The look: a whole visual style that comes in both themes (#52). `standard` is the Elite Command
+ * The look: a whole visual style that comes in both themes. `standard` is the original
  * look every app has always had and stays the default; `vaporwave` follows `DESIGN-CONTRACT.md`;
  * `vice` is vaporwave with every effect turned on and is exempt from the contract (see its
  * "Vice look" section). A look never changes what `ThemeName` means: dark and light are still
@@ -58,7 +56,7 @@ export const MAP_GLOW: Readonly<Record<MapGlow, Readonly<{ width: number; blur: 
 }
 
 export interface ChromeTheme {
-  // === 20 CSS-mirrored scalar fields (19 D-03 tokens + --color-link-hover) ===
+  // === 20 CSS-mirrored scalar fields (19 colour tokens + --color-link-hover) ===
   colorBgPrimary: string
   colorBgSecondary: string
   colorAccent: string
@@ -85,10 +83,8 @@ export interface ChromeTheme {
   // === JS-only groups — no CSS custom-property equivalent ===
 
   /**
-   * The shared four-color-plus-two severity ramp (D-14, originally extracted from the since-
-   * retired mesh topology graph), plus a `fallback` key carrying that graph's previously-unnamed default
-   * (`|| '#8aa0b5'`) and its light counterpart — a new finding surfaced by 89-RESEARCH.md Q3,
-   * not individually named in CONTEXT.md/UI-SPEC.md.
+   * The shared four-color-plus-two severity ramp, plus a `fallback` for a value with no
+   * severity.
    */
   severityRamp: {
     live: string
@@ -100,9 +96,9 @@ export interface ChromeTheme {
     fallback: string
   }
 
-  /** The landing canvas's basemap-half palette (Component Contract §11, D-12). The
-   * ship/plane/ping/beacon track colours are a separate group, `landingTracks` (#66): theme-
-   * invariant burnt orange under `standard`, the look's neon under `vaporwave` and `vice`. */
+  /** The landing canvas's basemap-half palette. The ship/plane/ping/beacon track colours are a
+   * separate group, `landingTracks`: theme-invariant burnt orange under `standard`, the look's
+   * neon under `vaporwave` and `vice`. */
   landingBasemap: {
     bg: string
     bgCenter: string
@@ -113,18 +109,16 @@ export interface ChromeTheme {
   }
 
   /**
-   * Canvas2D `globalCompositeOperation` for the landing canvas's track/pulse draw passes
-   * (Phase 89 plan 13 gap-closure). Deliberately kept OUTSIDE `landingBasemap` — a blend mode is
-   * engine compositing behavior, not a color, and must not count against the D-12 strict six-key
-   * gate. The track COLORS (`CONFIG.ship`/`plane`/`ping`/`beacon` in `c2MapData.ts`) live in
-   * `landingTracks` and, under `standard`, stay theme-invariant in both themes, exactly as D-12
-   * specifies — this field only changes HOW those colors are composited onto the basemap.
+   * Canvas2D `globalCompositeOperation` for the landing canvas's track/pulse draw passes. Kept
+   * OUTSIDE `landingBasemap`: a blend mode is compositing behavior, not a color. The track COLORS
+   * live in `landingTracks`; this field only changes HOW they are composited onto the basemap,
+   * never what they are.
    *
-   * Root cause this exists to fix: `'lighter'` (additive: result = src*alpha + dst, clamped) is
+   * Why: `'lighter'` (additive: result = src*alpha + dst, clamped) is
    * correct on the dark basemap (adds an orange glow to near-black land) but SATURATES TO WHITE on
    * the light basemap's near-white land/bgCenter, making tracks/pulses render invisibly regardless
    * of their declared RGB — no color choice can fix an additive-blend problem. DARK keeps
-   * `'lighter'` byte-identical (the shipped glow aesthetic). LIGHT uses normal `'source-over'`
+   * `'lighter'` (the glow aesthetic). LIGHT uses normal `'source-over'`
    * alpha compositing so the declared burnt-orange color is what actually paints.
    */
   landingTrackBlendMode: GlobalCompositeOperation
@@ -182,17 +176,9 @@ export interface ChromeTheme {
     selectionRing: string
   }
 
-  /** The airgap offline PMTiles basemap's container background (D-10, Component Contract §9;
-   * `ocean` is `StareMapEngine.tsx`/`MapLayout.tsx`'s pre-paint backdrop — hardcoded black at four
-   * sites originally, so the "pale ocean is free" UI-SPEC claim does not hold; see plan 89-09).
-   * Phase 134 plan 20 removed `countryBorder`/`landFill`/`landFillOpacity`/`admin1Border` — those
-   * were `CountriesLayer.tsx`/`Admin1Layer.tsx`'s Leaflet `PathOptions` for the retired
-   * embedded-GeoJSON Natural Earth rendering, deleted along with those two components once
-   * `StareMapEngine`'s bundled PMTiles planet extract became the one offline builtin (D-01/D-03).
-   *
-   * `countryBorder`/`landFill`/`landFillOpacity`/`admin1Border` were stareSDK's standalone
-   * `MapView`'s offline land/border style until #66, when it moved to `appMap`; they are kept for
-   * existing readers. */
+  /** The offline basemap: `ocean` is the map container's pre-paint backdrop;
+   * `countryBorder`/`landFill`/`landFillOpacity`/`admin1Border` were `MapView`'s offline land and
+   * border style before `appMap`, and are kept for existing readers. */
   offlineBasemap: {
     ocean: string
     countryBorder: string
@@ -201,12 +187,12 @@ export interface ChromeTheme {
     admin1Border: string
   }
 
-  /** BADGE_BG's per-theme map (D-14) — stays raw hex in both themes because `contrastText()`
+  /** BADGE_BG's per-theme map — stays raw hex in both themes because `contrastText()`
    * needs `parseInt`-able hex, not a `var()` string (standing CLAUDE.md exception). */
   badgeBg: Record<'grey' | 'brand' | 'blue' | 'success' | 'warning' | 'danger', string>
 
   /**
-   * StareMapEngine's offline PMTiles default basemap flavor (Phase 134 plan 09, D-02). JS-only —
+   * StareMapEngine's offline PMTiles default basemap flavor. JS-only —
    * no CSS custom-property equivalent, since `@protomaps/basemaps`' `namedFlavor()` takes this
    * exact string and MapLibre style JSON generation happens in
    * `lib/mapEngine/adapters/pmtilesBasemap.ts`, never in a render path that could read
@@ -215,7 +201,7 @@ export interface ChromeTheme {
   basemapFlavor: 'dark' | 'light'
 
   /**
-   * Canvas-usable shadow fill for the vertical-stack spiderfy box (Phase 114, D-02/D-06) —
+   * Canvas-usable shadow fill for the vertical-stack spiderfy box —
    * `shadowStandard`/`shadowDeep` above are full CSS `box-shadow` shorthand STRINGS (offset + blur
    * + color combined), unusable by a deck.gl `getFillColor` accessor, which needs a plain
    * `[r, g, b, a]` tuple. This pair restates each theme's own `shadowStandard` color/alpha as a
@@ -313,7 +299,7 @@ export const DARK_THEME: ChromeTheme = {
   },
 
 
-  // Restates shadowStandard's own 'rgba(0, 0, 0, 0.35)' as a canvas-usable tuple (Phase 114, D-02).
+  // Restates shadowStandard's own 'rgba(0, 0, 0, 0.35)' as a canvas-usable tuple.
   spiderfyBoxShadowRgb: [0, 0, 0],
   spiderfyBoxShadowAlpha: 0.35,
 
@@ -323,10 +309,9 @@ export const DARK_THEME: ChromeTheme = {
 export const LIGHT_THEME: ChromeTheme = {
   colorBgPrimary: '#F8F7F6',
   colorBgSecondary: '#F1EFEC',
-  // Phase 89 plan 12, D-16/UAT-2: moved from #0C7A4C (failed AA on glass-bg, 4.32:1) to
-  // #0A6440 — chosen for WCAG parity with dark's own accent profile, not maximum contrast.
-  // Mirrored in global.css's [data-theme="light"] block in the same commit (89-01's drift
-  // gate asserts the two never disagree).
+  // Chosen for WCAG parity with dark's own accent profile, not maximum contrast (a lighter green
+  // fails AA on glass-bg). Mirrored in global.css's [data-theme="light"] block; the drift gate
+  // asserts the two never disagree.
   colorAccent: '#0A6440',
   colorTextPrimary: '#1B232B',
   colorTextSecondary: '#4B6072',
@@ -337,9 +322,8 @@ export const LIGHT_THEME: ChromeTheme = {
   borderStrong: '#8C7F6B',
   textMuted: '#52667A',
   textInverse: '#FFFFFF',
-  // Re-derived from the new colorAccent using the same proportional darken ratios the old
-  // #0C7A4C -> #0A6B42/#075A38 ladder used, so accent > hover > active lightness ordering
-  // still holds (the old pair sat BETWEEN the new, darker accent and black).
+  // Darkened from colorAccent in fixed proportions, so accent > hover > active lightness
+  // ordering holds.
   brandPrimaryHover: '#085838',
   brandPrimaryActive: '#064A2F',
   brandSubtle: 'rgba(15, 175, 115, 0.16)',
@@ -350,7 +334,7 @@ export const LIGHT_THEME: ChromeTheme = {
   statusInfo: '#1D4ED8',
   colorLinkHover: '#15399E',
 
-  // D-14: light variant, same distinct hue family as dark — never collapses into --status-*.
+  // Light variant, same distinct hue family as dark — never collapses into --status-*.
   severityRamp: {
     live: '#166534',
     lagging: '#854D0E',
@@ -366,18 +350,14 @@ export const LIGHT_THEME: ChromeTheme = {
   landingBasemap: {
     bg: '#F6F4F1',
     bgCenter: '#FBFAF8',
-    // Phase 89 plan 13 gap-closure, live UAT: was #E4DFD3 (warm tan) — operator wants a shade of
-    // grey. Neutral (desaturated) grey holding the SAME lightness relationship as the retired tan
-    // pair (fill ~86% L, border ~72% L, ~14.5pt gap) so the border stays visibly darker without
-    // going harsh. bg/bgCenter (warm off-white ocean tone) and the blue-tinted graticule/portNode
-    // washes were left untouched — checked, they still read coherently against the new grey land.
+    // Neutral grey land: fill ~86% L, border ~72% L (a ~14.5pt gap), so the border stays visibly
+    // darker without going harsh against the warm off-white ocean.
     land: '#DCDCDC',
     landBorder: '#B7B7B7',
     graticule: 'rgba(70,90,110,0.08)',
     portNode: 'rgba(90,110,130,0.10)',
   },
 
-  // Phase 89 plan 13 gap-closure: root-cause fix for "ships/pulses invisible in light mode".
   // `'lighter'` additively saturates to white against near-white land/bgCenter — no declared
   // track color can survive that. Normal alpha compositing lets the theme-invariant burnt-orange
   // colors (`landingTracks` below) actually paint.
@@ -418,7 +398,7 @@ export const LIGHT_THEME: ChromeTheme = {
 
   badgeBg: {
     grey: '#475569',
-    // Tracks colorAccent (light) — moved with it in the same D-16/UAT-2 accent change above.
+    // Tracks colorAccent (light).
     brand: '#0A6440',
     blue: '#1D4ED8',
     success: '#127A3A',
@@ -430,14 +410,14 @@ export const LIGHT_THEME: ChromeTheme = {
   // hue (~66.5deg hue distance) so the tool-call/reasoning-step visual distinction survives light
   // mode. Contrast: 5.94:1 / 5.53:1 / 5.11:1 vs bg-primary/bg-secondary/glass-bg — all clear 4.5:1.
 
-  // Restates shadowStandard's own 'rgba(23, 21, 15, 0.10)' as a canvas-usable tuple (Phase 114, D-02).
+  // Restates shadowStandard's own 'rgba(23, 21, 15, 0.10)' as a canvas-usable tuple.
   spiderfyBoxShadowRgb: [23, 21, 15],
   spiderfyBoxShadowAlpha: 0.10,
 
   basemapFlavor: 'light',
 }
 
-// === Looks (#52) =================================================================================
+// === Looks =================================================================================
 //
 // Each look's dark and light palette. The 21 CSS-mirrored fields are drift-tested against the
 // matching `[data-look="…"][data-theme="…"]` block in global.css by `looks.test.ts`, exactly as

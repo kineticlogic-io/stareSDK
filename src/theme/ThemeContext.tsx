@@ -2,36 +2,33 @@
  * @module ThemeContext
  *
  * Owns the resolved chrome theme ('dark' | 'light') and paints it onto
- * `<html data-theme>` (Phase 89 Light Mode, plan 02, D-06/D-07/D-08), and the look
- * ('standard' | 'vaporwave' | 'vice', #52) onto `<html data-look>`.
+ * `<html data-theme>`, and the look ('standard' | 'vaporwave' | 'vice') onto `<html data-look>`.
  *
- * LOOKS (#52) are a second, independent setting with the same contract as the theme: `look`,
+ * LOOKS are a second, independent setting with the same contract as the theme: `look`,
  * `setLook(next)` (paint only) and `commitLook(next)` (paint and persist to the `look`
  * localStorage key, validated against the exact three-value allowlist, falling back to
  * 'standard'). Nothing about `theme` changes: an app that never touches the look gets
- * `data-look="standard"`, which renders exactly as before.
+ * `data-look="standard"`.
  *
  * Consumer contract:
  * - `useTheme()` returns `{ theme, setTheme, commitTheme }`.
  * - `theme` is the currently PAINTED theme — always resolved, never null/undefined.
- * - `setTheme(next)` paints only (D-08 live preview) — it does NOT touch the localStorage
+ * - `setTheme(next)` paints only (a live preview) — it does NOT touch the localStorage
  *   mirror, so previewing a theme on the account page never drifts the mirror away from the
  *   last-saved value.
  * - `commitTheme(next)` paints AND writes the localStorage mirror — the one operation that
- *   actually persists a choice client-side. Elasticsearch (via `PUT /api/account`) remains the
- *   system of record; this mirror exists only so `index.html`'s pre-paint script (which cannot
- *   read ES) has something synchronous to read.
+ *   actually persists a choice client-side. The host app's server remains the system of
+ *   record; this mirror exists only so a pre-paint script in `index.html` has something
+ *   synchronous to read.
  *
  * Initialization is from the localStorage mirror, NOT from `AuthContext` — pre-auth surfaces
  * (the login page, the classification banner) must theme correctly and must not wait on
- * `/api/auth/me` to resolve (D-07). `AuthContext.tsx`'s `refresh()` is the one place that later
- * calls `commitTheme()` with the resolved account's `theme` field, covering both cold-start
- * hydration and the post-Save case.
+ * sign-in. The host app calls `commitTheme()` once it knows the account's saved theme.
  *
- * SECURITY (T-89-04): the mirror is untrusted input — it is validated against the exact
+ * SECURITY: the mirror is untrusted input — it is validated against the exact
  * two-value allowlist `'dark' | 'light'` before it ever reaches `document.documentElement`, and
  * falls back to `'dark'` on anything else (missing, empty, or a hostile payload). Every
- * localStorage access is wrapped in try/catch (T-89-05 — Safari private mode throws).
+ * localStorage access is wrapped in try/catch (Safari private mode throws).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -42,14 +39,14 @@ import { ThemeCtx } from './useTheme.js'
 const STORAGE_KEY = 'theme'
 const LOOK_STORAGE_KEY = 'look'
 
-/** T-89-03/T-89-04: the ONE validation gate the mirror must pass through before it reaches the
+/** The ONE validation gate the mirror must pass through before it reaches the
  * DOM. Anything outside this exact two-value allowlist (null, '', 'system', 'LIGHT', a hostile
  * script payload) resolves to the 'dark' default — the raw string is never trusted. */
 function isValidTheme(value: string | null): value is ThemeName {
   return value === 'dark' || value === 'light'
 }
 
-/** T-89-05: localStorage access can throw (Safari private mode, storage quota) — wrapped so a
+/** localStorage access can throw (Safari private mode, storage quota) — wrapped so a
  * throw never prevents the provider from mounting and painting the dark default. */
 function readMirror(): ThemeName {
   try {
@@ -99,7 +96,7 @@ export interface ThemeContextValue {
   setTheme: (next: ThemeName) => void
   /** Paints AND writes the localStorage mirror. */
   commitTheme: (next: ThemeName) => void
-  /** The currently PAINTED look (#52). 'standard' unless something chose another. */
+  /** The currently PAINTED look. 'standard' unless something chose another. */
   look: LookName
   /** Live preview — paints the look, does not persist it. */
   setLook: (next: LookName) => void
@@ -111,8 +108,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeName>(() => readMirror())
   const [look, setLookState] = useState<LookName>(() => readLookMirror())
 
-  // D-08: instant attribute swap on every state change — the CSS engine re-themes the ~1,137
-  // existing var(--color-*) call sites for free the instant this attribute changes.
+  // Instant attribute swap on every state change — the CSS engine re-themes every
+  // var(--color-*) call site the instant this attribute changes.
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])

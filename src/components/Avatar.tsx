@@ -2,15 +2,14 @@ import { useState } from 'react'
 import type { CSSProperties } from 'react'
 
 /**
- * Shared circular avatar primitive (88-10, D-23/D-37).
+ * Shared circular avatar primitive.
  *
- * Fallback chain: `src` (resolved by the host app, #31) renders an `<img>`; a runtime
+ * Fallback chain: `src` (resolved by the host app) renders an `<img>`; a runtime
  * `onError` on that `<img>` — or the absence of any image source — falls back to a flat
  * `--brand-subtle` initials circle. The fallback is a designed treatment (green glyph on a
- * green-tinted wash), never a broken-image glyph — see 88-UI-SPEC.md "New Shared Component —
- * ui/Avatar" for the full contract this file implements verbatim.
+ * green-tinted wash), never a broken-image glyph.
  *
- * Consumed at four sizes across this phase: 28 (header pill, admin table), 40 (pill popover),
+ * Used at sizes 28 (header pill, admin table), 40 (pill popover),
  * 96 (/account Identity card preview). The font-size lookup below is intentionally a fixed,
  * bounded table — never a ratio formula — so an unlisted diameter can never produce a novel
  * glyph size.
@@ -49,7 +48,7 @@ function deriveInitials(
 export interface AvatarProps {
   /** Square bounding box in px; always rendered circular. */
   size: number
-  /** Image URL, resolved by the host app (#31). Absent, empty, or failing to load → initials. */
+  /** Image URL, resolved by the host app. Absent, empty, or failing to load → initials. */
   src?: string | null
   firstName?: string | null
   lastName?: string | null

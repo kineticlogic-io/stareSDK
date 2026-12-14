@@ -1,9 +1,6 @@
 /**
- * TypeaheadPicker — shared debounced-query → dropdown → keyboard-nav → select shell (D-27,
- * Phase 80 Plan 04). Extracted from the two shipped Phase 78/79 hand-rolled copies
- * (`WikiSearchBar`, the `[[` wikilink picker in `ArticleEditor`) once Phase 80 was about to
- * add a third and fourth copy (`ClassPicker` in 80-08, the entity-picker field in 80-09) —
- * operator-approved extraction per CLAUDE.md's shared-UI hard rule.
+ * TypeaheadPicker — shared debounced-query → dropdown → keyboard-nav → select shell, for search
+ * bars, inline link pickers and entity-picker fields.
  *
  * `TypeaheadPicker` itself is PRESENTATIONAL: it owns the glass dropdown panel, row
  * hover/highlight styling, the loading/error/empty states, outside-click + Escape dismissal,

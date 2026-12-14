@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 /**
- * TypeaheadPicker.test.tsx — Phase 80 Plan 04, Task 2 (D-27).
+ * TypeaheadPicker tests.
  *
- * Tests use React 19 createRoot + act (project convention, no @testing-library/react —
- * zero new dependencies for this plan).
+ * Tests use React 19 createRoot + act (project convention, no @testing-library/react).
  *
  * What is tested:
  *   (a) The panel renders role="listbox" and rows render role="option".
@@ -189,8 +188,7 @@ describe('TypeaheadPicker + useTypeaheadKeyboard', () => {
 })
 
 // ---------------------------------------------------------------------------
-// useDebouncedQuery — minimal harness (no @testing-library/react's renderHook;
-// zero new dependencies for this plan).
+// useDebouncedQuery — minimal harness (no @testing-library/react's renderHook).
 // ---------------------------------------------------------------------------
 
 const DEBOUNCE_MS = 300

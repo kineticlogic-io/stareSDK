@@ -229,7 +229,7 @@ describe('FlowCanvas', () => {
         ['Add Rename', 'Add Classify'],
         ['Add Track layer'],
       ])
-      const heading = headingOf(groups[0]) as HTMLElement
+      const heading = headingOf(groups[0])
       expect(heading.style.textTransform).toBe('uppercase')
       expect(heading.style.letterSpacing).toBe('0.08em')
       expect(heading.style.color).toBe('var(--color-text-secondary)')
@@ -240,7 +240,7 @@ describe('FlowCanvas', () => {
       expect(heading.closest('[role="listitem"]')).toBeNull()
     })
 
-    it('an ungrouped palette renders as before: one flat list, no headings', () => {
+    it('an ungrouped palette renders one flat list, no headings', () => {
       const el = render({
         palette: [
           { type: 'source', label: 'Source', description: 'A transport and a codec' },

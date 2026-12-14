@@ -4,8 +4,7 @@ import { createPortal } from 'react-dom'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
 
 /**
- * Popover — an anchored floating panel (0.2.12, for OpenStare's shared-components sweep,
- * kineticlogic-io/OpenStare#340): kebab menus, picker dropdowns, small option panels.
+ * Popover — an anchored floating panel: kebab menus, picker dropdowns, small option panels.
  *
  * - **Anchored** to an element (`anchorRef`) or a viewport point (`point`), computed once when it
  *   opens (a menu, not a hover tooltip). It opens below the anchor and flips above when the
@@ -21,10 +20,10 @@ import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
  *   scrolling the popover's own content does not close it). A press inside an overlay marked
  *   `data-portal-overlay` (a confirm dialog the popover opened) does not close it, and neither
  *   does a press inside anything its own children portal elsewhere (a colour picker's panel —
- *   React events from a portal still bubble through the popover; since 0.2.14).
+ *   React events from a portal still bubble through the popover).
  * - **Placed by its real width:** once rendered, its measured width is clamped inside the
  *   viewport, so content wider than `minWidth` never runs off the right edge, and an
- *   `align="end"` popover's right edge meets the anchor's (since 0.2.14).
+ *   `align="end"` popover's right edge meets the anchor's.
  * - **Focus** moves to the first focusable element inside when it opens (`autoFocus`) and returns
  *   to the anchor when it closes, if focus was inside it.
  * - Layering: `zIndex` 4500 by default — above in-page controls, below the stareSDK `Modal`
@@ -51,7 +50,7 @@ export interface PopoverProps {
   minWidth?: number
   /** Maximum width in px. */
   maxWidth?: number
-  /** A height cap in px (since 0.2.13). The popover is never taller than the room to the banner
+  /** A height cap in px. The popover is never taller than the room to the banner
    *  either way; this only lowers that limit. */
   maxHeight?: number
   /** Estimated height in px — used only to decide whether to open above. Default 240. */
@@ -100,40 +99,25 @@ export function placePopover(
   return { top: rect.bottom + opts.gap, left, maxHeight: Math.max(0, roomBelow) }
 }
 
-export function Popover({
-  open,
-  onClose,
-  anchorRef,
-  point,
-  ariaLabel,
-  role = 'dialog',
-  align = 'start',
-  gap = 2,
-  minWidth = 168,
-  maxWidth,
-  maxHeight,
-  estimatedHeight = 240,
-  closeOnScroll = true,
-  autoFocus = true,
-  zIndex = 4500,
-  style,
-  className,
-  children,
-}: PopoverProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
-  const [placement, setPlacement] = useState<Placement | null>(null)
-  // Set by the panel's React mousedown handler, which also sees presses inside portals its
-  // children open (React bubbles those through the component tree); read and cleared by the
-  // document listener, which runs after React's root listener for the same event.
-  const pressInsideRef = useRef(false)
-  // The anchor's rect when it opened — the measured-width pass below lines `align="end"` up with it.
-  const anchorRectRef = useRef<{ left: number; right: number } | null>(null)
-  // The latest onClose, so the listeners below stay attached for the whole open period.
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
+type PanelRef = RefObject<HTMLDivElement | null>
 
+interface PlacementInput {
+  open: boolean
+  anchorRef?: RefObject<HTMLElement | null>
+  point?: { x: number; y: number }
+  align: 'start' | 'end'
+  gap: number
+  minWidth: number
+  estimatedHeight: number
+}
+
+/** Where the panel sits: placed from the anchor once per open, then corrected for its real width. */
+function usePlacement(
+  { open, anchorRef, point, align, gap, minWidth, estimatedHeight }: PlacementInput,
+  panelRef: PanelRef,
+  anchorRectRef: RefObject<{ left: number; right: number } | null>,
+): Placement | null {
+  const [placement, setPlacement] = useState<Placement | null>(null)
   // Place once per open (computed from the anchor's rect before paint).
   useLayoutEffect(() => {
     if (!open) {
@@ -151,8 +135,7 @@ export function Popover({
     setPlacement(
       placePopover(rect, { width: window.innerWidth, height: window.innerHeight }, { align, gap, minWidth, estimatedHeight }),
     )
-    // Placed once per open: the anchor/point at that moment decides (a menu, not a tooltip).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placed once per open: the anchor or point at that moment decides (a menu, not a tooltip)
   }, [open])
 
   // Once rendered, place by its real width (the first placement only knew `minWidth`): an
@@ -165,9 +148,29 @@ export function Popover({
     const want = align === 'end' ? rect.right - width : placement.left
     const left = Math.max(MARGIN, Math.min(want, window.innerWidth - width - MARGIN))
     if (left !== placement.left) setPlacement({ ...placement, left })
-  }, [open, placement, align])
+  }, [open, placement, align, panelRef, anchorRectRef])
+  return placement
+}
 
-  // Close on Escape, outside press, and anchor scroll.
+/**
+ * Close on Escape, a press outside the panel and its anchor, and a scroll of something the anchor
+ * sits in. Returns the flag the panel's own mousedown handler sets: React bubbles presses inside
+ * portals its children open through the component tree, and the document listener runs after
+ * React's root listener for the same event.
+ */
+function useDismiss(
+  open: boolean,
+  onClose: () => void,
+  anchorRef: RefObject<HTMLElement | null> | undefined,
+  panelRef: PanelRef,
+  closeOnScroll: boolean,
+) {
+  const pressInsideRef = useRef(false)
+  // The latest onClose, so the listeners stay attached for the whole open period.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
   useEffect(() => {
     if (!open) return
     const anchor = anchorRef?.current ?? null
@@ -201,12 +204,20 @@ export function Popover({
       document.removeEventListener('mousedown', onPointerDown)
       document.removeEventListener('scroll', onScroll, true)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, closeOnScroll])
+  }, [open, closeOnScroll, anchorRef, panelRef, pressInsideRef])
+  return pressInsideRef
+}
 
-  // Focus in on open; back to the anchor on close (only if focus was inside).
+/** Focus in on open; back to the anchor on close (only if focus was inside). */
+function usePopoverFocus(
+  open: boolean,
+  unplaced: boolean,
+  autoFocus: boolean,
+  anchorRef: RefObject<HTMLElement | null> | undefined,
+  panelRef: PanelRef,
+) {
   useEffect(() => {
-    if (!open || !placement) return
+    if (!open || unplaced) return
     const panel = panelRef.current
     const anchor = anchorRef?.current ?? null
     if (autoFocus) panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
@@ -215,8 +226,35 @@ export function Popover({
       const focusWasInside = !active || active === document.body || (panel?.contains(active) ?? false)
       if (focusWasInside && anchor && anchor.isConnected) anchor.focus()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, placement === null])
+  }, [open, unplaced, autoFocus, anchorRef, panelRef])
+}
+
+export function Popover({
+  open,
+  onClose,
+  anchorRef,
+  point,
+  ariaLabel,
+  role = 'dialog',
+  align = 'start',
+  gap = 2,
+  minWidth = 168,
+  maxWidth,
+  maxHeight,
+  estimatedHeight = 240,
+  closeOnScroll = true,
+  autoFocus = true,
+  zIndex = 4500,
+  style,
+  className,
+  children,
+}: PopoverProps) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  // The anchor's rect when it opened — the measured-width pass lines `align="end"` up with it.
+  const anchorRectRef = useRef<{ left: number; right: number } | null>(null)
+  const placement = usePlacement({ open, anchorRef, point, align, gap, minWidth, estimatedHeight }, panelRef, anchorRectRef)
+  const pressInsideRef = useDismiss(open, onClose, anchorRef, panelRef, closeOnScroll)
+  usePopoverFocus(open, placement === null, autoFocus, anchorRef, panelRef)
 
   if (!open || !placement || typeof document === 'undefined') return null
 

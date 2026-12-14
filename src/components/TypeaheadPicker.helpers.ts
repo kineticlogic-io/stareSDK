@@ -1,11 +1,11 @@
 /**
- * Non-component exports split out of `TypeaheadPicker.tsx` (87-27, D-08) to satisfy
+ * Non-component exports split out of `TypeaheadPicker.tsx` to satisfy
  * `react-refresh/only-export-components` — `typeaheadOptionId` (a pure id-formatting helper),
  * `useTypeaheadKeyboard` (keyboard-nav hook), and `useDebouncedQuery` (debounced fetch-on-query
  * hook) all move here verbatim. Types/interfaces and the `SEARCH_DEBOUNCE_MS` primitive constant
  * STAY in `TypeaheadPicker.tsx` (type exports never trip the rule; `SEARCH_DEBOUNCE_MS` is
  * `allowConstantExport`-exempt) and are imported back here where needed — the minimum split that
- * satisfies the lint rule, matching the pattern established in 87-25/87-26.
+ * satisfies the lint rule.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type React from 'react'

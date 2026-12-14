@@ -19,6 +19,7 @@ function px(expr: string, percentOf: number, vw: number): number {
     .replace(/(\d+(?:\.\d+)?)vw/g, (_, n: string) => String((Number(n) / 100) * vw))
     .replace(/(\d+(?:\.\d+)?)%/g, (_, n: string) => String((Number(n) / 100) * percentOf))
     .replace(/(\d+(?:\.\d+)?)px/g, '$1')
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates the layout's own CSS lengths, never outside input
   return Function(`"use strict"; return (${js})`)() as number
 }
 

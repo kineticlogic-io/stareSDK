@@ -1,10 +1,7 @@
 /**
- * units.ts — the shared unit vocabularies and conversions behind `UnitSelect` (#263, operator-approved
- * 2026-10-05). One definition per family, so tool forms (#264–#266) and the layer Elevation setting
- * (#272) never hand-roll unit math.
- *
- * 0.2.18: `speed` and `time` families (OpenStare's Calculate motion and Motion Events tools), each
- * with a conversion to and from SI (meters per second, seconds).
+ * units.ts — the shared unit vocabularies and conversions behind `UnitSelect`. One definition per
+ * family, so forms never hand-roll unit math. The `speed` and `time` families convert to and from
+ * SI (meters per second, seconds).
  */
 
 export type UnitFamily =

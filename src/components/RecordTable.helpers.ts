@@ -65,5 +65,6 @@ export function cellChange(path: string, after: Map<string, unknown>, before: Ma
 export function formatCell(v: unknown): string {
   if (v === undefined) return ''
   if (typeof v === 'string') return v
-  return JSON.stringify(v) ?? String(v)
+  if (typeof v === 'bigint' || typeof v === 'symbol' || typeof v === 'function') return v.toString()
+  return JSON.stringify(v)
 }

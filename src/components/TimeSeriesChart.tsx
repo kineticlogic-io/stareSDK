@@ -3,8 +3,7 @@ import uPlot from 'uplot'
 import { CHART_TONE_ORDER, type ChartTone } from './chartTones.js'
 
 /**
- * TimeSeriesChart — a compact line chart over time (stareSDK, operator-approved 2026-09-25; first
- * consumer: OpenTrack's system metrics).
+ * TimeSeriesChart — a compact line chart over time, such as system metrics.
  *
  * Rendering is uPlot (canvas, fast with live data), an optional peer, which is why this component
  * lives behind its own entry point (`staresdk/chart`). Consumers import uPlot's structural
@@ -149,8 +148,7 @@ export function TimeSeriesChart({ times, series, unit = '', height = 140, 'aria-
       u.destroy()
       plot.current = null
     }
-    // `data` is applied below without rebuilding; `series` is covered by `shape`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `data` is applied by the next effect without rebuilding the plot, and `series` is covered by `shape`.
   }, [width, height, shape, theme])
 
   useEffect(() => {

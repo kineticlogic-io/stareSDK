@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * FieldSelect.test.tsx — Phase 118 Plan 03, Task 2.
+ * FieldSelect tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react dependency; see Toggle.test.tsx / Tree.test.tsx).
@@ -49,7 +49,7 @@ function selectValue(select: HTMLSelectElement, value: string) {
   })
 }
 
-describe('FieldSelect (Phase 118 shared AttributeField picker)', () => {
+describe('FieldSelect (shared AttributeField picker)', () => {
   let unmountFns: Array<() => void> = []
   afterEach(() => {
     unmountFns.forEach(fn => fn())
@@ -125,7 +125,7 @@ describe('FieldSelect (Phase 118 shared AttributeField picker)', () => {
     expect(select.querySelectorAll('option').length).toBe(0)
   })
 
-  it('a field-agnostic option list (no AttributeField "type") renders normally (Phase 127 plan 19)', () => {
+  it('a field-agnostic option list (no AttributeField "type") renders normally', () => {
     const { select, unmount } = renderFieldSelect({
       fields: [{ name: 'linear' }, { name: 'density' }],
     })

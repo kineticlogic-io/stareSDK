@@ -24,15 +24,19 @@ tokens.
 2. Update `README.md` and `DESIGN-CONTRACT.md` for every change in the release.
 3. Rebuild the guide with `npm run docs` (it shows the version) and, if the vaporwave look or demo
    changed, `npm run demo:vaporwave:build`. Commit the output.
-4. Run the quality gate from `CLAUDE.md`.
+4. If a dependency changed, run `npm run notice` and commit `NOTICE`.
+5. Run the quality gate from `CLAUDE.md`.
 
 ## After the merge
 
 The `publish` workflow (`.github/workflows/publish.yml`) runs on the merge commit:
 
-1. If npm does not have the version yet, it runs `npm ci` and `npm run check`, then publishes with
-   npm trusted publishing (OIDC) and provenance. No token is stored.
-2. It tags the merge commit `v<version>` and creates the GitHub release with generated notes.
+1. If npm does not have the version yet, it runs `npm ci`, the supply-chain scan
+   (`npm audit signatures`) and `npm run check`, then publishes with npm trusted publishing (OIDC)
+   and provenance. No token is stored.
+2. It tags the merge commit `v<version>` and creates the GitHub release with generated notes and
+   the release's SBOMs (`staresdk-<version>.cdx.json`, CycloneDX, and `staresdk-<version>.spdx.json`,
+   SPDX) attached. A release without both SBOMs is incomplete.
 3. It waits until npm reports the merge commit as the version's `gitHead`.
 
 The `release-sync` workflow then checks, after every publish run and daily, that every npm version

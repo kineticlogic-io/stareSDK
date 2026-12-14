@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * Flyout tests (127-14, Task 1). Follows this codebase's established component-test convention
+ * Flyout tests. Follows this codebase's established component-test convention
  * — React 19 `createRoot` + `act`, no `@testing-library/react` (see `ContextMenu.test.tsx`,
- * `TypeaheadPicker.test.tsx`) — and `ContextMenu.test.tsx`'s WR-10
+ * `TypeaheadPicker.test.tsx`) — and `ContextMenu.test.tsx`'s
  * `[data-portal-overlay]`-exemption test shape for the outside-click cases.
  */
 import { createRoot, type Root } from 'react-dom/client'
@@ -110,7 +110,7 @@ describe('Flyout', () => {
     Object.defineProperty(window, 'innerWidth', { value: 300, configurable: true })
     const originalGetRect = HTMLButtonElement.prototype.getBoundingClientRect
     HTMLButtonElement.prototype.getBoundingClientRect = () =>
-      ({ left: 280, right: 296, top: 10, bottom: 30, width: 16, height: 20, x: 280, y: 10, toJSON() {} }) as DOMRect
+      ({ left: 280, right: 296, top: 10, bottom: 30, width: 16, height: 20, x: 280, y: 10, toJSON() {} })
     try {
       act(() => {
         root.render(<Harness open items={makeItems()} onSelect={vi.fn()} onClose={vi.fn()} />)
@@ -168,7 +168,7 @@ describe('Flyout', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('does not close on a mousedown inside a [data-portal-overlay] element opened from within (WR-10)', () => {
+  it('does not close on a mousedown inside a [data-portal-overlay] element opened from within', () => {
     const onClose = vi.fn()
     act(() => {
       root.render(<Harness open items={makeItems()} onSelect={vi.fn()} onClose={onClose} />)
@@ -232,7 +232,7 @@ describe('Flyout', () => {
     const bravo = options()[1]
     expect(bravo.title).toBe('Not yet available.')
     expect(bravo.getAttribute('aria-label')).toContain('Not yet available.')
-    expect((bravo as HTMLElement).style.opacity).toBe('0.5')
+    expect(bravo.style.opacity).toBe('0.5')
   })
 
   it('always renders the footer, including when the filtered item list is empty', () => {

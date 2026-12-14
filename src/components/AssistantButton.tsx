@@ -6,7 +6,7 @@ import { headerControlStyle } from './headerControls.js'
  * Header "Assistant" chip — toggles an app's assistant panel. Styled to align with the other
  * header items (UserChip / ClockBadges): glass chip, 12px.
  *
- * Props only (#31): the app owns the assistant state and passes it in.
+ * Props only: the app owns the assistant state and passes it in.
  */
 export interface AssistantButtonProps {
   /** Whether the assistant panel is open (drives the pressed state). */

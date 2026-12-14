@@ -2,7 +2,7 @@
  * @module useDock
  *
  * Consumer hook + context object for DockContext.tsx's `<DockProvider>`.
- * Split out per D-08 (react-refresh/only-export-components) — see AuthContext's
+ * Split out for react-refresh/only-export-components — see AuthContext's
  * sibling module for the pattern this repeats across src/context/.
  */
 import { createContext, useContext } from 'react'

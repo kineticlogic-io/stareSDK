@@ -19,7 +19,7 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <script type="module" crossorigin src="./assets/main-Cn1BBnVP.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
 </head>
 <body>
@@ -174,7 +174,7 @@
   <li>It renders no label of its own, so compose one beside it.</li>
   <li><code>onColor</code> can mark a warning state.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>boolean</code></td><td>Current on/off state.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(next: boolean) =&gt; void</code></td><td>Called with the negated value on click. Never called while <code>disabled</code>.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onColor</code></td><td><code>string</code></td><td>Track background when <code>value</code> is true. Defaults to <code>var(--color-accent)</code>. <code>DisconnectedModeToggle</code> passes <code>var(--status-warning)</code> — airgap/disconnected mode reads as a warning state, not a neutral &quot;on.&quot; Do not fold that into the default.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td>Required — <code>ui/Toggle</code> renders no label of its own; the caller composes one alongside it.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td>Track/knob size. <code>'md'</code> (default) is the original geometry (48x26 track, 18px knob) — unchanged for every existing call site. <code>'sm'</code> is ~40% smaller (29x16 track, 12px knob), added for compact inline label+switch rows (Phase 115 operator UAT feedback, 2026-09-02 — the kebab's Popups/Historic Mode rows read as oversized at the full <code>'md'</code> size).</td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>boolean</code></td><td>Current on/off state.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(next: boolean) =&gt; void</code></td><td>Called with the negated value on click. Never called while <code>disabled</code>.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onColor</code></td><td><code>string</code></td><td>Track background when <code>value</code> is true. Defaults to <code>var(--color-accent)</code>. <code>DisconnectedModeToggle</code> passes <code>var(--status-warning)</code> — airgap/disconnected mode reads as a warning state, not a neutral &quot;on.&quot; Do not fold that into the default.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td>Required — <code>ui/Toggle</code> renders no label of its own; the caller composes one alongside it.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td>Track/knob size. <code>'md'</code> (default) is a 48x26 track with an 18px knob. <code>'sm'</code> is ~40% smaller (29x16 track, 12px knob), for compact inline label+switch rows.</td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -264,7 +264,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./actions-and-controls.html"><span>Previous</span><strong>Actions and controls</strong></a><a class="pager-link pager-next" href="./overlays-and-menus.html"><span>Next</span><strong>Overlays and menus</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.62 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

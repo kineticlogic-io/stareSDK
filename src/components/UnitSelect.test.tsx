@@ -4,7 +4,7 @@ import { act } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { UnitSelect } from './UnitSelect.js'
 
-describe('UnitSelect (#263)', () => {
+describe('UnitSelect', () => {
   it('offers the family\'s options and reports the picked value', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
@@ -23,7 +23,7 @@ describe('UnitSelect (#263)', () => {
     container.remove()
   })
 
-  it('offers the speed and time families (0.2.18)', () => {
+  it('offers the speed and time families', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
     const root = createRoot(container)

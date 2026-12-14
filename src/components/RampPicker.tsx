@@ -1,10 +1,10 @@
 /**
- * RampPicker — controlled curated color-ramp selector popover (Phase 64, STYLE-04/05, D-09).
+ * RampPicker — controlled curated color-ramp selector popover.
  *
  * Mirrors `ui/ColorPicker`'s controlled contract and popover mechanics exactly (same
  * `popoverContainer`/`popoverLabel`/`popoverDivider` tokens, same fixed-overlay
  * click-outside-to-close, same Escape-to-close) so the two color-input surfaces read as one
- * family. Curated ramp data (`RAMPS`/`sampleRamp`) comes from `colorRamps.ts` (64-01) — this
+ * family. Curated ramp data (`RAMPS`/`sampleRamp`) comes from `colorRamps.ts` — this
  * component only renders/selects, it never invents ramp hex values.
  */
 import { useEffect, useState } from 'react'
@@ -21,7 +21,7 @@ interface RampPickerProps {
   onReverseChange: (reversed: boolean) => void
   /**
    * @deprecated Ignored. Every picker lists every ramp, grouped Sequential / Diverging /
-   * Qualitative (operator, 2026-11-10: "the same ramps available anywhere ramps are").
+   * Qualitative, so the same ramps are available anywhere ramps are.
    */
   kind?: 'sequential-diverging' | 'qualitative'
   disabled?: boolean

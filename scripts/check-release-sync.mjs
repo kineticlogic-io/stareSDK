@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 // Published before releases went through the publish workflow: no gitHead, no release.
 const IGNORED = new Set(['0.0.0-stage'])
 
-// On 2026-10-20 main's history was rewritten to correct the commit author email (only author
+// main's history was once rewritten to correct the commit author email (only author
 // metadata changed; every release's file tree is identical). npm's recorded gitHead for these
 // versions is immutable and names the pre-rewrite commit, so each one is accepted only when npm
 // still reports exactly that original commit AND the release tag points at its rewritten twin.

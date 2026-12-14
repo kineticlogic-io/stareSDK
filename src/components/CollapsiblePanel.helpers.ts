@@ -1,5 +1,5 @@
 /**
- * Non-component export split out of `CollapsiblePanel.tsx` (87-27, D-08) to satisfy
+ * Non-component export split out of `CollapsiblePanel.tsx` to satisfy
  * `react-refresh/only-export-components` — `readPanelState` moves here verbatim.
  */
 

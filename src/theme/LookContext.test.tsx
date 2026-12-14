@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Look tests (#52) — the `look` half of ThemeProvider, mirroring ThemeContext.test.tsx's theme
+ * Look tests — the `look` half of ThemeProvider, mirroring ThemeContext.test.tsx's theme
  * cases one for one: the `look` localStorage key is untrusted input, validated against the exact
  * three-value allowlist before it reaches `<html data-look>`, falling back to 'standard'.
  *
@@ -49,7 +49,7 @@ function reset() {
   holder.current = null
 }
 
-describe('ThemeProvider look (#52)', () => {
+describe('ThemeProvider look', () => {
   let unmounts: Array<() => void> = []
   const mount = () => { unmounts.push(renderProvider()) }
 

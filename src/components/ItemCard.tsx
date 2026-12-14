@@ -7,31 +7,27 @@ import { PersonChip } from './PersonChip.js'
 import { CardBanner, ChipList, Isolated, cardKeyDownHandler, cardShellStyle, ellipsis } from '../internal/cardParts.js'
 
 /**
- * ItemCard — the catalog item card (0.2.25, for OpenStare's LEDGER content-management overhaul,
- * kineticlogic-io/OpenStare#383–#388; later FORGE and LOOM).
- *
- * Generalised from LEDGER's `CatalogCard` (itself ATLAS's layer-catalog card): a glass card with
+ * ItemCard — the catalog item card: a glass card with
  * a header (type icon, title over a sub-caption, status/sharing badges, an actions slot), the
  * description clamped to three lines, and a footer (owner avatar and name on the left; tags and a
  * meta line such as "Updated 5m ago" on the right). Every value is a prop — the card never
  * formats a date, resolves an avatar or knows what kind of item it shows.
  *
  * Two layouts:
- * - `row` (default) — the full-width list row LEDGER shows today; a `thumbnailSrc` shows as a
+ * - `row` (default) — a full-width list row; a `thumbnailSrc` shows as a
  *   small preview at the leading edge.
  * - `tile` — a grid tile with the thumbnail across the top; without one, the type icon sits in a
  *   neutral placeholder area of the same size. The tile fills its grid cell (`height: 100%`) and
- *   clips its rounded corners with `overflow: clip`, not `hidden` (0.2.26): `hidden` made the tile
- *   a scroll container, whose automatic minimum height is zero, so in a grid of `auto` rows inside
- *   a height-limited scroller the rows were squeezed to share the visible height and every tile
- *   was cut off below its thumbnail — a page of blank cards.
+ *   clips its rounded corners with `overflow: clip`, never `hidden`: `hidden` makes the tile a
+ *   scroll container, whose automatic minimum height is zero, so in a grid of `auto` rows inside a
+ *   height-limited scroller every tile would be squeezed and cut off below its thumbnail.
  *
- * `banner` (0.2.28) is a strip across the card's top edge, above everything else in both layouts
+ * `banner` is a strip across the card's top edge, above everything else in both layouts
  * (above a tile's thumbnail; above a row's checkbox, thumbnail and body) — e.g. an
  * `ItemClassificationBar` for the item's classification. The card renders whatever it is given;
  * whether a banner shows is the caller's decision.
  *
- * `size` (0.2.26) scales a tile: `md` (default) as above; `lg` a larger card for a grid of few
+ * `size` scales a tile: `md` (default) as above; `lg` a larger card for a grid of few
  * columns — a taller 3:2 thumbnail, a bigger placeholder icon, larger type and four lines of
  * description. A row ignores it.
  *
@@ -46,8 +42,8 @@ import { CardBanner, ChipList, Isolated, cardKeyDownHandler, cardShellStyle, ell
  * - `onFavoriteChange` adds a star toggle (`TbStar`/`TbStarFilled`, `aria-pressed`).
  * - `tags` show up to `maxTags` (default 4) then a "+N" badge; with `onTagClick` each tag is a
  *   button.
- * - `onOwnerClick` (0.2.29) turns the owner into a `PersonChip` button ("Show <name>'s profile")
- *   whose clicks and keys never reach `onClick`; without it the owner is plain text as before.
+ * - `onOwnerClick` turns the owner into a `PersonChip` button ("Show <name>'s profile") whose
+ *   clicks and keys never reach `onClick`; without it the owner is plain text.
  *
  * Hover and keyboard focus follow the shared tokens (accent border on hover, accent focus ring);
  * design tokens only, so it follows the dark and light themes.
@@ -105,7 +101,7 @@ export interface ItemCardProps {
   layout?: ItemCardLayout
   /** A tile's scale (default `md`); a row ignores it. */
   size?: ItemCardSize
-  /** A strip across the card's top edge in both layouts (0.2.28), e.g. an `ItemClassificationBar`. */
+  /** A strip across the card's top edge in both layouts, e.g. an `ItemClassificationBar`. */
   banner?: ReactNode
   id?: string
   style?: CSSProperties
@@ -161,69 +157,42 @@ function Thumbnail({
   )
 }
 
-export function ItemCard({
-  typeIcon,
-  typeLabel,
-  title,
-  subtitle,
-  description,
-  thumbnailSrc,
-  thumbnailAlt,
-  badges,
-  owner,
-  onOwnerClick,
-  tags = [],
-  maxTags = 4,
-  onTagClick,
-  meta,
-  actions,
-  onClick,
-  ariaLabel,
-  selected = false,
-  selectable = false,
-  checked = false,
-  onCheckedChange,
-  selectLabel,
-  favorite = false,
-  onFavoriteChange,
-  favoriteLabel = 'Favorite',
-  layout = 'row',
-  size = 'md',
-  banner,
-  id,
-  style,
-}: ItemCardProps) {
-  const tile = layout === 'tile'
-  const large = tile && size === 'lg'
-  const interactive = onClick != null
-  const onCardKeyDown = cardKeyDownHandler(onClick)
+/** The card's props with their defaults applied, plus the layout flags every part reads. */
+interface Card extends ItemCardProps {
+  tags: string[]
+  maxTags: number
+  tile: boolean
+  large: boolean
+}
 
-  const checkbox = selectable ? (
-    <Isolated
-      style={
-        tile
-          ? {
-              position: 'absolute',
-              top: 'var(--space-sm)',
-              left: 'var(--space-sm)',
-              padding: 4,
-              borderRadius: 'var(--radius-sm)',
-              background: 'var(--color-bg-secondary)',
-              border: '1px solid var(--color-glass-border)',
-              zIndex: 1,
-            }
-          : { alignSelf: 'flex-start', marginTop: 4 }
-      }
-    >
+const tileCheckboxStyle: CSSProperties = {
+  position: 'absolute',
+  top: 'var(--space-sm)',
+  left: 'var(--space-sm)',
+  padding: 4,
+  borderRadius: 'var(--radius-sm)',
+  background: 'var(--color-bg-secondary)',
+  border: '1px solid var(--color-glass-border)',
+  zIndex: 1,
+}
+
+function SelectBox({ card }: { card: Card }) {
+  if (!card.selectable) return null
+  return (
+    <Isolated style={card.tile ? tileCheckboxStyle : { alignSelf: 'flex-start', marginTop: 4 }}>
       <Checkbox
-        checked={checked}
-        onChange={(next) => onCheckedChange?.(next)}
-        ariaLabel={selectLabel ?? `Select ${title}`}
+        checked={card.checked ?? false}
+        onChange={(next) => card.onCheckedChange?.(next)}
+        ariaLabel={card.selectLabel ?? `Select ${card.title}`}
       />
     </Isolated>
-  ) : null
+  )
+}
 
-  const star = onFavoriteChange ? (
+function FavoriteStar({ card }: { card: Card }) {
+  const { onFavoriteChange, favorite = false, favoriteLabel = 'Favorite' } = card
+  if (!onFavoriteChange) return null
+  return (
     <Isolated>
       <button
         type="button"
@@ -250,132 +219,131 @@ export function ItemCard({
         {favorite ? <TbStarFilled aria-hidden /> : <TbStar aria-hidden />}
       </button>
     </Isolated>
-  ) : null
-
-  const typeGlyph = (
-    <span
-      role={typeLabel ? 'img' : undefined}
-      aria-label={typeLabel}
-      aria-hidden={typeLabel ? undefined : true}
-      title={typeLabel}
-      style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0, fontSize: large ? 20 : 18, color: 'var(--color-text-secondary)', marginTop: 1 }}
-    >
-      {typeIcon}
-    </span>
   )
+}
 
-  const titleBlock = (
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <div
-        className="ui-item-card__title"
-        title={title}
-        style={{ ...ellipsis, fontFamily: 'var(--font-sans)', fontSize: large ? 16 : 14, fontWeight: 700, color: 'var(--color-text-primary)' }}
-      >
-        {title}
-      </div>
-      {subtitle != null && (
-        <div style={{ ...ellipsis, fontSize: large ? 13 : 12, color: 'var(--color-text-secondary)' }}>{subtitle}</div>
-      )}
-    </div>
-  )
+function BadgeRow({ card }: { card: Card }) {
+  if (card.badges == null) return null
+  return <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, flexShrink: 0 }}>{card.badges}</span>
+}
 
-  const badgeRow = badges != null ? (
-    <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, flexShrink: 0 }}>{badges}</span>
-  ) : null
-
-  const header = (
+function CardHeader({ card }: { card: Card }) {
+  const { typeLabel, typeIcon, title, subtitle, large, tile, actions } = card
+  return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-xs)' }}>
-      {typeGlyph}
-      {titleBlock}
-      {!tile && badgeRow}
-      {star}
+      <span
+        role={typeLabel ? 'img' : undefined}
+        aria-label={typeLabel}
+        aria-hidden={typeLabel ? undefined : true}
+        title={typeLabel}
+        style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0, fontSize: large ? 20 : 18, color: 'var(--color-text-secondary)', marginTop: 1 }}
+      >
+        {typeIcon}
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div
+          className="ui-item-card__title"
+          title={title}
+          style={{ ...ellipsis, fontFamily: 'var(--font-sans)', fontSize: large ? 16 : 14, fontWeight: 700, color: 'var(--color-text-primary)' }}
+        >
+          {title}
+        </div>
+        {subtitle != null && (
+          <div style={{ ...ellipsis, fontSize: large ? 13 : 12, color: 'var(--color-text-secondary)' }}>{subtitle}</div>
+        )}
+      </div>
+      {!tile && <BadgeRow card={card} />}
+      <FavoriteStar card={card} />
       {actions != null && <Isolated>{actions}</Isolated>}
     </div>
   )
+}
 
-  const descriptionBlock = description != null ? (
+function Description({ card }: { card: Card }) {
+  if (card.description == null) return null
+  return (
     <div
       className="ui-item-card__description"
       style={{
         fontFamily: 'var(--font-sans)',
-        fontSize: large ? 13 : 12,
+        fontSize: card.large ? 13 : 12,
         lineHeight: 1.4,
         color: 'var(--color-text-secondary)',
         overflow: 'hidden',
         display: '-webkit-box',
-        WebkitLineClamp: large ? 4 : 3,
+        WebkitLineClamp: card.large ? 4 : 3,
         WebkitBoxOrient: 'vertical',
       }}
     >
-      {description}
+      {card.description}
     </div>
-  ) : null
-
-  const tagList = (
-    <ChipList chips={tags} max={maxTags} onChipClick={onTagClick} listClassName="ui-item-card__tags" chipClassName="ui-item-card__tag" />
   )
-  const hasTags = tags.length > 0 && maxTags > 0
+}
 
-  const ownerBlock = owner && onOwnerClick ? (
-    <Isolated className="ui-item-card__owner" style={{ flexShrink: 1, minWidth: 0 }}>
-      <PersonChip
-        name={owner.name}
-        avatarSrc={owner.avatarSrc}
-        size="md"
-        onClick={onOwnerClick}
-        style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-text-primary)' }}
-      />
-    </Isolated>
-  ) : owner ? (
+function Owner({ owner, onOwnerClick }: { owner: ItemCardOwner; onOwnerClick?: () => void }) {
+  if (onOwnerClick) {
+    return (
+      <Isolated className="ui-item-card__owner" style={{ flexShrink: 1, minWidth: 0 }}>
+        <PersonChip
+          name={owner.name}
+          avatarSrc={owner.avatarSrc}
+          size="md"
+          onClick={onOwnerClick}
+          style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-text-primary)' }}
+        />
+      </Isolated>
+    )
+  }
+  return (
     <span className="ui-item-card__owner" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
       <Avatar size={18} src={owner.avatarSrc} username={owner.name} alt={owner.name} />
       <span style={{ ...ellipsis, fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-text-primary)' }}>{owner.name}</span>
     </span>
-  ) : null
+  )
+}
 
-  const metaBlock = meta != null ? (
+/** Owner on the left; tags and the meta line on the right (a tile puts the tags above). */
+function CardFooter({ card }: { card: Card }) {
+  const { owner, onOwnerClick, tags, maxTags, onTagClick, meta, tile } = card
+  const hasTags = tags.length > 0 && maxTags > 0
+  if (!owner && !hasTags && meta == null) return null
+  const ownerBlock = owner ? <Owner owner={owner} onOwnerClick={onOwnerClick} /> : <span />
+  const tagList = hasTags && (
+    <ChipList chips={tags} max={maxTags} onChipClick={onTagClick} listClassName="ui-item-card__tags" chipClassName="ui-item-card__tag" />
+  )
+  const metaBlock = meta != null && (
     <span
       className="ui-item-card__meta"
       style={{ ...ellipsis, display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}
     >
       {meta}
     </span>
-  ) : null
-
-  const footer = ownerBlock || hasTags || metaBlock ? (
-    tile ? (
+  )
+  if (tile) {
+    return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)', marginTop: 'auto' }}>
-        {hasTags && tagList}
+        {tagList}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', minWidth: 0 }}>
-          {ownerBlock ?? <span />}
+          {ownerBlock}
           {metaBlock}
         </div>
       </div>
-    ) : (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', marginTop: 'auto' }}>
-        {ownerBlock ?? <span />}
-        <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 'var(--space-sm)', minWidth: 0 }}>
-          {hasTags && tagList}
-          {metaBlock}
-        </span>
-      </div>
     )
-  ) : null
-
-  const className = [
-    'ui-item-card',
-    `ui-item-card--${layout}`,
-    large ? 'ui-item-card--lg' : '',
-    interactive ? 'ui-item-card--interactive' : '',
-    selected ? 'ui-item-card--selected' : '',
-  ].filter(Boolean).join(' ')
-
-  const cardStyle: CSSProperties = {
-    ...cardShellStyle({ tile, column: tile || banner != null, selected, interactive }),
-    ...style,
   }
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', marginTop: 'auto' }}>
+      {ownerBlock}
+      <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 'var(--space-sm)', minWidth: 0 }}>
+        {tagList}
+        {metaBlock}
+      </span>
+    </div>
+  )
+}
 
-  const body = (
+function CardBody({ card }: { card: Card }) {
+  const { large, tile } = card
+  return (
     <div
       style={{
         display: 'flex',
@@ -386,30 +354,65 @@ export function ItemCard({
         padding: large ? 'var(--space-md) var(--space-lg) var(--space-lg)' : tile ? 'var(--space-md)' : 0,
       }}
     >
-      {header}
-      {tile && badgeRow}
-      {descriptionBlock}
-      {footer}
+      <CardHeader card={card} />
+      {tile && <BadgeRow card={card} />}
+      <Description card={card} />
+      <CardFooter card={card} />
     </div>
   )
+}
 
-  const rowContent = (
+/** A tile: the thumbnail (or placeholder) across the top, the checkbox over its corner. */
+function TileContent({ card }: { card: Card }) {
+  return (
     <>
-      {checkbox}
-      {thumbnailSrc && (
+      <div style={{ position: 'relative', flexShrink: 0 }}>
+        <SelectBox card={card} />
         <Thumbnail
-          src={thumbnailSrc}
-          alt={thumbnailAlt}
-          typeIcon={typeIcon}
+          src={card.thumbnailSrc}
+          alt={card.thumbnailAlt}
+          typeIcon={card.typeIcon}
+          iconSize={card.large ? 56 : 36}
+          style={{ width: '100%', aspectRatio: card.large ? '3 / 2' : '16 / 9', borderBottom: '1px solid var(--color-glass-border)' }}
+        />
+      </div>
+      <CardBody card={card} />
+    </>
+  )
+}
+
+/** A row: the checkbox and a small thumbnail at the leading edge, then the body. */
+function RowContent({ card }: { card: Card }) {
+  return (
+    <>
+      <SelectBox card={card} />
+      {card.thumbnailSrc && (
+        <Thumbnail
+          src={card.thumbnailSrc}
+          alt={card.thumbnailAlt}
+          typeIcon={card.typeIcon}
           iconSize={24}
           style={{ width: 96, height: 64, borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-glass-border)' }}
         />
       )}
-      {body}
+      <CardBody card={card} />
     </>
   )
+}
 
-  const bannerBlock = <CardBanner banner={banner} tile={tile} className="ui-item-card__banner" />
+export function ItemCard(props: ItemCardProps) {
+  const { onClick, ariaLabel, title, selected = false, layout = 'row', size = 'md', banner, id, style } = props
+  const tile = layout === 'tile'
+  const card: Card = { ...props, tags: props.tags ?? [], maxTags: props.maxTags ?? 4, tile, large: tile && size === 'lg' }
+  const interactive = onClick != null
+
+  const className = [
+    'ui-item-card',
+    `ui-item-card--${layout}`,
+    card.large ? 'ui-item-card--lg' : '',
+    interactive ? 'ui-item-card--interactive' : '',
+    selected ? 'ui-item-card--selected' : '',
+  ].filter(Boolean).join(' ')
 
   return (
     <div
@@ -421,28 +424,18 @@ export function ItemCard({
       aria-current={selected ? 'true' : undefined}
       data-layout={layout}
       onClick={onClick}
-      onKeyDown={onCardKeyDown}
-      style={cardStyle}
+      onKeyDown={cardKeyDownHandler(onClick)}
+      style={{ ...cardShellStyle({ tile, column: tile || banner != null, selected, interactive }), ...style }}
     >
-      {bannerBlock}
+      <CardBanner banner={banner} tile={tile} className="ui-item-card__banner" />
       {tile ? (
-        <>
-          <div style={{ position: 'relative', flexShrink: 0 }}>
-            {checkbox}
-            <Thumbnail
-              src={thumbnailSrc}
-              alt={thumbnailAlt}
-              typeIcon={typeIcon}
-              iconSize={large ? 56 : 36}
-              style={{ width: '100%', aspectRatio: large ? '3 / 2' : '16 / 9', borderBottom: '1px solid var(--color-glass-border)' }}
-            />
-          </div>
-          {body}
-        </>
+        <TileContent card={card} />
       ) : banner != null ? (
-        <div style={{ display: 'flex', flexDirection: 'row', gap: 'var(--space-sm)', minWidth: 0 }}>{rowContent}</div>
+        <div style={{ display: 'flex', flexDirection: 'row', gap: 'var(--space-sm)', minWidth: 0 }}>
+          <RowContent card={card} />
+        </div>
       ) : (
-        rowContent
+        <RowContent card={card} />
       )}
     </div>
   )

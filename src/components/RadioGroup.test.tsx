@@ -48,7 +48,7 @@ function render(props: Partial<RadioGroupProps>, initial: string | null = null) 
   return container
 }
 
-const radios = (c: HTMLElement) => Array.from(c.querySelectorAll('input[type="radio"]')) as HTMLInputElement[]
+const radios = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLInputElement>('input[type="radio"]'))
 
 describe('RadioGroup', () => {
   it('is a named radiogroup of real radios sharing one generated name', () => {
