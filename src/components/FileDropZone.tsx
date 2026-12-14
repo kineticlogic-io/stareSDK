@@ -1,18 +1,11 @@
 /**
- * FileDropZone — the project's ONLY file-upload/drop-zone component, authorized by the operator
- * in Phase 80.2 (`80.2-04-PLAN.md`). `UploadLayerModal` was migrated onto it in the same phase;
- * any future upload UI (e.g. the plan 07 wiki MEDIA tab) reuses this rather than hand-rolling a
- * second drop zone (CLAUDE.md shared-UI hard rule).
+ * FileDropZone — the file upload and drop zone.
  *
- * SECURITY NOTE (threat T-80.2-04-01): the client-side extension check below is a UX affordance
- * ONLY — it is explicitly NOT a security control. A file renamed to pass the check (e.g. a
- * malicious payload renamed to `.geojson`) sails through it. The authoritative control is the
- * server-side magic-byte sniff on the written bytes performed by the backend ingest pipeline.
- * Do not mistake this component for a security boundary.
+ * The extension check is a usability aid, not a security control: a renamed file passes it. The
+ * server that receives the file must check its content.
  *
- * This component never performs a network request and never renders an error itself — rejection
- * is surfaced via `onReject` and the consumer owns the error surface (e.g. an inline `ERROR:`
- * block). Do not add a second error-display convention to a future consumer of this component.
+ * The component makes no network request and renders no error itself: a rejected file is reported
+ * through `onReject`, and the caller shows the error.
  */
 import { useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
@@ -55,6 +48,91 @@ const labelStyle: CSSProperties = {
   display: 'block',
 }
 
+function zoneStyle(compact: boolean, dragOver: boolean, disabled: boolean, busy: boolean): CSSProperties {
+  return {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 'var(--space-xs)',
+    minHeight: compact ? 72 : 110,
+    padding: compact ? 'var(--space-sm)' : 'var(--space-lg)',
+    // eslint-disable-next-line no-restricted-syntax -- the drag-over highlight is a relative white wash over any theme's surface, not a themed colour
+    background: dragOver ? 'rgba(255,255,255,0.06)' : 'var(--surface-layer-2)',
+    border: `1.5px dashed ${dragOver ? 'var(--color-accent)' : 'var(--color-glass-border)'}`,
+    borderRadius: 6,
+    cursor: disabled ? 'default' : 'pointer',
+    textAlign: 'center',
+    transition: 'background 0.12s, border-color 0.12s',
+    opacity: busy ? 0.7 : 1,
+    position: 'relative',
+  }
+}
+
+function ChosenFile({ file }: { file: File }) {
+  return (
+    <>
+      <TbFile size={22} style={{ color: 'var(--color-accent)' }} />
+      <span
+        style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 12,
+          color: 'var(--color-text-primary)',
+          wordBreak: 'break-all',
+        }}
+      >
+        {file.name}
+      </span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
+        {(file.size / (1024 * 1024)).toFixed(2)} MB — drop or click to replace
+      </span>
+    </>
+  )
+}
+
+function EmptyPrompt() {
+  return (
+    <>
+      <TbUpload size={22} style={{ color: 'var(--color-text-secondary)' }} />
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-primary)' }}>
+        Drag a file here or{' '}
+        <span style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>click to browse</span>
+      </span>
+    </>
+  )
+}
+
+/** A compositor-safe progress bar (scaled, not resized) and its percent readout. */
+function UploadProgress({ progress }: { progress: number }) {
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 4, marginTop: 'var(--space-xs)' }}>
+      <div
+        style={{
+          width: '100%',
+          height: 4,
+          borderRadius: 'var(--radius-sm)',
+          background: 'var(--color-glass-border)',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            background: 'var(--color-accent)',
+            transform: `scaleX(${progress / 100})`,
+            transformOrigin: 'left',
+            transition: 'transform 0.15s',
+          }}
+        />
+      </div>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
+        {Math.round(progress)}%
+      </span>
+    </div>
+  )
+}
+
 export function FileDropZone({
   inputId,
   accept,
@@ -72,9 +150,7 @@ export function FileDropZone({
   const inputRef = useRef<HTMLInputElement>(null)
   const busy = typeof progress === 'number'
 
-  // Single validation path for BOTH the drop and browse candidates — the `accept` attribute
-  // filters only the browse dialog and has no effect on a dropped file, so both paths must run
-  // the same extension check.
+  // One check for dropped and browsed files: `accept` filters only the browse dialog.
   function acceptCandidate(candidate: File | null) {
     if (!candidate) return
     const ext = candidate.name.split('.').pop()?.toLowerCase() ?? ''
@@ -100,28 +176,6 @@ export function FileDropZone({
     }
   }
 
-  const zoneStyle: CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 'var(--space-xs)',
-    minHeight: compact ? 72 : 110,
-    padding: compact ? 'var(--space-sm)' : 'var(--space-lg)',
-    // dragOver state is a universal relative-lighten highlight (white wash), not a themed
-    // surface — matches ui/Modal.tsx's scrim reasoning (89-UI-SPEC.md Component Contract §6).
-    // Resting state uses --surface-layer-2 (D-15/89-12).
-    // eslint-disable-next-line no-restricted-syntax -- dragOver highlight wash, see comment above
-    background: dragOver ? 'rgba(255,255,255,0.06)' : 'var(--surface-layer-2)',
-    border: `1.5px dashed ${dragOver ? 'var(--color-accent)' : 'var(--color-glass-border)'}`,
-    borderRadius: 6,
-    cursor: disabled ? 'default' : 'pointer',
-    textAlign: 'center',
-    transition: 'background 0.12s, border-color 0.12s',
-    opacity: busy ? 0.7 : 1,
-    position: 'relative',
-  }
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
       {label && (
@@ -137,8 +191,7 @@ export function FileDropZone({
         disabled={disabled}
         onChange={e => {
           acceptCandidate(e.target.files?.[0] ?? null)
-          // Reset so re-picking the SAME file re-fires `change` — required for the replace
-          // affordance (drop/click the same file again to re-select it).
+          // Reset so picking the same file again fires `change` again.
           e.target.value = ''
         }}
         style={{ display: 'none' }}
@@ -161,61 +214,10 @@ export function FileDropZone({
           setDragOver(false)
           if (!disabled) acceptCandidate(e.dataTransfer.files?.[0] ?? null)
         }}
-        style={zoneStyle}
+        style={zoneStyle(compact, dragOver, disabled, busy)}
       >
-        {file ? (
-          <>
-            <TbFile size={22} style={{ color: 'var(--color-accent)' }} />
-            <span
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12,
-                color: 'var(--color-text-primary)',
-                wordBreak: 'break-all',
-              }}
-            >
-              {file.name}
-            </span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
-              {(file.size / (1024 * 1024)).toFixed(2)} MB — drop or click to replace
-            </span>
-          </>
-        ) : (
-          <>
-            <TbUpload size={22} style={{ color: 'var(--color-text-secondary)' }} />
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-primary)' }}>
-              Drag a file here or{' '}
-              <span style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>click to browse</span>
-            </span>
-          </>
-        )}
-        {busy && (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 4, marginTop: 'var(--space-xs)' }}>
-            <div
-              style={{
-                width: '100%',
-                height: 4,
-                borderRadius: 'var(--radius-sm)',
-                background: 'var(--color-glass-border)',
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  background: 'var(--color-accent)',
-                  transform: `scaleX(${(progress ?? 0) / 100})`,
-                  transformOrigin: 'left',
-                  transition: 'transform 0.15s',
-                }}
-              />
-            </div>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
-              {Math.round(progress ?? 0)}%
-            </span>
-          </div>
-        )}
+        {file ? <ChosenFile file={file} /> : <EmptyPrompt />}
+        {busy && <UploadProgress progress={progress ?? 0} />}
       </div>
       {hint && (
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
