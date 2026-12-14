@@ -3,8 +3,7 @@ import uPlot from 'uplot'
 import { CHART_TONE_ORDER, type ChartTone } from './chartTones.js'
 
 /**
- * TimeSeriesChart — a compact line chart over time (stareSDK, operator-approved 2026-09-25; first
- * consumer: OpenTrack's system metrics).
+ * TimeSeriesChart — a compact line chart over time, such as system metrics.
  *
  * Rendering is uPlot (canvas, fast with live data), an optional peer, which is why this component
  * lives behind its own entry point (`staresdk/chart`). Consumers import uPlot's structural

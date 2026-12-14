@@ -4,11 +4,10 @@ import { TbChevronRight, TbSquare, TbSquareCheckFilled, TbSquareMinusFilled } fr
 import { Tooltip } from './Tooltip.js'
 
 /**
- * ui/Tree — generic collapsible, multi-select checkbox tree (D-03).
+ * ui/Tree — generic collapsible, multi-select checkbox tree.
  *
  * Intentionally domain-agnostic: no external-integration-specific props or copy.
- * Built for a Phase 63 capabilities picker, but shaped for reuse by any future
- * title-only hierarchical picker (e.g. a "Group Layer" capability).
+ * Fits any title-only hierarchical picker (e.g. a service's layer capabilities).
  *
  * Fully controlled: `checkedIds`/`expandedIds` are owned by the caller. The only
  * internal state is transient per-row hover (purely visual, never read by a
@@ -28,13 +27,11 @@ import { Tooltip } from './Tooltip.js'
  * => ...)` form — multiple synchronous calls during one cascade must each see the
  * previous call's result.
  *
- * Phase 81 D-30: `selectable='single'` is a real, additive row-click selection mode
- * (row click + Enter/Space + `aria-selected` + `--brand-subtle`/accent active highlight).
- * The `selectable='multi'` and `selectable='none'` render paths are deliberately UNTOUCHED
- * by D-30 — no new click handler, no cascade math change — so the two shipped multi-select
- * consumers (`ServiceLayerPicker`, `ManageServiceLayersModal`) render byte-identically.
+ * `selectable='single'` is a row-click selection mode (row click + Enter/Space +
+ * `aria-selected` + `--brand-subtle`/accent active highlight). It adds no click handler and no
+ * cascade math to the `selectable='multi'` and `selectable='none'` render paths.
  *
- * Descriptions (0.2.17, OpenStare#262): a node's optional `description` shows in a {@link Tooltip}
+ * Descriptions: a node's optional `description` shows in a {@link Tooltip}
  * while its row is hovered (following the pointer) or keyboard-focused (below the row), and the
  * row points at it with `aria-describedby`. A node with a description drops the native `title`
  * on its label so the two never show together.
@@ -52,7 +49,7 @@ export interface TreeNode {
   disabledReason?: string
   name?: string
   bbox?: [number, number, number, number]
-  /** Shown in a tooltip while the row is hovered or focused (0.2.17). */
+  /** Shown in a tooltip while the row is hovered or focused. */
   description?: string
 }
 
@@ -66,16 +63,15 @@ export interface TreeProps {
   expandedIds: Set<string>
   onExpandedChange: (id: string, expanded: boolean) => void
   /**
-   * The currently active node id (Phase 81 D-30). Read only when `selectable === 'single'`;
-   * ignored for `'multi'`/`'none'`. Optional so existing multi-select consumers compile and
-   * behave unchanged with zero code changes.
+   * The currently active node id. Read only when `selectable === 'single'`;
+   * ignored for `'multi'`/`'none'`. Optional: multi-select callers leave it out.
    */
   selectedId?: string | null
   /**
    * Called with a node's id when its row is clicked, or Enter/Space is pressed while it is
-   * focused (Phase 81 D-30). Read only when `selectable === 'single'` — never invoked for
-   * `'multi'`/`'none'`, and never invoked for a `disabled` node. Optional so existing
-   * multi-select consumers compile and behave unchanged with zero code changes.
+   * focused. Read only when `selectable === 'single'` — never invoked for
+   * `'multi'`/`'none'`, and never invoked for a `disabled` node. Optional: multi-select
+   * callers leave it out.
    */
   onSelect?: (id: string) => void
 }

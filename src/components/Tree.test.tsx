@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Tree.test.tsx — Phase 81 Plan 04, Task 2 (D-30).
+ * Tree tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react, see SortableList.test.tsx / TypeaheadPicker.test.tsx /

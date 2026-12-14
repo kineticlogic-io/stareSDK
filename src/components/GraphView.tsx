@@ -16,8 +16,7 @@ import {
 } from '@xyflow/react'
 
 /**
- * GraphView — a directed graph (lineage, provenance, dependencies) laid out in layers
- * (stareSDK, operator-approved 2026-09-25; first consumer: OpenTrack track lineage).
+ * GraphView — a directed graph (lineage, provenance, dependencies) laid out in layers.
  *
  * Rendering is React Flow (`@xyflow/react`), layout is dagre (`@dagrejs/dagre`); both are optional
  * peers, which is why this component lives behind its own entry point (`staresdk/graph-view`).

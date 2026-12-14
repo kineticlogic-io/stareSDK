@@ -71,38 +71,22 @@ export const popoverContainer: CSSProperties = {
  * Layer-list kebab popover — PORTALED, `position: fixed` variant (GisLayerRow,
  * GisImageryRow only).
  *
- * History: checkpoint fix (2026-07-12, live UAT item 7) first flipped this
- * popover to open to the RIGHT of the kebab button (anchored `left: 0`
- * instead of the base `popoverContainer`'s `right: 0`) via a `position:
- * absolute` variant nested inside the row.
+ * Portaled to `document.body` and positioned `fixed` from a live `getBoundingClientRect()`
+ * anchor (see useKebabPopoverAnchor.ts) so it escapes the layer panel's scroll container: an
+ * `overflow-y: auto` ancestor computes `overflow-x` to `auto` too, per spec, and would clip an
+ * absolutely positioned popover at the panel's right edge. It opens to the RIGHT of the kebab.
  *
- * Checkpoint fix (2026-07-12, live UAT item 8 — follow-up): that `absolute`
- * variant was clipped by the Map Layers panel's `overflow-y: auto` scrollable
- * body the instant it crossed the panel's right edge (an `overflow-y: auto`
- * ancestor computes `overflow-x` to `auto` too, per spec) — a clipping bug,
- * not a z-index stacking bug; raising z-index alone could not fix it. Fixed
- * by portaling the popover to `document.body` and positioning it `fixed`
- * from a live `getBoundingClientRect()` anchor (see useKebabPopoverAnchor.ts)
- * so it escapes the scroll container entirely. Visual tokens match
- * `popoverContainer` (background/border/radius/overflow); only the
- * positioning strategy and minWidth differ. zIndex 4500 matches the other
- * floating/portaled popover tier (GisLayerSideNav) — above the map and
- * panel content, below Modal (5000) and the classification banner (9999).
- * Kept as a separate function rather than mutating `popoverContainer`
- * because that base style is also reused by `ui/ColorPicker` inside
- * `StyleEditor` (a different, non-clipped popover surface, out of scope for
- * this change and must not shift).
+ * Visual tokens match `popoverContainer` (background/border/radius/overflow); only the
+ * positioning strategy and minWidth differ. zIndex 4500 is the floating/portaled popover tier —
+ * above the map and panel content, below Modal (5000) and the classification banner (9999).
+ * `popoverContainer` itself is left alone because `ColorPicker` reuses it.
  *
- * Checkpoint fix (2026-07-12, live UAT item 9): minWidth halved from 168 to
- * 84 — operator feedback that the popover was "way too wide". minWidth is a
- * floor only; PopoverMenuButton's own padding/content (e.g. "Color theme",
- * "Zoom to layer") still sizes the popover wider than 84px as needed, so no
- * label ever clips or mid-word truncates.
+ * minWidth 84 is a floor only; PopoverMenuButton's own padding and content size the popover
+ * wider as needed, so no label clips.
  *
- * WR-05 (65.1 review): the anchor now carries exactly one of `top` (opens
- * downward) or `bottom` (flipped above a bottom-of-viewport trigger) — see
- * useKebabPopoverAnchor.ts. `undefined` sides are skipped by React's style
- * serialization, so only the anchored edge is pinned.
+ * The anchor carries exactly one of `top` (opens downward) or `bottom` (flipped above a
+ * bottom-of-viewport trigger). `undefined` sides are skipped by React's style serialization, so
+ * only the anchored edge is pinned.
  */
 export function layerListPopoverFixedStyle(anchor: { top?: number; bottom?: number; left: number }): CSSProperties {
   return {
@@ -163,10 +147,8 @@ export const popoverItemIcon: CSSProperties = {
 }
 
 /**
- * Read-only Categorized/Graduated legend disclosure block (D-15, `GisLayerRow`, Phase 64
- * UI-SPEC §4). `padding: '3px 6px 3px 26px'` is the exact advisory-sub-line indent verbatim
- * inherited from this file's shipped ingesting/failed/repaired/outage blocks (a justified
- * pre-existing exception — see UI-SPEC Spacing Scale exceptions, NOT a new untokenized value).
+ * Read-only Categorized/Graduated legend disclosure block. `padding: '3px 6px 3px 26px'` is the
+ * same advisory sub-line indent as this file's ingesting/failed/repaired/outage blocks.
  * `color-mix` derives a 50%-opacity glass background from the `--color-glass-bg` token (no
  * hardcoded rgba literal) so it stays token-driven if the base token is ever retuned.
  */

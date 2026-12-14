@@ -3,7 +3,7 @@ import { Avatar } from './Avatar.js'
 import { ellipsis } from '../internal/cardParts.js'
 
 /**
- * PersonChip (0.2.29) — the one clickable way to show a person anywhere in an app (OpenStare's
+ * PersonChip — the one clickable way to show a person anywhere in an app (OpenStare's
  * user directory, kineticlogic-io/OpenStare#391): `Avatar` and display name as ONE control.
  *
  * - With `onClick` it is a single `<button>` named "Show <name>'s profile" (or `ariaLabel`), with

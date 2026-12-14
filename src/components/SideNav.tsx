@@ -36,7 +36,7 @@ export interface SideNavProps {
   maxWidth?: number
   /**
    * When `false`, skips `DockContext` registration entirely so this panel does not reserve
-   * `--dock-left-width`/`--dock-right-width` — see the module doc above (Phase 123, D-26).
+   * `--dock-left-width`/`--dock-right-width` — see the module doc above.
    * Default `true` (today's exact behavior).
    */
   dockRegister?: boolean
@@ -55,7 +55,7 @@ function clamp(v: number, lo: number, hi: number): number {
  * edge) so `--shadow-deep` itself (a non-directional `0 12px 32px ...` elevation shadow) is not
  * a drop-in replacement — its OFFSET/BLUR don't match this drawer's geometry. Reusing only its
  * COLOR component keeps the drawer's own directional geometry while still tinting the shadow
- * per-theme from `chromeTheme.ts`'s single source of truth (D-11) instead of hardcoding a second
+ * per-theme from `chromeTheme.ts`'s single source of truth instead of hardcoding a second
  * copy of the tint here — a flat opaque-black wash (unthemed) is exactly the "grey smudge on a
  * light page" D-03 names as the reason shadows are themed at all.
  */

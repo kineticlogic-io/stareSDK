@@ -5,7 +5,7 @@ export const BANNER_HEIGHT_PX = 19
 
 /**
  * Classification banner: identical fixed strips at the top and bottom of the viewport, above
- * everything else (z-index 9999). Props only (#31): the host app supplies the configured marking
+ * everything else (z-index 9999). Props only: the host app supplies the configured marking
  * and colors. Renders nothing when `enabled` is false.
  */
 export interface ClassificationBannerProps {

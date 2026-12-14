@@ -1,16 +1,14 @@
 /**
- * FieldSelect — the shared `AttributeField` picker (Phase 118, POPUP-01/MAPUX-01).
+ * FieldSelect — the shared `AttributeField` picker.
  *
  * A single, token-only `<select>` reproducing `FilterCreator.tsx`'s `filterControlStyle` metrics
  * (28px height, `0 8px` padding, `var(--color-bg-primary)` background, `1px solid
  * var(--color-glass-border)` border, 4px radius, `var(--color-text-primary)` color,
  * `var(--font-mono)` family, 11px size, `border-box` sizing). Every consumer that needs to pick a
  * field from an `AttributeField[]` list should use this component instead of hand-rolling an
- * equivalent `<select>` (CLAUDE.md's shared-UI HARD RULE) — two intended consumers this phase:
- * the Configure Popups field-source dropdown (plan 118-06) and the Style-pane Tooltip field
- * picker (plan 118-07).
+ * equivalent `<select>`, such as a popup's field-source dropdown or a tooltip field picker.
  *
- * A field's `name` may be a dot path for a promoted nested sub-field (plan 118-01's P-F, e.g.
+ * A field's `name` may be a dot path for a promoted nested sub-field (e.g.
  * `"attributes.t"`). This component treats `name` as an opaque string throughout — it is never
  * split, parsed, or transformed, only rendered as an `<option>` value/label and passed straight
  * through `onChange`.
@@ -19,7 +17,7 @@
  * values, not shared by reference; `FilterCreator.tsx` itself is outside this plan's file set and
  * may converge onto this component in a later phase.
  *
- * `fields`' element type (Phase 127 plan 19) is `FieldSelectOption`, not `AttributeField` — this
+ * `fields`' element type is `FieldSelectOption`, not `AttributeField` — this
  * component only ever reads `name`/`label`/`disabled`/`disabledReason` off each entry, so it was
  * generalised to the minimal shape it actually needs rather than staying pinned to the GIS-only
  * `AttributeField` (`{name, type, is_label}`) shape. `AttributeField[]` remains assignable

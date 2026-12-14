@@ -6,13 +6,11 @@ import { useTheme } from '../theme/useTheme.js'
 import { log } from '../lib/log.js'
 
 /**
- * MapView — a compact, self-contained MapLibre GL map for previews and pickers
- * (stareSDK, operator-approved 2026-09-25). Import it from the `staresdk/map-view` subpath:
+ * MapView — a compact, self-contained MapLibre GL map for previews and pickers. Import it from the `staresdk/map-view` subpath:
  * `maplibre-gl` is an optional peer dependency, so apps that never show a map do not bundle a
  * WebGL renderer. The consumer also imports `maplibre-gl/dist/maplibre-gl.css` once, and — because
  * MapLibre 5+ resolves its worker relative to its own module, which bundling breaks — hands
- * MapLibre the bundled worker URL once before the first map mounts, exactly as OpenStare's
- * `MapLibreBasemapLayer` does (Vite: `import url from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'`
+ * MapLibre the bundled worker URL once before the first map mounts (Vite: `import url from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'`
  * then `setWorkerUrl(url)`). The SDK cannot do this itself: it is bundler-agnostic.
  *
  * Looks like OpenStare's offline basemap (the airgapped default): the ocean, country borders
@@ -48,7 +46,7 @@ import { log } from '../lib/log.js'
  * it (or with an empty `url`), the map is the offline basemap above. It can change while mounted.
  * Its `attribution`, when set, shows in a compact attribution control.
  *
- * `basemap` (0.2.58): the app's own MapLibre style (its offline vector basemap, say), read once at
+ * `basemap`: the app's own MapLibre style (its offline vector basemap, say), read once at
  * mount. The data layers draw over it, and `outlines`, `tiles` and the theme's basemap colours
  * then have no effect: the map surface is the app's.
  *

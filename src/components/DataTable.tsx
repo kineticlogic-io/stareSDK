@@ -41,19 +41,19 @@ import { cellText } from '../internal/cellText.js'
  *     keys on the focused handle; minimum 48px). Widths stay controlled through each column's
  *     `width`: the live width is shown while dragging and reported once, on pointer-up.
  *   - `onRowDoubleClick`: a double-click on a row.
- *   - `onRowContextMenu` (0.2.11): a right-click on a row, or Shift+F10 / the ContextMenu key on a
+ *   - `onRowContextMenu`: a right-click on a row, or Shift+F10 / the ContextMenu key on a
  *     focused row (rows become focusable). The browser's own menu is suppressed only when this is
  *     given. Reports where to open a menu: the pointer, or the row's lower-left for the keyboard.
  * With `pinFirstColumn` or `onColumnResize` the table is at least as wide as its columns
  * (numeric widths, 120px for a column without one) and scrolls horizontally instead of squeezing.
  * A single highlighted row is `selectedKey`; there is deliberately no second highlight style.
- *   - `headerDividers` (0.2.7): a faint `--color-glass-border` line between header cells only.
- *   - `onColumnReorder` (0.2.8): headers can be dragged onto another header to move a column
+ *   - `headerDividers`: a faint `--color-glass-border` line between header cells only.
+ *   - `onColumnReorder`: headers can be dragged onto another header to move a column
  *     (a line marks the drop side), or moved one place with Alt+Shift+Left/Right on a focused
  *     header. Reports `(key, toIndex)` once per move; the caller reorders `columns`. A pinned
  *     first column and any column with `reorderable: false` stay put, and nothing lands before a
  *     pinned column.
- *   - `selection` (0.2.9): a checkbox column fixed at the far left (before a pinned first column,
+ *   - `selection`: a checkbox column fixed at the far left (before a pinned first column,
  *     never moved or resized) whose boxes toggle a row in or out of the caller's selection, and a
  *     header box whose state the caller gives (`all` / `none` / `some`, shown checked / unchecked /
  *     indeterminate) and whose click asks the caller to select or clear every row. The caller owns

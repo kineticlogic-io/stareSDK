@@ -11,7 +11,7 @@
  * document actually contains a mermaid fence, and keeps mermaid out of jsdom during any test
  * that does not explicitly mock it.
  *
- * ZERO raw color literals in this file — the D-15 lint gate (`eslint.config.js`
+ * ZERO raw color literals in this file — the colour lint gate (`eslint.config.js`
  * `no-restricted-syntax`) is not allowlisted for this file and must not be. All theme colors
  * come from `chromeTheme.ts`'s `themeFor()` scalars.
  */

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Tree node descriptions (0.2.17, OpenStare#262): a node's `description` shows in a Tooltip while
+ * Tree node descriptions: a node's `description` shows in a Tooltip while
  * its row is hovered or keyboard-focused, the row points at it with `aria-describedby`, and the
  * label drops its native `title` so the two never show together.
  */

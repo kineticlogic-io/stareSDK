@@ -5,10 +5,10 @@ import { navigationClickHandler } from '../internal/navigationLink.js'
 import { Tooltip } from './Tooltip.js'
 
 /**
- * Landing-page app card (#31): icon, uppercase label, optional description, 180 × 160 glass tile
+ * Landing-page app card: icon, uppercase label, optional description, 180 × 160 glass tile
  * with a hover lift. A disabled card is shown dimmed with no link; its reason (`disabledTooltip`) shows
  * in a {@link Tooltip} while the card is hovered (following the pointer) or keyboard-focused (below
- * the card), and the card points at it with `aria-describedby` (0.2.23 — before, a native `title`).
+ * the card), and the card points at it with `aria-describedby`.
  *
  * Renders a real link, so Ctrl/⌘-click opens a new tab; pass `onNavigate` to route a plain click
  * through the app's router. Which apps a user may see is the host app's concern (OpenStare's

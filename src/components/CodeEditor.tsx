@@ -23,9 +23,9 @@ import { getCspNonce } from '../csp/cspNonce.js'
  * `minHeight` and `maxHeight` (then scrolls) so an editor never balloons a panel.
  *
  * `language="json"` adds JSON highlighting and a parse linter (inline marker + gutter).
- * `language="html"` (0.2.10) adds HTML highlighting (no auto-closing of tags, so typed templates
+ * `language="html"` adds HTML highlighting (no auto-closing of tags, so typed templates
  * stay exactly as written).
- * `completions` (0.2.10) offers caller-supplied completions as the user types (e.g. field tokens
+ * `completions` offers caller-supplied completions as the user types (e.g. field tokens
  * after `{`): the function gets the text and cursor offset and returns where the replaced span
  * starts and the options, or `null` for none. Uses `@codemirror/autocomplete` (optional peer).
  * `diagnostics` adds caller-supplied markers (e.g. server-side validation errors), addressed by
@@ -145,7 +145,7 @@ const highlight = HighlightStyle.define([
   { tag: [tags.number, tags.bool, tags.null], color: 'var(--intel-purple)' },
   { tag: [tags.punctuation, tags.separator, tags.bracket], color: 'var(--color-text-secondary)' },
   { tag: tags.invalid, color: 'var(--color-destructive)' },
-  // HTML (0.2.10): tag names cyan, attribute names purple, attribute values plain.
+  // HTML: tag names cyan, attribute names purple, attribute values plain.
   { tag: tags.tagName, color: 'var(--intel-cyan)' },
   { tag: tags.attributeName, color: 'var(--intel-purple)' },
   { tag: tags.attributeValue, color: 'var(--color-text-primary)' },

@@ -33,7 +33,7 @@ export interface FlyoutItem {
   /** Required (in substance) when `disabled` is true — carried as the row's `title` +
    *  `aria-label` and shown as the secondary line in place of `hint`. */
   disabledReason?: string
-  /** Whether this item is currently pinned as a favourite (D-28) — `Flyout` groups favourited
+  /** Whether this item is currently pinned as a favourite — `Flyout` groups favourited
    *  items into a leading "Favourites" section; it does not persist this itself. */
   favourite?: boolean
 }
@@ -49,7 +49,7 @@ export interface FlyoutProps {
   filterable?: boolean
   filterPlaceholder?: string
   /** Always rendered, regardless of the filtered item list's state — matches TypeaheadPicker's
-   *  documented `footer` contract. The natural home for D-28's "Add … tool…" extension seam. */
+   *  documented `footer` contract; the place for an "Add … tool…" action. */
   footer?: ReactNode
   ariaLabel: string
   /** Present (and non-undefined) to render a bookmark-pin affordance on every row; omit to hide

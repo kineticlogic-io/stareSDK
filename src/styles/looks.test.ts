@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // @vitest-environment jsdom
 /**
- * looks.test.ts — the gates for looks (#52): standard, vaporwave and vice, each in dark and light.
+ * looks.test.ts — the gates for looks: standard, vaporwave and vice, each in dark and light.
  *
  * Kept apart from theme.test.ts, which stays the standard look's own (unchanged) gate. Here:
  *   - DRIFT: each look block in global.css matches its chromeTheme.ts object, field for field.

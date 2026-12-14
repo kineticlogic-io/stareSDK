@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Toast / ToastProvider tests (64-17).
+ * Toast / ToastProvider tests.
  *
  * Tests use React 19 createRoot + act (matches the rest of the codebase's
  * component test convention — no @testing-library/react dependency).

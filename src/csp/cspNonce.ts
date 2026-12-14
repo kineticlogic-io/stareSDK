@@ -11,7 +11,7 @@
  * - the page's `<meta property="csp-nonce" nonce="…">`, the tag Vite's `html.cspNonce` writes,
  *   so a Vite app whose server fills in that placeholder needs no code at all.
  *
- * No nonce (no policy, or a test): the styles are made as before.
+ * No nonce (no policy, or a test): the styles are made without one.
  */
 import { applyLiftedStyle } from './applyLiftedStyle.js'
 

@@ -2,7 +2,7 @@ import type { CSSProperties, FocusEvent, ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 
 /**
- * ui/VirtualList — dependency-free, fixed-row-height virtualization primitive (D-05).
+ * ui/VirtualList — dependency-free, fixed-row-height virtualization primitive.
  *
  * Operator-directed this session (139-UI-SPEC.md Component Contract — ui/VirtualList.tsx): a
  * new, first-party, general-purpose primitive for any future large-list surface in the app, not
@@ -25,7 +25,7 @@ import { useMemo, useState } from 'react'
  *   DOM focus, that row's index is appended as a single extra render target rather than
  *   widening the window itself — a virtualized list must never unmount the element a keyboard
  *   user is currently on, but a distant focused row also must not blow out the bounded row
- *   count the window exists to guarantee (T-139-13-01). Tracked via focus/blur event state
+ *   count the window exists to guarantee. Tracked via focus/blur event state
  *   (never by reading a DOM ref during render, which React disallows).
  * - A11y: the region carries `role="list"` and `aria-label`; each row wrapper carries
  *   `role="listitem"`. The region itself sets no explicit keyboard focus-order attribute —

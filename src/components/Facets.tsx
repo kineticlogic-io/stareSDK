@@ -19,17 +19,17 @@ import type { CSSProperties, ReactNode } from 'react'
  * reproduces LedgerPage's sans header verbatim, `lg` extends the same scale upward for any
  * future denser or full-height rail.
  *
- * `children` (0.2.26) replaces the option list with the caller's own body under the same header
+ * `children` replaces the option list with the caller's own body under the same header
  * (label and Clear) — for a facet whose values are too many to list, such as a people or tag
  * search field with the chosen values as removable `Badge` chips beneath it. `options` and
  * `onToggle` are then unused and may be left out.
  *
- * `subOptions` (0.2.27) on an option nests a second level directly under that option (e.g. the
+ * `subOptions` on an option nests a second level directly under that option (e.g. the
  * kinds of a selected type), indented beneath it rather than after the whole list. Sub-options
  * toggle through `onToggleSub` and read their state from `subSelected`; the caller decides when
  * an option carries them (typically only while the option itself is selected).
  *
- * `dividerBefore` (0.2.53) on an option draws a thin rule above it, separating it from the options
+ * `dividerBefore` on an option draws a thin rule above it, separating it from the options
  * before it in the same group (e.g. Private / Cells / Public, then a rule, then Shared with me).
  * The rule is a `role="separator"`; the option still toggles through `onToggle` like any other.
  */
@@ -42,11 +42,11 @@ export interface FacetOption {
   count: number
   /** Optional leading glyph per option (e.g. a sharing-tier icon or an Avatar for an owner). */
   icon?: ReactNode
-  /** A second level shown directly beneath this option (0.2.27); see `onToggleSub`. */
+  /** A second level shown directly beneath this option; see `onToggleSub`. */
   subOptions?: FacetOption[]
   /** Accessible name of the nested group (defaults to the option's label). */
   subLabel?: string
-  /** Draws a thin rule above this option, separating it from the options before it (0.2.53). */
+  /** Draws a thin rule above this option, separating it from the options before it. */
   dividerBefore?: boolean
 }
 
@@ -59,9 +59,9 @@ export interface FacetsProps {
   selected: string[]
   /** Unused (and optional) when `children` is given. */
   onToggle?: (value: string) => void
-  /** The selected sub-option values (0.2.27). */
+  /** The selected sub-option values. */
   subSelected?: string[]
-  /** Toggles a sub-option value (0.2.27). */
+  /** Toggles a sub-option value. */
   onToggleSub?: (value: string) => void
   onClear: () => void
   /** The group's own body in place of the option list (e.g. a search field and chips). */

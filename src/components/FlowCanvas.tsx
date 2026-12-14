@@ -21,8 +21,7 @@ import { TbFocusCentered, TbZoomIn, TbZoomOut } from 'react-icons/tb'
 import { Button } from './Button.js'
 
 /**
- * FlowCanvas — an editable drag-and-drop flow (stareSDK, operator-approved 2026-10-20; first
- * consumer: LOOM's feed editor, where a feed is Source → Transform → Output steps).
+ * FlowCanvas — an editable drag-and-drop flow, such as a feed of Source → Transform → Output steps.
  *
  * A thin, presentational wrapper over React Flow (`@xyflow/react`, an optional peer, which is why it
  * lives behind its own entry point `staresdk/flow-canvas`). The consumer owns the graph: it passes
@@ -36,7 +35,7 @@ import { Button } from './Button.js'
  * - **Palette**: `palette` items are listed beside the canvas. Drag one onto the canvas, or focus it
  *   and press Enter (or click it), and `onDropNode(type, position)` reports where the new step goes
  *   (the drop point, or the centre of the view) in flow coordinates. The consumer adds the node.
- *   Items with a `group` are listed under a quiet section heading per group (0.2.24).
+ *   Items with a `group` are listed under a quiet section heading per group.
  * - **Connections**: `isValidConnection` decides which connections may be made (LOOM allows only
  *   source → transform → output); a refused connection is never reported to `onConnect`.
  * - **Controls**: zoom in, zoom out and fit, drawn with stareSDK `Button`s and Tabler icons. A dot

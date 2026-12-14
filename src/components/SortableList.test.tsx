@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * SortableList.test.tsx — Phase 80.1 Plan 02, Task 2.
+ * SortableList tests.
  *
  * jsdom cannot drive `@dnd-kit`'s `PointerSensor` (no real pointer-event simulation), which is
  * why `buildSortableReorder` is tested directly against synthetic `DragEndEvent` objects — the

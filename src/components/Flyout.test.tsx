@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Flyout tests (127-14, Task 1). Follows this codebase's established component-test convention
+ * Flyout tests. Follows this codebase's established component-test convention
  * — React 19 `createRoot` + `act`, no `@testing-library/react` (see `ContextMenu.test.tsx`,
  * `TypeaheadPicker.test.tsx`) — and `ContextMenu.test.tsx`'s WR-10
  * `[data-portal-overlay]`-exemption test shape for the outside-click cases.

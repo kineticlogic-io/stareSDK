@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Pagination tests (97-03 addendum, 2026-08-22).
+ * Pagination tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react; see Toggle.test.tsx / TypeaheadPicker.test.tsx).
@@ -18,7 +18,7 @@
  *   (i) a single-item page (limit=1, itemCount=1) collapses the label to "N of Z" / "N"
  *       (quick-260828-mab: map popup multi-hit "1 of N" stepper)
  *   (j) showEnds: First/Last offsets, boundary / unknown-total / loading disabled states,
- *       and the maxOffset ceiling on Last (OpenStare#64)
+ *       and the maxOffset ceiling on Last
  *   (k) pageSizes + onLimitChange: a "Page size" select showing the current limit
  *   (l) label="page": "Page X of Y · N features" / "Page X" / custom noun
  */

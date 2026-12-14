@@ -4,26 +4,21 @@ import { TbChevronLeft, TbChevronRight, TbChevronsLeft, TbChevronsRight } from '
 import { Select } from './Select.js'
 
 /**
- * Pagination — shared prev/next result-page control (extracted 97-03 addendum, operator
- * directive 2026-08-22, reversing that plan's original "phase-local, extract later" call for
- * LedgerPage's footer).
+ * Pagination — shared prev/next result-page control.
  *
  * Presentational only: the caller owns `offset` state and re-fetches on `onOffsetChange`.
  * This component never fetches, never derives page count from anything but the props it is
  * given, and never mutates its inputs.
  *
- * API is shaped directly off LedgerPage.tsx's real footer (offset/limit/total, prev/next
- * disabled-at-boundary buttons, an "X-Y of Z" count label) — the one existing discrete-page
- * call site in this codebase. `itemCount` is threaded separately from `limit`/`total` because
+ * The API is offset/limit/total, prev/next buttons disabled at the boundaries, and an "X-Y of Z"
+ * count label. `itemCount` is threaded separately from `limit`/`total` because
  * the last page of a result set returns fewer rows than `limit`, and the count label must
  * reflect what was actually returned, not the requested page size.
  *
- * `total: null` covers a backend that cannot cheaply compute an exact total (not the case for
- * `/api/catalog` today, but kept for the primitive to be genuinely reusable) — the label drops
+ * `total: null` covers a backend that cannot cheaply compute an exact total — the label drops
  * "of N" and "next" is enabled only while a full page was returned.
  *
- * `maxOffset` mirrors a hard backend ceiling (openstare-server's `catalog.rs::MAX_OFFSET`,
- * currently 1000) — advancing past it is refused client-side too, so the control never asks
+ * `maxOffset` mirrors a hard backend ceiling on the offset — advancing past it is refused client-side too, so the control never asks
  * the backend for an offset it would clamp away silently.
  *
  * A single-item page (`limit={1}`, `itemCount={1}`) collapses the "X-Y of Z" range to one
@@ -31,8 +26,7 @@ import { Select } from './Select.js'
  * plain "1 of N" stepper (e.g. the map popup multi-hit candidate footer) without any caller
  * forking the label logic.
  *
- * Optional extras (added 0.2.5 for OpenStare's attribute table, kineticlogic-io/OpenStare#64);
- * every one is off by default so existing callers render exactly as before:
+ * Optional extras, each off by default:
  *   - `showEnds` adds First/Last buttons around prev/next. Last jumps to the offset of the final
  *     page (`floor((total - 1) / limit) * limit`, held under `maxOffset`), so it needs a known
  *     `total` and is disabled while `total` is `null`.

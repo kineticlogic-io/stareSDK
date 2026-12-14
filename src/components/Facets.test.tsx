@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Facets tests (97-03 addendum, 2026-08-22).
+ * Facets tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react; see Toggle.test.tsx / TypeaheadPicker.test.tsx).
@@ -13,9 +13,9 @@
  *   (e) emptyCopy (default 'None') renders when options is empty
  *   (f) the group-level icon renders when provided
  *   (g) role="group" carries an aria-label matching `label`
- *   (h) subOptions render nested directly beneath their own option, not after the list (0.2.27)
+ *   (h) subOptions render nested directly beneath their own option, not after the list
  *   (i) a sub-option toggles through onToggleSub and reads subSelected
- *   (j) dividerBefore draws one separator directly above its option, and the option still toggles (0.2.53)
+ *   (j) dividerBefore draws one separator directly above its option, and the option still toggles
  */
 
 import { createRoot } from 'react-dom/client'

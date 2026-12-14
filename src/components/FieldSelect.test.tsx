@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * FieldSelect.test.tsx — Phase 118 Plan 03, Task 2.
+ * FieldSelect tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react dependency; see Toggle.test.tsx / Tree.test.tsx).

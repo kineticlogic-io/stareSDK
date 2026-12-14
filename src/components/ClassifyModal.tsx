@@ -5,7 +5,7 @@
  *
  * Layout: a live banner preview at the top, then a Level dropdown (single select, required), one
  * multi-select per category, and RELEASE TO (multi-select; NOFORN excludes every REL TO entry).
- * Favorites (D-9, #190): a dropdown under the preview fills every field from a saved marking; a
+ * Favorites: a dropdown under the preview fills every field from a saved marking; a
  * favorite the options cannot express (above the user's grants or the item's ceiling) is listed
  * but disabled. "Save as favorite" stores the current marking, or "Remove favorite" drops it.
  * Confirm hands the marking back and closes; Cancel discards. A value already on the item that the

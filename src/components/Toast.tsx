@@ -3,13 +3,8 @@
  * "fire and forget" async outcome that the operator must not miss (upload
  * results, background job completion/failure, sync errors).
  *
- * Root-cause context (64-17): a 1.5 GB layer ingest failed ~100s after the
- * upload UI reported "done." The backend correctly persisted the error and
- * broadcast a terminal `ingest_status: 'failed'` event, but the only surface
- * was a passive badge in a side panel the operator wasn't looking at — the
- * failure was effectively invisible. This component exists so async outcomes
- * get an unmissable, dismissible, portaled notification instead of a silent
- * row-level badge.
+ * Async outcomes get an unmissable, dismissible, portaled notification
+ * instead of a passive badge in a panel nobody is looking at.
  *
  * Guarantees:
  *  - ALWAYS portaled to <body> (mirrors ui/Modal's portal discipline) — a
@@ -30,10 +25,7 @@
  *  - `dedupeKey` collapses repeat calls (e.g. a duplicate WS delivery of the
  *    same terminal event) into a single toast instead of stacking a copy.
  *
- * Also the canonical app confirm() dialog (64-19 consolidation — supersedes
- * the old hand-rolled `context/ToastContext` confirm overlay, which duplicated
- * `ui/Modal`'s portal/backdrop/z-index/Esc-to-close behavior instead of reusing
- * it, per CLAUDE.md's "one component per pattern" rule). `useToast().confirm`
+ * Also the canonical app confirm() dialog. `useToast().confirm`
  * renders through `ui/Modal` so every dialog in the app shares one z-index
  * scheme, one backdrop, one Esc/close behavior.
  *

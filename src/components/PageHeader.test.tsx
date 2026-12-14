@@ -49,7 +49,7 @@ describe('PageHeader', () => {
     expect(document.title).toBe('OpenTrack')
   })
 
-  // #31: an app shell can keep the header full width by portaling it; the page keeps a spacer.
+  // An app shell can keep the header full width by portaling it; the page keeps a spacer.
   it('portalTarget renders the bar into the target and leaves a spacer in place', () => {
     const target = document.createElement('div')
     document.body.appendChild(target)

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * KeyValueTree.test.tsx — the read-only key/value tree (0.2.34) and its helpers.
+ * KeyValueTree.test.tsx — the read-only key/value tree and its helpers.
  *
  * React 19 createRoot + act + native DOM events (project convention — no @testing-library/react).
  * Every assertion targets a real DOM signal or a helper's return value.

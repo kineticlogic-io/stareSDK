@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /**
- * Avatar fallback-chain and font-size-lookup regression tests (88-10).
+ * Avatar fallback-chain and font-size-lookup regression tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react dependency; see Toggle.test.tsx / Badge.test.tsx). One `it` per
- * behavior in 88-10-PLAN.md Task 1's <behavior> block.
+ * behavior.
  *
  * Test 3 (broken-image never shows a broken glyph) and test 8 (never a novel font size) are
- * the load-bearing ones — see 88-10-PLAN.md's acceptance criteria for both.
+ * the load-bearing ones.
  */
 
 import { createRoot } from 'react-dom/client'

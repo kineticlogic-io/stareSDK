@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * ContextMenu keyboard tests (0.2.11, OpenStare#318): focus moves into the menu on open, arrow
+ * ContextMenu keyboard tests: focus moves into the menu on open, arrow
  * keys wrap over enabled items, Home/End, Enter/Space activate, Escape and Tab close, and focus
  * returns to the opener — but not when an item moved focus elsewhere on purpose.
  */

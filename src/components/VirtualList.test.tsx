@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * VirtualList.test.tsx — Phase 139 Plan 13, Task 1 (D-05).
+ * VirtualList.test.tsx — Phase 139 Plan 13, Task 1.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react dependency; see SortableList.test.tsx / Tree.test.tsx /

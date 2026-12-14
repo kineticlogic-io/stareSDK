@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * TypeaheadPicker.test.tsx — Phase 80 Plan 04, Task 2 (D-27).
+ * TypeaheadPicker tests.
  *
  * Tests use React 19 createRoot + act (project convention, no @testing-library/react —
  * zero new dependencies for this plan).

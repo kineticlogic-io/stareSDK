@@ -483,7 +483,7 @@ describe('Timeline keyboard', () => {
   })
 })
 
-// ---------------------------------------------------------------- 0.2.31: labels, axis, height
+// ---------------------------------------------------------------- labels, axis, height
 
 describe('label room (0.2.31)', () => {
   it('packTimelineLanes honours an item footprint beyond its own extent', () => {
@@ -665,7 +665,7 @@ describe('Timeline height (0.2.31)', () => {
   })
 })
 
-// ---------------------------------------------------------------- 0.2.36: short spans, picking a time
+// ---------------------------------------------------------------- short spans, picking a time
 
 describe('Timeline short spans (0.2.36)', () => {
   it('a caller narrows the narrowest span to no less than a second, and the default is unchanged', () => {
@@ -703,7 +703,7 @@ describe('Timeline short spans (0.2.36)', () => {
     const tenths = timelineTicks({ start: at('2015-10-14T08:00:00Z'), end: at('2015-10-14T08:00:02Z') }, WIDTH, 80, true)
     expect(tenths.unit).toBe('millisecond')
     expect(tenths.ticks[1].label).toMatch(/^08:00:00\.\d{3}$/)
-    // Without sub-day the same window keeps days, as before.
+    // Without sub-day the same window keeps days.
     expect(timelineTicks({ start: at('2015-10-13T20:00:00Z'), end: at('2015-10-14T08:00:00Z') }, WIDTH).unit).toBe('day')
   })
 
@@ -787,7 +787,7 @@ describe('Timeline now label and picking a time (0.2.36)', () => {
   })
 })
 
-// ---------------------------------------------------------------- 0.2.37: density
+// ---------------------------------------------------------------- density
 
 describe('Timeline density (0.2.37)', () => {
   const DENSITY = {

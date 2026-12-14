@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Tooltip.test.tsx — Phase 118 Plan 03, Task 3.
+ * Tooltip tests.
  *
  * Tests use React 19 createRoot + act + native DOM (project convention — no
  * @testing-library/react dependency; see Toggle.test.tsx / Tree.test.tsx).
