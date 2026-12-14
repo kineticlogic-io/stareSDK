@@ -112,6 +112,100 @@ function formatPageLabel(offset: number, limit: number, total: number | null, no
   return `Page ${page.toLocaleString()} of ${pages.toLocaleString()} · ${total.toLocaleString()} ${noun}`
 }
 
+/** The offset each button goes to, or null when it is disabled. */
+function pageTargets(offset: number, limit: number, total: number | null, itemCount: number, maxOffset: number | undefined, loading: boolean): Record<PaginationButton, number | null> {
+  const ceiling = maxOffset ?? Infinity
+  const nextOffset = offset + limit
+  // Unknown total: treat a short (or empty) page as the last page — the only signal available
+  // without a total to compare against.
+  const reachedKnownEnd = total !== null ? nextOffset >= total : itemCount < limit
+  const canGoPrev = !loading && offset > 0
+  const canGoNext = !loading && !reachedKnownEnd && nextOffset <= ceiling
+  // Last page's offset, page-aligned and held at or under the backend ceiling.
+  const lastOffset =
+    total === null || limit <= 0
+      ? null
+      : Math.min(
+          Math.max(0, Math.floor((total - 1) / limit) * limit),
+          Number.isFinite(ceiling) ? Math.max(0, Math.floor(ceiling / limit) * limit) : Infinity,
+        )
+  const canGoLast = !loading && lastOffset !== null && offset < lastOffset
+  return {
+    first: canGoPrev ? 0 : null,
+    prev: canGoPrev ? Math.max(0, offset - limit) : null,
+    next: canGoNext ? Math.min(nextOffset, ceiling) : null,
+    last: canGoLast ? lastOffset : null,
+  }
+}
+
+const BUTTON: Record<PaginationButton, { label: string; Icon: typeof TbChevronLeft }> = {
+  first: { label: 'First page', Icon: TbChevronsLeft },
+  prev: { label: 'Previous page', Icon: TbChevronLeft },
+  next: { label: 'Next page', Icon: TbChevronRight },
+  last: { label: 'Last page', Icon: TbChevronsRight },
+}
+
+function PageButton({ kind, target, onOffsetChange, s }: { kind: PaginationButton; target: number | null; onOffsetChange: (offset: number) => void; s: SizeStyle }) {
+  const [hovered, setHovered] = useState(false)
+  const enabled = target !== null
+  const { label, Icon } = BUTTON[kind]
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={!enabled}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onClick={() => { if (target !== null) onOffsetChange(target) }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: s.button,
+        height: s.button,
+        flexShrink: 0,
+        borderRadius: 'var(--radius-sm)',
+        border: '1px solid var(--color-glass-border)',
+        background: enabled && hovered ? 'var(--color-glass-bg)' : 'transparent',
+        color: enabled ? 'var(--color-text-primary)' : 'var(--text-muted)',
+        fontSize: s.icon,
+        cursor: enabled ? 'pointer' : 'not-allowed',
+        opacity: enabled ? 1 : 0.5,
+        transition: 'background 0.15s, border-color 0.15s',
+        padding: 0,
+      }}
+    >
+      <Icon />
+    </button>
+  )
+}
+
+function PageSizeSelect({ pageSizes, limit, onLimitChange, loading, s }: { pageSizes: number[]; limit: number; onLimitChange: (limit: number) => void; loading: boolean; s: SizeStyle }) {
+  const options = [...new Set([...pageSizes, limit])]
+    .filter(n => Number.isFinite(n) && n > 0)
+    .sort((a, b) => a - b)
+    .map(n => ({ value: String(n), label: String(n) }))
+  return (
+    <Select
+      ariaLabel="Page size"
+      options={options}
+      value={String(limit)}
+      disabled={loading}
+      onChange={v => {
+        const next = Number(v)
+        if (Number.isFinite(next) && next > 0 && next !== limit) onLimitChange(next)
+      }}
+      style={{
+        width: 'auto',
+        height: s.button,
+        padding: '0 4px',
+        fontSize: s.labelFontSize,
+        borderRadius: 'var(--radius-sm)',
+      }}
+    />
+  )
+}
+
 export function Pagination({
   offset,
   limit,
@@ -129,56 +223,9 @@ export function Pagination({
   label = 'range',
   noun = 'features',
 }: PaginationProps) {
-  const [hoveredButton, setHoveredButton] = useState<PaginationButton | null>(null)
   const s = SIZE_STYLES[size]
-
-  const ceiling = maxOffset ?? Infinity
-  const nextOffset = offset + limit
-  // Unknown total: treat a short (or empty) page as the last page — the only signal available
-  // without a total to compare against.
-  const reachedKnownEnd = total !== null ? nextOffset >= total : itemCount < limit
-  const canGoPrev = !loading && offset > 0
-  const canGoNext = !loading && !reachedKnownEnd && nextOffset <= ceiling
-  // Last page's offset, page-aligned and held at or under the backend ceiling.
-  const lastOffset =
-    total === null || limit <= 0
-      ? null
-      : Math.min(
-          Math.max(0, Math.floor((total - 1) / limit) * limit),
-          Number.isFinite(ceiling) ? Math.max(0, Math.floor(ceiling / limit) * limit) : Infinity,
-        )
-  const canGoFirst = canGoPrev
-  const canGoLast = !loading && lastOffset !== null && offset < lastOffset
-
-  const sizeOptions =
-    pageSizes && onLimitChange
-      ? [...new Set([...pageSizes, limit])]
-          .filter(n => Number.isFinite(n) && n > 0)
-          .sort((a, b) => a - b)
-          .map(n => ({ value: String(n), label: String(n) }))
-      : null
-
-  const buttonStyle = (kind: PaginationButton, enabled: boolean): CSSProperties => ({
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: s.button,
-    height: s.button,
-    flexShrink: 0,
-    borderRadius: 'var(--radius-sm)',
-    border: '1px solid var(--color-glass-border)',
-    background: !enabled
-      ? 'transparent'
-      : hoveredButton === kind
-      ? 'var(--color-glass-bg)'
-      : 'transparent',
-    color: enabled ? 'var(--color-text-primary)' : 'var(--text-muted)',
-    fontSize: s.icon,
-    cursor: enabled ? 'pointer' : 'not-allowed',
-    opacity: enabled ? 1 : 0.5,
-    transition: 'background 0.15s, border-color 0.15s',
-    padding: 0,
-  })
+  const targets = pageTargets(offset, limit, total, itemCount, maxOffset, loading)
+  const button = (kind: PaginationButton) => <PageButton kind={kind} target={targets[kind]} onOffsetChange={onOffsetChange} s={s} />
 
   return (
     <nav
@@ -197,72 +244,12 @@ export function Pagination({
       >
         {label === 'page' ? formatPageLabel(offset, limit, total, noun) : formatRangeLabel(offset, itemCount, total)}
       </span>
-      {showEnds && (
-        <button
-          type="button"
-          aria-label="First page"
-          disabled={!canGoFirst}
-          onMouseEnter={() => setHoveredButton('first')}
-          onMouseLeave={() => setHoveredButton(prev => (prev === 'first' ? null : prev))}
-          onClick={() => canGoFirst && onOffsetChange(0)}
-          style={buttonStyle('first', canGoFirst)}
-        >
-          <TbChevronsLeft />
-        </button>
-      )}
-      <button
-        type="button"
-        aria-label="Previous page"
-        disabled={!canGoPrev}
-        onMouseEnter={() => setHoveredButton('prev')}
-        onMouseLeave={() => setHoveredButton(prev => (prev === 'prev' ? null : prev))}
-        onClick={() => canGoPrev && onOffsetChange(Math.max(0, offset - limit))}
-        style={buttonStyle('prev', canGoPrev)}
-      >
-        <TbChevronLeft />
-      </button>
-      <button
-        type="button"
-        aria-label="Next page"
-        disabled={!canGoNext}
-        onMouseEnter={() => setHoveredButton('next')}
-        onMouseLeave={() => setHoveredButton(prev => (prev === 'next' ? null : prev))}
-        onClick={() => canGoNext && onOffsetChange(Math.min(nextOffset, ceiling))}
-        style={buttonStyle('next', canGoNext)}
-      >
-        <TbChevronRight />
-      </button>
-      {showEnds && (
-        <button
-          type="button"
-          aria-label="Last page"
-          disabled={!canGoLast}
-          onMouseEnter={() => setHoveredButton('last')}
-          onMouseLeave={() => setHoveredButton(prev => (prev === 'last' ? null : prev))}
-          onClick={() => canGoLast && lastOffset !== null && onOffsetChange(lastOffset)}
-          style={buttonStyle('last', canGoLast)}
-        >
-          <TbChevronsRight />
-        </button>
-      )}
-      {sizeOptions && onLimitChange && (
-        <Select
-          ariaLabel="Page size"
-          options={sizeOptions}
-          value={String(limit)}
-          disabled={loading}
-          onChange={v => {
-            const next = Number(v)
-            if (Number.isFinite(next) && next > 0 && next !== limit) onLimitChange(next)
-          }}
-          style={{
-            width: 'auto',
-            height: s.button,
-            padding: '0 4px',
-            fontSize: s.labelFontSize,
-            borderRadius: 'var(--radius-sm)',
-          }}
-        />
+      {showEnds && button('first')}
+      {button('prev')}
+      {button('next')}
+      {showEnds && button('last')}
+      {pageSizes && onLimitChange && (
+        <PageSizeSelect pageSizes={pageSizes} limit={limit} onLimitChange={onLimitChange} loading={loading} s={s} />
       )}
     </nav>
   )
