@@ -3,8 +3,7 @@ import { Button } from './Button.js'
 
 /**
  * SegmentedControl — one choice from a few mutually exclusive views or modes, shown as a row of
- * buttons (0.2.25, for OpenStare's LEDGER content-management overhaul — e.g. grid / table —
- * kineticlogic-io/OpenStare#383–#388).
+ * buttons (e.g. grid / table).
  *
  * This is the standard component for the pattern apps built by hand: `Button variant="ghost"`
  * rows with `active` on the chosen one, inside a `ButtonPalette` glass surface. It renders exactly

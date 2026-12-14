@@ -79,7 +79,7 @@ describe('CollapsibleSectionHeader — no trailing content', () => {
 })
 
 describe('CollapsibleSectionHeader — with trailing content', () => {
-  it('renders trailing as a sibling of the toggle button, not a descendant (WR-02)', async () => {
+  it('renders trailing as a sibling of the toggle button, not a descendant', async () => {
     const onToggle = vi.fn()
     await render(
       <CollapsibleSectionHeader

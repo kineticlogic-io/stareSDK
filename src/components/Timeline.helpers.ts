@@ -1,7 +1,5 @@
 /**
- * Timeline helpers (0.2.30; label-aware packing, axis label layout and label widths 0.2.31;
- * sub-day spans and axis units 0.2.36) — the
- * pure parts of `Timeline`: date parsing, lane packing, the adaptive axis, label geometry, and the
+ * Timeline helpers — the pure parts of `Timeline`: date parsing, lane packing, the adaptive axis, label geometry, and the
  * pan/zoom range arithmetic. Exported so an app can reuse the same packing
  * or axis outside the component, and so each part is tested on its own.
  *
@@ -16,12 +14,12 @@ const MONTH_MS = YEAR_MS / 12
 /** Narrowest span the view zooms in to by default (days are then the finest axis unit). */
 export const TIMELINE_MIN_SPAN_MS = 3 * TIMELINE_DAY_MS
 /**
- * The narrowest `minSpanMs` a caller may set (0.2.36): one second. Below a day, the axis gains
+ * The narrowest `minSpanMs` a caller may set: one second. Below a day, the axis gains
  * hour, minute, second and sub-second ticks.
  */
 export const TIMELINE_MIN_SPAN_FLOOR_MS = 1000
 
-/** A caller's narrowest span, within the floor and the default (0.2.36). */
+/** A caller's narrowest span, within the floor and the default. */
 export function resolveTimelineMinSpan(minSpanMs: number | undefined): number {
   if (minSpanMs === undefined || !Number.isFinite(minSpanMs)) return TIMELINE_MIN_SPAN_MS
   return Math.min(TIMELINE_MIN_SPAN_MS, Math.max(TIMELINE_MIN_SPAN_FLOOR_MS, minSpanMs))
@@ -52,7 +50,7 @@ export function formatTimelineDate(t: number): string {
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
 
-/** "08:05", "08:05:09" or "08:05:09.250" (UTC), at `unit`'s precision (0.2.36). */
+/** "08:05", "08:05:09" or "08:05:09.250" (UTC), at `unit`'s precision. */
 export function formatTimelineClock(t: number, unit: 'hour' | 'minute' | 'second' | 'millisecond'): string {
   const d = new Date(t)
   const hm = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`
@@ -61,7 +59,7 @@ export function formatTimelineClock(t: number, unit: 'hour' | 'minute' | 'second
   return unit === 'second' ? hms : `${hms}.${String(d.getUTCMilliseconds()).padStart(3, '0')}`
 }
 
-/** "12 Mar 2024 08:05:09" (UTC) — an instant to the second (0.2.36, sub-day timelines). */
+/** "12 Mar 2024 08:05:09" (UTC) — an instant to the second, for sub-day timelines. */
 export function formatTimelineInstant(t: number): string {
   return `${formatTimelineDate(t)} ${formatTimelineClock(t, 'second')}`
 }
@@ -99,7 +97,7 @@ export interface TimelineLaneItem {
   /**
    * The least time (ms, from `start`) this item occupies in its lane, when more than its own
    * extent and `minFootprint` — `Timeline` sets it to the room its label needs beside the marker
-   * or bar (0.2.31), so a label is never cut short by the next entry in its lane.
+   * or bar, so a label is never cut short by the next entry in its lane.
    */
   footprint?: number
 }
@@ -149,7 +147,7 @@ export interface TimelineTicks {
   ticks: TimelineTick[]
 }
 
-/** Below a day (0.2.36), used only by a timeline whose narrowest span is under three days. */
+/** Below a day, used only by a timeline whose narrowest span is under three days. */
 const SUB_DAY_LADDER: { unit: TimelineTickUnit; step: number; ms: number }[] = [
   ...[100, 200, 500].map((step) => ({ unit: 'millisecond' as const, step, ms: step })),
   ...[1, 2, 5, 10, 15, 30].map((step) => ({ unit: 'second' as const, step, ms: step * 1000 })),
@@ -172,7 +170,7 @@ const LADDER: { unit: TimelineTickUnit; step: number; ms: number }[] = [
  * The axis for a window `widthPx` wide: the finest step (days → weeks → months → quarters →
  * years → centuries) whose ticks are at least `minSpacingPx` apart, with ticks aligned to
  * calendar boundaries (whole days, Mondays for weekly steps, months, years) in UTC. With
- * `subDay` (0.2.36) the ladder starts finer — tenths of a second, seconds, minutes, hours — each
+ * `subDay` the ladder starts finer — tenths of a second, seconds, minutes, hours — each
  * aligned to its own unit, and a tick label carries the date where the day changes.
  */
 export function timelineTicks(span: TimelineSpan, widthPx: number, minSpacingPx = 80, subDay = false): TimelineTicks {
@@ -300,7 +298,7 @@ export function layoutTimelineAxisLabels(
 
 // ---------------------------------------------------------------- range arithmetic
 
-/** Keeps a span inside the zoom limits, about its centre (`minSpanMs`, 0.2.36: a caller's
+/** Keeps a span inside the zoom limits, about its centre (`minSpanMs`: a caller's
  *  narrowest span, default three days). */
 export function clampTimelineSpan(span: TimelineSpan, minSpanMs: number = TIMELINE_MIN_SPAN_MS): TimelineSpan {
   const len = span.end - span.start
@@ -330,7 +328,7 @@ export function panTimelineSpan(span: TimelineSpan, deltaMs: number): TimelineSp
 }
 
 /** The window that shows every item, with 5% room either side (a month either side of a lone
- *  point; with a sub-day `minSpanMs`, 0.2.36, that span either side). */
+ *  point; with a sub-day `minSpanMs`, that span either side). */
 export function fitTimelineSpan(items: readonly TimelineLaneItem[], minSpanMs: number = TIMELINE_MIN_SPAN_MS): TimelineSpan | null {
   if (items.length === 0) return null
   let lo = Infinity

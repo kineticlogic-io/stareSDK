@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 /**
- * ItemClassificationBar — one item's classification marking as a full-width coloured bar (FGAC
- * #74, D-31/D-41; extracted from VANTAGE's `ImageSummary`, #149). Used at the top of a panel or
+ * ItemClassificationBar — one item's classification marking as a full-width coloured bar. Used at
+ * the top of a panel or
  * popup body that describes a single item: an image, a track observation, a feature.
  *
  * - `banner` is the marking text to show (`SECRET//SI//REL TO USA, FVEY`). `null` means the item

@@ -1,5 +1,5 @@
 /**
- * The one ramp registry (operator, 2026-11-10): unique ids, valid stops, stored ids unchanged, the
+ * The one ramp registry: unique ids, valid stops, stored ids unchanged, the
  * approved new ramps present with their exact labels, and sampling over the full stops.
  */
 import { describe, it, expect } from 'vitest'

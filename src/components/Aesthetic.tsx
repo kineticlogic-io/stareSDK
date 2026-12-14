@@ -3,7 +3,7 @@ import { useTheme } from '../theme/useTheme.js'
 import { toFullwidth } from './Aesthetic.helpers.js'
 
 /**
- * Aesthetic — text that goes ＦＵＬＬＷＩＤＴＨ in the `vice` look (#52).
+ * Aesthetic — text that goes ＦＵＬＬＷＩＤＴＨ in the `vice` look.
  *
  * In `standard` and `vaporwave` it renders `children` as plain text (and no tagline), so it is
  * safe to leave in place whichever look is active. In `vice` it renders the text in fullwidth

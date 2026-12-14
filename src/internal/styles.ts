@@ -25,7 +25,7 @@ export const inputStyle: React.CSSProperties = {
   outline: 'none',
 }
 
-/** Full-width input style (wider padding, 100% width) — used by HUD forms (the APEX command-dispatch UI was removed in Phase 102, D-02). */
+/** Full-width input style (wider padding, 100% width) — used by HUD forms. */
 export const inputStyleFull: React.CSSProperties = {
   width: '100%',
   background: 'var(--color-bg-secondary)',
@@ -39,7 +39,7 @@ export const inputStyleFull: React.CSSProperties = {
   boxSizing: 'border-box',
 }
 
-/** Shared mono textarea style (pasted-data paste boxes, e.g. GeoJSON entry, Phase 80 Plan 09). */
+/** Shared mono textarea style (pasted-data paste boxes, e.g. GeoJSON entry). */
 export const TEXTAREA_STYLE: React.CSSProperties = {
   width: '100%',
   minHeight: 90,

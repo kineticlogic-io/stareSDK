@@ -1,5 +1,5 @@
 /**
- * Helpers for `Aesthetic` (#52), split out per react-refresh/only-export-components.
+ * Helpers for `Aesthetic`, split out per react-refresh/only-export-components.
  */
 
 /**

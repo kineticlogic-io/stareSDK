@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 /**
- * EmptyState — the centered message a list, grid or panel shows when it has nothing to show
- * (0.2.25, for OpenStare's LEDGER content-management overhaul, kineticlogic-io/OpenStare#383–#388).
+ * EmptyState — the centered message a list, grid or panel shows when it has nothing to show.
  *
  * Quiet by design (DESIGN-CONTRACT §7, "say what is missing and what to do, in one line"): an
  * optional icon in `--text-muted`, the `title` in `--color-text-secondary`, an optional

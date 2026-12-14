@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ChangeEvent, CSSProperties, ReactNode } from 'react'
 
 /**
- * Checkbox — the shared themed checkbox (0.2.12, for OpenStare's shared-components sweep,
- * kineticlogic-io/OpenStare#340).
+ * Checkbox — the shared themed checkbox.
  *
  * A real `<input type="checkbox">` (so keyboard, forms, `aria-checked` and screen readers work
  * natively) tinted with the accent token, inside a `<label>` when it has visible text. Supports

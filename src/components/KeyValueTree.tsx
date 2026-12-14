@@ -1,7 +1,6 @@
 /**
  * KeyValueTree — a read-only, collapsible tree of `key: value` rows for browsing structured
- * metadata: file headers, decoded telemetry, any nested record (0.2.34; moved from OpenStare
- * VANTAGE's NITF metadata tree so its KLV telemetry view can share it).
+ * metadata: file headers, decoded telemetry, any nested record.
  *
  * - **Read-only.** No selection, no checkboxes, no editing — unlike `Tree`, which is a picker.
  * - **Controlled expansion.** `expandedIds` is owned by the caller; `onToggle` reports a row's
@@ -13,7 +12,7 @@
  * - **Copy.** Each leaf value row reveals a "Copy value" button while the row is hovered or holds
  *   focus (always Tab-reachable); it copies the raw `value`, never the interpreted reading, shows a
  *   confirmed icon for a moment, and announces "Copied" or "Couldn't copy" politely.
- *   `copyValues={false}` turns it off. (0.2.35: matches the VANTAGE inspector's copy affordance.)
+ *   `copyValues={false}` turns it off.
  * - **Highlight.** `query` highlights every occurrence in keys and values (filtering is the
  *   caller's, with `filterKeyValueTree`, so it can keep its own expansion state). Built from React
  *   children only, never markup.

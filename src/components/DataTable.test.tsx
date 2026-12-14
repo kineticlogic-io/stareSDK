@@ -175,7 +175,7 @@ describe('DataTable', () => {
       expect(Number(td.style.zIndex)).toBeLessThan(Number(th[1].style.zIndex))
     }
     expect(firstCells[1].style.backgroundImage).toContain('var(--brand-subtle)')
-    const other = c.querySelector('tbody tr')!.querySelectorAll('td')[1] as HTMLTableCellElement
+    const other = c.querySelector('tbody tr')!.querySelectorAll('td')[1]
     expect(other.style.position).toBe('')
     expect(c.querySelector('table')!.style.minWidth).toBe('900px')
     expect((c.firstElementChild as HTMLElement).style.overflow).toBe('auto')
@@ -259,12 +259,12 @@ describe('DataTable', () => {
         selection={{ isSelected: (r) => r.id === 'b', onToggle, header: 'some', onToggleAll: () => {}, rowLabel: (r) => `Select ${r.name}` }}
       />,
     )
-    const boxes = Array.from(c.querySelectorAll('tbody input[type="checkbox"]')) as HTMLInputElement[]
+    const boxes = Array.from(c.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]'))
     expect(boxes).toHaveLength(3)
     expect(boxes.map((b) => b.checked)).toEqual([false, true, false])
     expect(boxes[0].getAttribute('aria-label')).toBe('Select Charlie')
     // The selected row carries the selection wash and aria-selected.
-    const trs = Array.from(c.querySelectorAll('tbody tr')) as HTMLElement[]
+    const trs = Array.from(c.querySelectorAll<HTMLElement>('tbody tr'))
     expect(trs[1].getAttribute('aria-selected')).toBe('true')
     expect(trs[0].getAttribute('aria-selected')).toBe('false')
     act(() => {

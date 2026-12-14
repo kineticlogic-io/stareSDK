@@ -5,7 +5,7 @@ export interface ClockBadge {
   timezone: string
   /**
    * Operator-configured human-friendly site name (e.g. "HQ") that REPLACES the timezone
-   * abbreviation in the rendered badge when set (D-09/D-10). Falls back to the timezone
+   * abbreviation in the rendered badge when set. Falls back to the timezone
    * abbreviation when absent or blank.
    */
   label?: string
@@ -47,17 +47,12 @@ function formatBadge(date: Date, badge: ClockBadge): string {
   }
 }
 
-// D-36 badge truncation staircase — deterministic viewport-width breakpoints, not a runtime
+// Badge truncation staircase — deterministic viewport-width breakpoints, not a runtime
 // measured-element fit. Coarse and jank-free on purpose: no layout-thrash risk, fully
 // compositor-safe (no measured-width state driving reflow on every resize tick).
 //
-// RE-DERIVED (operator correction, post-checkpoint 2026-08-13): the prior revision (`ae4d450e`)
-// raised these thresholds to 1680/1360/1120 purely by adding ~80px of headroom per step to the
-// original 1600/1280/1024 values, without ever computing what viewport width the badge group
-// (or the header's other chrome) actually needs. The result: on the operator's real, full-size
-// desktop window (well under 1680px), 5 configured badges collapsed to 3. No environment here
-// can render real DOM to measure text (no headless browser / canvas available), so the numbers
-// below are a from-scratch worst-realistic-case computation instead of a guessed offset:
+// The thresholds are computed from a worst-realistic case rather than measured (text cannot be
+// measured at module load):
 //
 //   Per-badge width — worst-plausible common case: a 4-char zone abbreviation + space + 8-char
 //   HH:MM:SS ("AEST 14:23:07" = 13 chars) at 13px/600 Montserrat with 0.04em letter-spacing:
@@ -84,7 +79,7 @@ function formatBadge(date: Date, badge: ClockBadge): string {
 //     2 badges: 562 + 292 = 854   ->  880
 //
 // These clear common full-size desktop/laptop windows (1440/1512/1728/1920px) with room to
-// spare, which the previous 1680 did not.
+// spare.
 function visibleCountForWidth(width: number): number {
   if (width >= 1340) return 5
   if (width >= 1040) return 3
@@ -96,7 +91,7 @@ function visibleCountForWidth(width: number): number {
  * Header clock badges: one glass chip per configured clock, ticking every second, with a
  * deterministic width staircase (5 → 3 → 2 → 0 badges) so the header never overflows.
  *
- * Props only (#31): the host app resolves its configuration. `clocks` has three states, all
+ * Props only: the host app resolves its configuration. `clocks` has three states, all
  * meaningful — `null` while the configuration is still unknown (renders nothing, so no default
  * clock ever flashes during a page change), `[]` for a deliberate "no clocks", or the list to
  * show (at most the first 5).
@@ -128,7 +123,7 @@ export function ClockBadges({ clocks }: ClockBadgesProps) {
   const badges = clocks
 
   // Below 880px the clock group collapses entirely so the centre grid track shrinks cleanly
-  // rather than leaving an empty box (D-36); the same applies to a deliberate "no clocks".
+  // rather than leaving an empty box; the same applies to a deliberate "no clocks".
   if (visibleCount === 0 || badges.length === 0) return null
 
   const visibleBadges = badges.slice(0, visibleCount)
@@ -143,8 +138,7 @@ export function ClockBadges({ clocks }: ClockBadgesProps) {
             aria-label={`Clock: ${badge.timezone} ${formattedTime}`}
             style={{
               ...headerControlStyle,
-              // Bolder + one size up from the shared 12px/400 recipe (post-checkpoint,
-              // 2026-08-13 — "make the clock text bold and bigger to fill out the box").
+              // Bolder and one size up from the shared 12px/400 recipe, to fill the box.
               // 13px/600 are both existing scale entries (Popover name line / chip-label
               // weight) reused here, not new values.
               fontSize: 13,

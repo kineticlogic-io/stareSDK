@@ -1,19 +1,18 @@
 // @vitest-environment jsdom
 /**
- * Toggle tests (87-10, D-20/D-21).
+ * Toggle tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention —
  * no @testing-library/react dependency; see Tree.test.tsx / Toast.test.tsx).
  *
- * What is tested (one test per <behavior> bullet in 87-10-PLAN.md Task 1):
+ * What is tested:
  *   (a) renders role="switch" with aria-checked reflecting `value`
  *   (b) clicking calls onChange with the negated value
  *   (c) clicking while disabled does not call onChange
  *   (d) the knob's style uses transform: translateX(...); no `left` transition anywhere
  *   (e) track background is var(--color-accent) on / var(--border-strong) off, unless
- *       overridden by `onColor` (Phase 89 D-04/D-14: the off-track dark wash was
- *       rgba(0,0,0,0.4) pre-Phase-89, which read as near-black on a light page — now
- *       tracked as `--border-strong`, see Toggle.tsx's header comment)
+ *       overridden by `onColor` (`--border-strong` rather than a dark wash, which reads
+ *       as near-black on a light page; see Toggle.tsx's header comment)
  *   (f) aria-label is applied from the required prop
  */
 
@@ -56,7 +55,7 @@ function click(el: HTMLElement) {
   })
 }
 
-describe('Toggle (D-20/D-21)', () => {
+describe('Toggle', () => {
   let unmountFns: Array<() => void> = []
 
   afterEach(() => {
@@ -119,8 +118,7 @@ describe('Toggle (D-20/D-21)', () => {
     expect(button.getAttribute('aria-label')).toBe('Toggle Disconnected Mode')
   })
 
-  // Phase 115 operator UAT feedback (2026-09-02): added `size="sm"`, ~40% smaller than the
-  // default `md`, for compact inline label+switch rows (the kebab's Popups/Historic Mode).
+  // `size="sm"` is ~40% smaller than the default `md`, for compact inline label+switch rows (the kebab's Popups/Historic Mode).
   describe('size variant', () => {
     it('defaults to the original md geometry (48px track, 20px knob travel) when size is omitted', () => {
       const { button, container, unmount } = renderToggle({ value: true })

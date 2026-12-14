@@ -49,7 +49,7 @@ function render(props: Partial<SearchInputProps> = {}, initial = '') {
 }
 
 const input = (c: HTMLElement) => c.querySelector('input') as HTMLInputElement
-const clearButton = (c: HTMLElement) => c.querySelector('button[aria-label="Clear search"]') as HTMLButtonElement | null
+const clearButton = (c: HTMLElement) => c.querySelector<HTMLButtonElement>('button[aria-label="Clear search"]')
 
 /** Types `text` the way React sees it: set the native value, then dispatch `input`. */
 function type(el: HTMLInputElement, text: string) {
@@ -126,9 +126,9 @@ describe('SearchInput', () => {
     const c = render({ onDebouncedChange, debounceMs: 300 })
     type(input(c), 'a')
     type(input(c), 'ab')
-    act(() => vi.advanceTimersByTime(299))
+    act(() => { vi.advanceTimersByTime(299) })
     expect(onDebouncedChange).not.toHaveBeenCalled()
-    act(() => vi.advanceTimersByTime(1))
+    act(() => { vi.advanceTimersByTime(1) })
     expect(onDebouncedChange).toHaveBeenCalledTimes(1)
     expect(onDebouncedChange).toHaveBeenLastCalledWith('ab')
   })
@@ -138,15 +138,15 @@ describe('SearchInput', () => {
     const onDebouncedChange = vi.fn()
     const c = render({ onDebouncedChange }, 'start')
     // Nothing is reported on mount.
-    act(() => vi.advanceTimersByTime(1000))
+    act(() => { vi.advanceTimersByTime(1000) })
     expect(onDebouncedChange).not.toHaveBeenCalled()
     type(input(c), 'starts')
-    act(() => vi.advanceTimersByTime(250))
+    act(() => { vi.advanceTimersByTime(250) })
     expect(onDebouncedChange).toHaveBeenLastCalledWith('starts')
     act(() => clearButton(c)!.click())
     expect(onDebouncedChange).toHaveBeenLastCalledWith('')
     expect(onDebouncedChange).toHaveBeenCalledTimes(2)
-    act(() => vi.advanceTimersByTime(1000))
+    act(() => { vi.advanceTimersByTime(1000) })
     expect(onDebouncedChange).toHaveBeenCalledTimes(2)
   })
 
@@ -155,7 +155,7 @@ describe('SearchInput', () => {
     const onDebouncedChange = vi.fn()
     render({ onDebouncedChange, debounceMs: 100 })
     act(() => outer.set!('from parent'))
-    act(() => vi.advanceTimersByTime(100))
+    act(() => { vi.advanceTimersByTime(100) })
     expect(onDebouncedChange).toHaveBeenCalledTimes(1)
     expect(onDebouncedChange).toHaveBeenLastCalledWith('from parent')
   })

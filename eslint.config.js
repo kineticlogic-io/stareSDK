@@ -5,48 +5,71 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { RAW_COLOR_LITERAL_SELECTORS } from './eslint/colorLiteralGate.js'
 
-// stareSDK's lint gate (#31): the same base rules as the app, plus the D-15 raw-color-literal gate
-// that keeps every color on the design tokens this package owns.
+// The Kinetic Logic base config (engineering-standards/template/config/typescript) plus stareSDK's
+// raw-colour-literal gate. Flat config merges by rule name, and a later block replaces an earlier
+// one's options for the files it covers. A genuine exception is a per-site
+// `eslint-disable-next-line <rule> -- <reason>`; the one file-level exemption is the palette
+// sources in docs/decisions/0001-design-tokens-and-palette-sources.md.
+
+const TESTS = ['src/**/*.test.{ts,tsx}']
+
+const PALETTE_SOURCES = [
+  'src/styles/chromeTheme.ts',
+  'src/internal/colorRamps.ts',
+  'src/components/ColorPicker.tsx',
+  'src/components/badgeTokens.ts',
+]
+
+const EMPTY_CATCH = {
+  selector: "CallExpression[callee.property.name='catch'] > ArrowFunctionExpression[body.type='BlockStatement'][body.body.length=0]",
+  message: "Handle the error: propagate it, log it, show a toast, or say why nothing is lost with ignoreError('<reason>') from lib/log.",
+}
+
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'docs/assets', 'docs/vaporwave']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
+    languageOptions: { ecmaVersion: 2022, globals: globals.browser },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: { parserOptions: { project: './tsconfig.lint.json', tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      'react-hooks/exhaustive-deps': 'error',
+      // A function is a short list of named steps; a component is one hook per concern.
+      'max-lines-per-function': ['error', { max: 100, skipBlankLines: true, skipComments: true }],
+      'max-params': ['error', 7],
+      // A JSX handler may be async: React ignores its result, and each handler catches its own errors.
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+      'no-restricted-syntax': ['error', EMPTY_CATCH, ...RAW_COLOR_LITERAL_SELECTORS],
+    },
+  },
+  {
+    files: PALETTE_SOURCES,
+    rules: { 'no-restricted-syntax': ['error', EMPTY_CATCH] },
+  },
+  {
+    // Test doubles: async mocks that never await, and vi.fn() members read off typed objects.
+    // Tests assert literal expected colours, so the colour gate does not apply to them.
+    files: TESTS,
+    rules: {
+      // describe() callbacks group cases; the rule cannot tell them from a case body.
+      'max-lines-per-function': 'off',
+      'no-restricted-syntax': ['error', EMPTY_CATCH],
+      '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
     },
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-syntax': ['error', ...RAW_COLOR_LITERAL_SELECTORS],
-    },
-  },
-  {
-    // D-15 allowlist — files whose ENTIRE purpose is to hold raw color literals (moved here with
-    // the files from openstare's own allowlist, #31). A genuine domain-color exception anywhere
-    // else gets a per-site `eslint-disable-next-line no-restricted-syntax` naming it instead.
-    files: [
-      // The TS-side single source of truth for the dark/light chrome palette itself (D-11).
-      'src/styles/chromeTheme.ts',
-      // User-facing color-picker swatches — D-13 named exclusion (the colors ARE the feature).
-      'src/components/ColorPicker.tsx',
-      // BADGE_BG per-theme map — the standing raw-hex exception (D-14): contrastText() parses
-      // these as WCAG luminance numbers, so a var() string would parse as NaN.
-      'src/components/badgeTokens.ts',
-      // Data-viz ramps — the private copy of openstare's allowlisted analysis/colorRamps.ts.
-      'src/internal/colorRamps.ts',
-    ],
-    rules: {
-      'no-restricted-syntax': 'off',
-    },
-  },
-  {
-    // Test files assert against literal expected values by construction (D-13).
-    files: ['**/*.test.ts', '**/*.test.tsx'],
-    rules: {
-      'no-restricted-syntax': 'off',
-    },
+    ignores: TESTS,
+    rules: { 'no-console': 'error' },
   },
 ])

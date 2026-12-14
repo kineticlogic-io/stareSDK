@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
+import { useElementWidth } from '../internal/useElementWidth.js'
 
 /**
- * ProfileChart — distance against height along a path (stareSDK, operator-approved 2026-10-06,
- * #275; first consumer: ATLAS terrain analysis).
+ * ProfileChart — distance against height along a path.
  *
  * Plain SVG, so every colour is a design token read through `var()` and follows the theme with no
  * re-render: the terrain line and its fill are the accent, the optional sight line is secondary
@@ -73,6 +73,31 @@ export function terrainRuns(samples: readonly ProfileChartSample[]): ProfileChar
   return runs
 }
 
+/** The distance and padded height ranges the plot spans. */
+function profileBounds(
+  samples: readonly ProfileChartSample[],
+  runs: readonly ProfileChartPoint[][],
+  sightLine: readonly ProfileChartPoint[] | undefined,
+  obstruction: ProfileChartPoint | null | undefined,
+): { maxD: number; minH: number; maxH: number } {
+  let maxD = 0
+  let minH = Infinity
+  let maxH = -Infinity
+  const take = (p: ProfileChartPoint) => {
+    if (p.distance_m > maxD) maxD = p.distance_m
+    if (p.height_m < minH) minH = p.height_m
+    if (p.height_m > maxH) maxH = p.height_m
+  }
+  for (const s of samples) if (s.distance_m > maxD) maxD = s.distance_m
+  runs.forEach(r => r.forEach(take))
+  sightLine?.forEach(take)
+  if (obstruction) take(obstruction)
+  if (!Number.isFinite(minH)) { minH = 0; maxH = 1 }
+  // A flat profile still needs a visible band; otherwise pad 5% above and below.
+  const pad = maxH - minH > 0 ? (maxH - minH) * 0.05 : 1
+  return { maxD: maxD > 0 ? maxD : 1, minH: minH - pad, maxH: maxH + pad }
+}
+
 export function ProfileChart({
   samples,
   sightLine,
@@ -83,40 +108,9 @@ export function ProfileChart({
   'aria-label': ariaLabel,
   style,
 }: ProfileChartProps) {
-  const box = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(FALLBACK_WIDTH)
-
-  useEffect(() => {
-    const el = box.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.floor(entry.contentRect.width)
-      if (w > 0) setWidth(w)
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
+  const [box, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH)
   const runs = useMemo(() => terrainRuns(samples), [samples])
-
-  const scale = useMemo(() => {
-    let maxD = 0
-    let minH = Infinity
-    let maxH = -Infinity
-    const take = (p: ProfileChartPoint) => {
-      if (p.distance_m > maxD) maxD = p.distance_m
-      if (p.height_m < minH) minH = p.height_m
-      if (p.height_m > maxH) maxH = p.height_m
-    }
-    for (const s of samples) if (s.distance_m > maxD) maxD = s.distance_m
-    runs.forEach(r => r.forEach(take))
-    sightLine?.forEach(take)
-    if (obstruction) take(obstruction)
-    if (!Number.isFinite(minH)) { minH = 0; maxH = 1 }
-    // A flat profile still needs a visible band; otherwise pad 5% above and below.
-    const pad = maxH - minH > 0 ? (maxH - minH) * 0.05 : 1
-    return { maxD: maxD > 0 ? maxD : 1, minH: minH - pad, maxH: maxH + pad }
-  }, [samples, runs, sightLine, obstruction])
+  const scale = useMemo(() => profileBounds(samples, runs, sightLine, obstruction), [samples, runs, sightLine, obstruction])
 
   const plotW = Math.max(1, width - MARGIN.left - MARGIN.right)
   const plotH = Math.max(1, height - MARGIN.top - MARGIN.bottom)

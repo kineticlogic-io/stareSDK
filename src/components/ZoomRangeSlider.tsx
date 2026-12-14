@@ -1,5 +1,5 @@
 /**
- * ZoomRangeSlider — dual-handle zoom-range control (D-20).
+ * ZoomRangeSlider — dual-handle zoom-range control.
  *
  * Controlled: `minValue`/`maxValue` (integer zoom levels) + `onChange(min, max)`. The two
  * handles can never cross — every emitted pair satisfies `minValue <= maxValue` via the

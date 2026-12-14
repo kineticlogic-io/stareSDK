@@ -4,8 +4,7 @@ import { navigationClickHandler } from '../internal/navigationLink.js'
 
 /**
  * Breadcrumbs — where the current page sits in the app, as a trail of links back to its logical
- * parents (0.2.26, operator-approved for OpenStare's page header, where the first crumb, Home,
- * replaces `HomeButton`).
+ * parents. In a page header the first crumb, Home, takes the place of `HomeButton`.
  *
  * - Every item but the last is a real `<a href>` (so Ctrl/⌘-click opens a new tab); a plain click
  *   is handed to the item's `onNavigate`, or the trail's, for client-side routing — the SDK never

@@ -1,5 +1,5 @@
 /**
- * Tooltip — deck.gl-display-path hover tooltip (Phase 118, D-13/P-L).
+ * Tooltip — deck.gl-display-path hover tooltip.
  *
  * Portal-to-`document.body` follows the `ui/DraggablePopup.tsx` precedent for escaping the
  * Leaflet DOM subtree, so this element can never be clipped/offset by a Leaflet pane transform.
@@ -35,7 +35,7 @@ export interface TooltipProps {
   content: string
   /** Stacking order. Default 4200 — above a DraggablePopup (4000), below ui/Modal (5000). */
   zIndex?: number
-  /** Element id, so the element it describes can point at it with `aria-describedby` (0.2.17). */
+  /** Element id, so the element it describes can point at it with `aria-describedby`. */
   id?: string
 }
 

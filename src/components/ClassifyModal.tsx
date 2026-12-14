@@ -1,11 +1,11 @@
 /**
  * ClassifyModal — the one modal every classifiable item opens to choose its classification
- * marking (FGAC #152, operator direction 2026-10-01; D-9). Props only: the app passes the
+ * marking. Props only: the app passes the
  * options it may offer, the current marking, and how to compose a banner line.
  *
  * Layout: a live banner preview at the top, then a Level dropdown (single select, required), one
  * multi-select per category, and RELEASE TO (multi-select; NOFORN excludes every REL TO entry).
- * Favorites (D-9, #190): a dropdown under the preview fills every field from a saved marking; a
+ * Favorites: a dropdown under the preview fills every field from a saved marking; a
  * favorite the options cannot express (above the user's grants or the item's ceiling) is listed
  * but disabled. "Save as favorite" stores the current marking, or "Remove favorite" drops it.
  * Confirm hands the marking back and closes; Cancel discards. A value already on the item that the
@@ -109,16 +109,8 @@ export function fitsOptions(options: ClassifyOptions, marking: ClassificationMar
   return (marking.sharing ?? []).every(c => codes.has(c))
 }
 
-export function ClassifyModal({ options, value, favorites, onToggleFavorite, favoritesError, bannerFor, onConfirm, onClose }: ClassifyModalProps) {
-  // An existing REL TO list without the domestic country is shown, and confirmed, with it (ISM).
-  const [marking, setMarking] = useState<ClassificationMarking>(() =>
-    value.sharing ? { ...value, sharing: withDomestic(value.sharing, options.domestic) } : value,
-  )
-  const restrictions = marking.restrictions ?? []
-  const sharing = marking.sharing ?? []
-  const { banner, level } = bannerFor(marking)
-
-  // Values already on the item that the options do not offer: kept, locked.
+/** Values already on the item that the options do not offer: kept, and shown locked. */
+function lockedMarkings(options: ClassifyOptions, value: ClassificationMarking) {
   const offeredTokens = new Set(options.categories.flatMap(c => c.values.map(v => `${c.id}:${v.id}`)))
   const offeredCategories = new Set(options.categories.map(c => c.id))
   const kept = (value.restrictions ?? []).filter(t => !offeredTokens.has(t))
@@ -141,6 +133,47 @@ export function ClassifyModal({ options, value, favorites, onToggleFavorite, fav
       .map(r => ({ value: r.code, label: `${r.name} (${r.code})` })),
     ...keptCodes.map(c => ({ value: c, label: c, locked: true })),
   ]
+  const lockedSharing = [...keptCodes, ...(nofornKeptOnly ? [NOFORN_MARKING] : [])]
+  return { kept, keptElsewhere, categoryOptions, releaseOptions, lockedSharing }
+}
+
+interface FavoritesFieldProps {
+  favorites: ClassificationMarking[]
+  bannerFor: ClassifyModalProps['bannerFor']
+  /** Whether a favorite can be applied without losing anything the item carries. */
+  usable: (f: ClassificationMarking) => boolean
+  onChoose: (f: ClassificationMarking) => void
+}
+
+function FavoritesField({ favorites, bannerFor, usable, onChoose }: FavoritesFieldProps) {
+  return (
+    <div style={fieldStyle}>
+      <span style={labelStyle}>FAVORITES</span>
+      <Select
+        ariaLabel="Favorites"
+        placeholder="Choose a favorite"
+        options={favorites.map((f, i) => ({
+          value: String(i),
+          label: bannerFor(f).banner ?? 'CLASSIFICATION NOT SET',
+          disabled: !usable(f),
+        }))}
+        value={null}
+        onChange={i => { if (i !== null) onChoose(favorites[Number(i)]) }}
+      />
+    </div>
+  )
+}
+
+export function ClassifyModal({ options, value, favorites, onToggleFavorite, favoritesError, bannerFor, onConfirm, onClose }: ClassifyModalProps) {
+  // An existing REL TO list without the domestic country is shown, and confirmed, with it (ISM).
+  const [marking, setMarking] = useState<ClassificationMarking>(() =>
+    value.sharing ? { ...value, sharing: withDomestic(value.sharing, options.domestic) } : value,
+  )
+  const restrictions = marking.restrictions ?? []
+  const sharing = marking.sharing ?? []
+  const { banner, level } = bannerFor(marking)
+
+  const { kept, keptElsewhere, categoryOptions, releaseOptions, lockedSharing } = lockedMarkings(options, value)
 
   const setCategory = (categoryId: string, chosen: string[]) =>
     setMarking(m => ({
@@ -149,13 +182,13 @@ export function ClassifyModal({ options, value, favorites, onToggleFavorite, fav
     }))
 
   const complete = typeof marking.classification === 'string' && marking.classification.length > 0
+  const domestic = options.domestic ?? null
   const isFavorite = (favorites ?? []).some(f => sameMarking(f, marking))
   const toggleFavorite = () => onToggleFavorite?.(marking, !isFavorite)
 
   // A favorite fills every field but never drops a value the item carries that the options cannot
   // offer (kept, locked): restrictions are merged in, and a favorite that would lose a locked
   // releasability entry is disabled.
-  const lockedSharing = [...keptCodes, ...(nofornKeptOnly ? [NOFORN_MARKING] : [])]
   const keepsLocked = (f: ClassificationMarking) => lockedSharing.every(c => (f.sharing ?? []).includes(c))
   const applyFavorite = (f: ClassificationMarking) =>
     setMarking({ ...f, restrictions: [...new Set([...(f.restrictions ?? []), ...kept])] })
@@ -165,20 +198,12 @@ export function ClassifyModal({ options, value, favorites, onToggleFavorite, fav
       <ItemClassificationBar banner={banner} level={level} />
 
       {favorites && favorites.length > 0 && (
-        <div style={fieldStyle}>
-          <span style={labelStyle}>FAVORITES</span>
-          <Select
-            ariaLabel="Favorites"
-            placeholder="Choose a favorite"
-            options={favorites.map((f, i) => ({
-              value: String(i),
-              label: bannerFor(f).banner ?? 'CLASSIFICATION NOT SET',
-              disabled: !fitsOptions(options, f) || !keepsLocked(f),
-            }))}
-            value={null}
-            onChange={i => { if (i !== null) applyFavorite(favorites[Number(i)]) }}
-          />
-        </div>
+        <FavoritesField
+          favorites={favorites}
+          bannerFor={bannerFor}
+          usable={f => fitsOptions(options, f) && keepsLocked(f)}
+          onChoose={applyFavorite}
+        />
       )}
 
       <div style={fieldStyle}>

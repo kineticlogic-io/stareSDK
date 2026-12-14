@@ -16,12 +16,12 @@ import { themeFor } from '../styles/chromeTheme.js'
  * This is the single source of truth for small status/label pills (roles,
  * statuses, counts, etc.). Prefer it over hand-rolled inline pill styles.
  *
- * `fill` (0.2.38) takes a fill colour of the caller's own as hex (`#RRGGBB` or `#RGB`) — a
+ * `fill` takes a fill colour of the caller's own as hex (`#RRGGBB` or `#RGB`) — a
  * data-viz class colour, say — in place of `color`; the text is chosen against it exactly as for
  * the standard fills. Hex only, for the same reason as BADGE_BG: `contrastText()` must parse it. A
  * value that is not hex falls back to `color`.
  *
- * `onRemove` (0.2.26) makes it a removable chip: a trailing × button (`TbX`) named by
+ * `onRemove` makes it a removable chip: a trailing × button (`TbX`) named by
  * `removeLabel` (default "Remove"), the same chip `TagInput` shows for each value — e.g. a
  * chosen filter value shown under its search field.
  */
@@ -29,11 +29,11 @@ import { themeFor } from '../styles/chromeTheme.js'
 export type BadgeColor = 'grey' | 'brand' | 'blue' | 'success' | 'warning' | 'danger'
 export type BadgeSize = 'sm' | 'md' | 'lg'
 
-// D-03/D-14: BADGE_BG's hex literals are DELIBERATE, not an oversight to swap to a CSS custom
+// BADGE_BG's hex literals are DELIBERATE, not an oversight to swap to a CSS custom
 // property — contrastText() below needs parseable hex (see badgeTokens.ts for the full
 // reasoning). It is keyed by theme (`BADGE_BG[theme][color]`) because the `outline` variant
 // below renders the raw hex directly as TEXT color, so each theme needs its own AA-legible set.
-// Moved to a sibling module (87-10 Rule 3) so this file exports only the Badge component
+// They live in a sibling module so this file exports only the Badge component
 // (react-refresh/only-export-components). Guarded by Badge.test.tsx's drift assertions.
 
 // Height is driven by vertical padding (with line-height:1) so the label and any
@@ -44,12 +44,12 @@ const SIZE_STYLES: Record<BadgeSize, CSSProperties> = {
   lg: { fontSize: 12, padding: '6px 11px', letterSpacing: '0.08em' },
 }
 
-// eslint-disable-next-line no-restricted-syntax -- D-04 theme-invariant WCAG contrast-math constant, same rationale as badgeTokens.ts — contrastText() needs parseable hex, not a var() string
+// eslint-disable-next-line no-restricted-syntax -- theme-invariant WCAG contrast-math constant: contrastText() needs parseable hex, not a var() string
 const LIGHT_TEXT = '#FFFFFF'
 // Pure black, not a chrome token — contrastText() picks the higher-contrast of pure black/white
 // against an arbitrary fill for maximum legibility; that choice is theme-invariant WCAG math, not
-// a themed surface color, so it is NOT `var(--color-bg-primary)` in either mode (Phase 89 D-04).
-// eslint-disable-next-line no-restricted-syntax -- D-04 theme-invariant WCAG contrast-math constant, same rationale as badgeTokens.ts — contrastText() needs parseable hex, not a var() string
+// a themed surface color, so it is NOT `var(--color-bg-primary)` in either mode.
+// eslint-disable-next-line no-restricted-syntax -- theme-invariant WCAG contrast-math constant: contrastText() needs parseable hex, not a var() string
 const DARK_TEXT = '#0B0F14'
 
 /** Pick black or white text for the higher WCAG contrast ratio against `hex`. */
@@ -68,7 +68,7 @@ const ICON_GAP: Record<BadgeSize, number> = { sm: 4, md: 5, lg: 6 }
 interface BadgeProps {
   children: ReactNode
   color?: BadgeColor
-  /** A fill of the caller's own, as hex (0.2.38); overrides `color`. Not hex: `color` is used. */
+  /** A fill of the caller's own, as hex; overrides `color`. Not hex: `color` is used. */
   fill?: string
   size?: BadgeSize
   /** Uppercase the label (typical for role/status pills). */
@@ -114,7 +114,7 @@ export function Badge({
   style,
 }: BadgeProps) {
   const { theme, look } = useTheme()
-  // BADGE_BG is the standard look's map (unchanged); other looks carry their own badgeBg (#52).
+  // BADGE_BG is the standard look's map (unchanged); other looks carry their own badgeBg.
   const bg = fill !== undefined && HEX_RE.test(fill) ? fill : look === 'standard' ? BADGE_BG[theme][color] : themeFor(theme, look).badgeBg[color]
   return (
     <span
