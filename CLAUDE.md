@@ -15,7 +15,7 @@ app: it has no router, no app state, no API client and no backend.
   showcase site, built into `docs/vaporwave/`; `scripts/` build and release checks;
   `DESIGN-CONTRACT.md` the contract for apps built on the package.
 - **Quality gate:** from the repo root, on any host with Node 22:
-  `npm ci --legacy-peer-deps && npm run check && npm run build`.
+  `npm ci --legacy-peer-deps && npm run check && npm run build && npm run check:generated`.
 - **Releases:** follow `docs/RELEASE.md` exactly.
 - **Installed base:** the published npm versions that OpenStare, OpenTrack and other apps pin. The
   public API (`src/index.ts`, the subpath entries, `styles.css`, the tokens) follows Semantic
@@ -46,7 +46,8 @@ Full text and rationale for every Kinetic Logic rule below: `STYLE-GUIDE.md` in
   GeoTIFF/COG, OGC…), never provider names, prefixes or filename conventions. Open choices go in
   admin-editable config. Cite the standard (document, version, URL) in code that implements it.
 - **Licences:** only permissive dependencies (never GPL/LGPL/AGPL/SSPL/BUSL/Elastic/proprietary).
-  `NOTICE` is generated, never hand-edited, and regenerated with any dependency change.
+  `NOTICE` is generated (`npm run notice`), never hand-edited, and regenerated with any
+  dependency change.
 - **Contracts:** an API, index or wire format has one ICD, updated in the same change as its code.
   Generated artifacts (specs, types, lockfiles) are committed and regenerated with their source.
 - **AI features:** OpenAI-compatible chat completions only, no provider-specific code, no assumed
