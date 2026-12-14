@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Getting started</title>
+</head>
+<body>
+<h1>Getting started</h1>
+
+    <h2>Install</h2>
+<pre><code>npm install @kineticlogic/staresdk react react-dom react-icons framer-motion react-markdown remark-gfm \
+  mdast-util-find-and-replace @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities</code></pre>
+    <p>The optional views need their own peer dependencies. Install them only if you use those views:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Entry point</th><th>Install</th></tr></thead>
+      <tbody>
+        <tr><td><code>@kineticlogic/staresdk/map-view</code></td><td><code>maplibre-gl</code></td></tr>
+        <tr><td><code>@kineticlogic/staresdk/notebook-output</code></td><td><code>vega vega-lite vega-embed vega-interpreter dompurify maplibre-gl</code></td></tr>
+        <tr><td><code>@kineticlogic/staresdk/graph-view</code></td><td><code>@xyflow/react @dagrejs/dagre</code></td></tr>
+        <tr><td><code>@kineticlogic/staresdk/flow-canvas</code></td><td><code>@xyflow/react</code></td></tr>
+        <tr><td><code>@kineticlogic/staresdk/chart</code></td><td><code>uplot</code></td></tr>
+        <tr><td><code>@kineticlogic/staresdk/code-editor</code></td><td><code>@codemirror/*</code> and <code>@lezer/highlight</code></td></tr>
+        <tr><td>Mermaid diagrams in <code>MDText</code></td><td><code>mermaid</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Usage</h2>
+    <p>Import the stylesheet once at your application's entry point, wrap your tree in <code>ThemeProvider</code>
+      (and <code>ToastProvider</code> if you use <code>Toast</code>/<code>useToast</code>), then import components by name:</p>
+<pre><code>import '@kineticlogic/staresdk/styles.css'
+import { ThemeProvider, ToastProvider, Button, Modal, useTheme } from '@kineticlogic/staresdk'
+
+function App() {
+  return (
+    &lt;ThemeProvider&gt;
+      &lt;ToastProvider&gt;
+        &lt;YourApp /&gt;
+      &lt;/ToastProvider&gt;
+    &lt;/ThemeProvider&gt;
+  )
+}</code></pre>
+
+    <h2>Theming</h2>
+    <p><code>ThemeProvider</code> resolves the active theme (<code>'dark'</code> | <code>'light'</code>, default
+      <code>'dark'</code>) onto <code>&lt;html data-theme="dark"|"light"&gt;</code> and exposes it through
+      <code>useTheme()</code>. Every component reads its colours from the <code>--color-*</code>/<code>--surface-*</code>/<code>--status-*</code>
+      custom properties in <code>styles.css</code>, so once the stylesheet and provider are mounted, components theme
+      correctly with no further wiring.</p>
+<pre><code>const { theme, setTheme, commitTheme } = useTheme()
+setTheme('light')     // paint only: a live preview
+commitTheme('light')  // paint and remember the choice (localStorage 'theme')</code></pre>
+    <div class="example" data-demo="theme"></div>
+
+    
+<h2>Design contract</h2>
+
+    <p><a href="https://github.com/kineticlogic-io/stareSDK/blob/main/DESIGN-CONTRACT.md"><code>DESIGN-CONTRACT.md</code></a>
+      says how an app built on stareSDK is laid out and which component to use for what. It is a contract, not a style
+      suggestion. Read it before building a page. In short:</p>
+    <h2>Rules that are never broken</h2>
+    <ol>
+      <li><strong>Tokens only.</strong> Every colour, font, radius, shadow and spacing value comes from a <code>var(--…)</code> token (or <code>chromeTheme.ts</code> on render paths that cannot read CSS).</li>
+      <li><strong>Use the component that exists.</strong> One component per pattern. Don't hand-roll modals, badges, sliders, tab bars or panels.</li>
+      <li><strong>No unrequested controls.</strong> Never add a button, menu item, toggle or advisory copy nobody asked for.</li>
+      <li><strong>Icons are Tabler.</strong> Every icon comes from <code>react-icons/tb</code>.</li>
+      <li><strong>No placeholder states.</strong> Every view handles loading, empty and error explicitly, with real copy.</li>
+      <li><strong>Compositor-safe motion only.</strong> Animate <code>transform</code>, <code>opacity</code> and <code>filter</code>.</li>
+      <li><strong>Tight, not oversized.</strong> Components are compact by default; let tables and panels take the width.</li>
+    </ol>
+    <h2>Page anatomy</h2>
+    <p>Every page is a full-height column: one <code>PageHeader</code>, a <code>Tabs variant="bar"</code> for primary
+      views, then stacked <code>CollapsiblePanel</code>s. Detail opens in a right <code>SideNav</code>. The example below
+      is that page, built from the real components in a small frame.</p>
+    <div class="example" data-demo="anatomy" data-flush></div>
+    <h2>Which component, when</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Need</th><th>Use</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>Page title bar</td><td><a href="#pageheader"><code>PageHeader</code></a></td><td>a custom header div</td></tr>
+        <tr><td>Primary views of a page</td><td><a href="#tabs"><code>Tabs variant="bar"</code></a></td><td>buttons styled as tabs</td></tr>
+        <tr><td>A section of a page</td><td><a href="#collapsiblepanel"><code>CollapsiblePanel</code></a></td><td>bordered sections, cards</td></tr>
+        <tr><td>Detail of a selected item</td><td><a href="#sidenav"><code>SideNav</code></a></td><td>a split column, a modal</td></tr>
+        <tr><td>Confirm / short form</td><td><a href="#modal"><code>Modal</code></a>, <code>useToast().confirm()</code></td><td><code>window.confirm</code></td></tr>
+        <tr><td>Transient result or error</td><td><a href="#toast"><code>useToast().toast()</code></a></td><td>inline banners that never clear</td></tr>
+        <tr><td>Tabular data</td><td><a href="#datatable"><code>DataTable</code></a></td><td>hand-built <code>&lt;table&gt;</code></td></tr>
+        <tr><td>Status, count, category</td><td><a href="#badge"><code>Badge</code></a></td><td>coloured text, custom pills</td></tr>
+        <tr><td>Actions</td><td><a href="#button"><code>Button</code></a> (one <code>primary</code> per view)</td><td>links styled as buttons</td></tr>
+        <tr><td>Save with dirty/saving/saved states</td><td><a href="#savebutton"><code>SaveButton</code></a></td><td>ad-hoc state text</td></tr>
+        <tr><td>Search a list</td><td><a href="#searchinput"><code>SearchInput</code></a></td><td>an <code>Input</code> with a hand-placed icon</td></tr>
+        <tr><td>Switch between a few views or modes (grid / table)</td><td><a href="#segmentedcontrol"><code>SegmentedControl</code></a></td><td>a <code>ButtonPalette</code> of hand-wired <code>active</code> buttons</td></tr>
+        <tr><td>An item in a catalog (list row or grid tile)</td><td><a href="#itemcard"><code>ItemCard</code></a></td><td>a bespoke card per app</td></tr>
+        <tr><td>A person in a directory (list row or grid tile)</td><td><a href="#personcard"><code>PersonCard</code></a></td><td>an <code>ItemCard</code> bent to fit a person</td></tr>
+        <tr><td>A person named anywhere else (owner, author, "deleted by")</td><td><a href="#personchip"><code>PersonChip</code></a></td><td>an <code>Avatar</code> and a name as separate controls, a bare name</td></tr>
+        <tr><td>Nothing to show</td><td><a href="#emptystate"><code>EmptyState</code></a></td><td>an empty area, illustrations</td></tr>
+        <tr><td>Text / number field</td><td><a href="#label-and-input"><code>Label</code> + <code>Input</code></a></td><td>bare <code>&lt;input&gt;</code></td></tr>
+        <tr><td>Multi-line text</td><td><a href="#textarea"><code>Textarea</code></a></td><td>bare <code>&lt;textarea&gt;</code></td></tr>
+        <tr><td>Pick one of a list</td><td><a href="#fieldselect"><code>FieldSelect</code></a>, <a href="#select"><code>Select</code></a></td><td>bare <code>&lt;select&gt;</code></td></tr>
+        <tr><td>Pick a unit or convention</td><td><a href="#unitselect"><code>UnitSelect</code></a></td><td>inline unit math</td></tr>
+        <tr><td>On/off setting</td><td><a href="#toggle"><code>Toggle</code></a></td><td>checkboxes for settings</td></tr>
+        <tr><td>Numeric range</td><td><a href="#slider"><code>Slider</code></a>, <a href="#opacityslider"><code>OpacitySlider</code></a>, <a href="#rangeslider"><code>RangeSlider</code></a>, <a href="#zoomrangeslider"><code>ZoomRangeSlider</code></a></td><td><code>&lt;input type="range"&gt;</code></td></tr>
+        <tr><td>Multi-step flow</td><td><a href="#stepper"><code>Stepper</code></a></td><td>numbered headings</td></tr>
+        <tr><td>Paging a long list</td><td><a href="#pagination"><code>Pagination</code></a></td><td>infinite scroll</td></tr>
+        <tr><td>Explaining a field</td><td><a href="#infotip"><code>InfoTip</code></a></td><td>helper text under every field</td></tr>
+        <tr><td>Row actions menu</td><td><a href="#popovermenubutton"><code>PopoverMenuButton</code></a> / <a href="#contextmenu"><code>ContextMenu</code></a></td><td></td></tr>
+        <tr><td>File input</td><td><a href="#filedropzone"><code>FileDropZone</code></a></td><td>bare file input</td></tr>
+        <tr><td>JSON / text editing</td><td><a href="#codeeditor"><code>CodeEditor</code></a></td><td><code>&lt;textarea&gt;</code></td></tr>
+        <tr><td>Points on a map</td><td><a href="#mapview"><code>MapView</code></a></td><td>a second map library</td></tr>
+        <tr><td>A notebook cell's output</td><td><a href="#notebookoutput"><code>NotebookOutput</code></a></td><td>a Jupyter output renderer</td></tr>
+        <tr><td>Lineage or a pipeline</td><td><a href="#graphview"><code>GraphView</code></a></td><td>hand-drawn SVG</td></tr>
+        <tr><td>Editing a flow (drag-and-drop steps)</td><td><a href="#flowcanvas"><code>FlowCanvas</code></a></td><td>a second flow library</td></tr>
+        <tr><td>Values over time</td><td><a href="#timeserieschart"><code>TimeSeriesChart</code></a></td><td>a second chart library</td></tr>
+        <tr><td>Dated events and periods</td><td><a href="#timeline"><code>Timeline</code></a></td><td>a hand-built Gantt</td></tr>
+        <tr><td>Playing data back over time (lanes, a time range, play and step)</td><td><a href="#playbacktimeline"><code>PlaybackTimeline</code></a></td><td>a range slider with hand-rolled play buttons</td></tr>
+        <tr><td>Records side by side, with what changed</td><td><a href="#recordtable"><code>RecordTable</code></a></td><td>JSON blocks one after another</td></tr>
+        <tr><td>A panel docked to the bottom of a workspace</td><td><a href="#tray"><code>Tray</code></a></td><td>a fixed-height div, a modal</td></tr>
+        <tr><td>Rendered Markdown</td><td><a href="#mdtext"><code>MDText</code></a></td><td></td></tr>
+      </tbody>
+    </table></div>
+</body>
+</html>

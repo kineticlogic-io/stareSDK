@@ -1,6 +1,8 @@
-// Mounts the guide's live examples. One React root holds the providers (theme, toasts, dock), and
+// Mounts a guide page's live parts. One React root holds the providers (theme, toasts, dock), and
 // each example renders through a portal into its `[data-demo]` slot in the static page, so every
-// example shares the same theme and the page reads fine before the script runs.
+// example shares the same theme and the page reads fine before the script runs. An example slot
+// (`.example[data-demo]`) gets Preview and Code tabs; a bare slot (the token swatches) gets the
+// example alone.
 import '../../src/styles/global.css'
 import './site.css'
 import { StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react'
@@ -8,7 +10,10 @@ import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { TbList, TbMoon, TbSun } from 'react-icons/tb'
 import { Button, DockProvider, ThemeProvider, ToastProvider, useTheme } from '../../src/index'
+import sections from 'virtual:guide-search'
 import { DEMOS } from './demos'
+import { Example } from './example'
+import { Search } from './search'
 
 const INITIAL_TITLE = document.title
 
@@ -52,19 +57,17 @@ function RailToggle() {
     return () => rail.removeEventListener('click', close)
   }, [open])
   return (
-    <span className="rail-toggle">
-      <Button
-        variant="ghost"
-        size="xs"
-        icon={<TbList />}
-        active={open}
-        aria-label="Contents"
-        title="Contents"
-        aria-expanded={open}
-        aria-controls="guide-rail"
-        onClick={() => setOpen(o => !o)}
-      />
-    </span>
+    <Button
+      variant="ghost"
+      size="xs"
+      icon={<TbList />}
+      active={open}
+      aria-label="Contents"
+      title="Contents"
+      aria-expanded={open}
+      aria-controls="guide-rail"
+      onClick={() => setOpen(o => !o)}
+    />
   )
 }
 
@@ -72,7 +75,7 @@ function RailToggle() {
 function useScrollSpy() {
   useEffect(() => {
     const links = new Map<string, HTMLAnchorElement>()
-    document.querySelectorAll<HTMLAnchorElement>('.toc-link').forEach(a => links.set(a.hash.slice(1), a))
+    document.querySelectorAll<HTMLAnchorElement>('.toc-link--sub').forEach(a => links.set(a.hash.slice(1), a))
     const headings = [...document.querySelectorAll<HTMLElement>('.guide-heading')]
     let current: HTMLAnchorElement | undefined
     const update = () => {
@@ -100,6 +103,20 @@ function useScrollSpy() {
   }, [])
 }
 
+/**
+ * The guide was once a single page, so links to `index.html#button` exist in the wild. A `#id`
+ * that names a section on another page goes there.
+ */
+function sectionElsewhere(): string | undefined {
+  const id = decodeURIComponent(location.hash.slice(1))
+  if (!id || document.getElementById(id)) return undefined
+  const section = sections.find(s => s.id === id)
+  if (section) return `./${section.page}#${section.id}`
+  // A link to a whole section of the old page, such as `#foundations`, opens that page.
+  const page = sections.find(s => s.page === `${id}.html`)
+  return page && `./${page.page}`
+}
+
 function Guide() {
   useScrollSpy()
   // The examples render after the browser has jumped to a `#section` link and push it down the
@@ -114,7 +131,9 @@ function Guide() {
     document.title = INITIAL_TITLE
   })
   const slots = [...document.querySelectorAll<HTMLElement>('[data-demo]')]
-  const header = document.getElementById('header-actions')
+  const menu = document.getElementById('header-menu')
+  const search = document.getElementById('header-search')
+  const actions = document.getElementById('header-actions')
   const portals: ReactNode[] = []
   for (const slot of slots) {
     const name = slot.dataset.demo as string
@@ -123,15 +142,23 @@ function Guide() {
       console.warn(`No example named "${name}"`)
       continue
     }
-    portals.push(createPortal(<Suspense fallback={null}><Demo /></Suspense>, slot, name))
+    const content = slot.classList.contains('example')
+      ? <Example name={name} Demo={Demo} />
+      : <Suspense fallback={null}><Demo /></Suspense>
+    portals.push(createPortal(content, slot, name))
   }
   return (
     <>
-      {header && createPortal(<><RailToggle /><ThemeSwitch /></>, header)}
+      {menu && createPortal(<RailToggle />, menu)}
+      {search && createPortal(<Search />, search)}
+      {actions && createPortal(<ThemeSwitch />, actions)}
       {portals}
     </>
   )
 }
+
+const elsewhere = sectionElsewhere()
+if (elsewhere) location.replace(elsewhere)
 
 const host = document.createElement('div')
 document.body.appendChild(host)
