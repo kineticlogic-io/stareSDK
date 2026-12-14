@@ -149,8 +149,7 @@ export function TimeSeriesChart({ times, series, unit = '', height = 140, 'aria-
       u.destroy()
       plot.current = null
     }
-    // `data` is applied below without rebuilding; `series` is covered by `shape`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `data` is applied by the next effect without rebuilding the plot, and `series` is covered by `shape`.
   }, [width, height, shape, theme])
 
   useEffect(() => {

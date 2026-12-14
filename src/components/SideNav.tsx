@@ -85,7 +85,7 @@ function useResizableWidth({ storageKey, width, minWidth, maxWidth, isLeft, offs
         const raw = localStorage.getItem(storageKey)
         const n = raw ? parseInt(raw, 10) : NaN
         if (!Number.isNaN(n)) return clamp(n, minWidth, maxWidth)
-      } catch { /* ignore */ }
+      } catch { /* storage disabled: start at the default width */ }
     }
     return clamp(width, minWidth, maxWidth)
   })

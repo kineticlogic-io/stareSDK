@@ -51,6 +51,6 @@ export function writeSideNavOpen(storageKey: string | undefined, open: boolean):
   try {
     localStorage.setItem(sideNavOpenKey(storageKey), open ? OPEN_VALUE : CLOSED_VALUE)
   } catch {
-    /* ignore */
+    // Storage full or disabled: the open state still applies for this session.
   }
 }

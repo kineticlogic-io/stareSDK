@@ -141,6 +141,6 @@ export function writeTimelineHeight(storageKey: string | undefined, height: numb
   try {
     localStorage.setItem(storageKey, String(Math.round(height)))
   } catch {
-    /* ignore */
+    // Storage full or disabled: the height still applies for this session.
   }
 }
