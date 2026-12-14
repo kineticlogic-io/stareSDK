@@ -245,15 +245,18 @@ function ToastViewport({ toasts, onDismiss }: { toasts: ToastRecord[]; onDismiss
   )
 }
 
-function ToastItem({ record, onDismiss }: { record: ToastRecord; onDismiss: (id: string) => void }) {
-  const reduceMotion = useReducedMotion()
-  const isError = record.variant === 'error'
-  const duration = record.duration ?? DEFAULT_DURATION[record.variant]
-  const autoDismiss = !isError && Number.isFinite(duration)
-
+/**
+ * The auto-dismiss timer: (re)started when the toast is created or a matching call refreshes it
+ * (`renewedAt`), paused while the toast is hovered or focused. Errors never auto-dismiss.
+ */
+function useDismissTimer(record: ToastRecord, duration: number, autoDismiss: boolean, onDismiss: (id: string) => void) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const remainingRef = useRef(duration)
-  const startedAtRef = useRef(Date.now())
+  const startedAtRef = useRef(0)
+  const dismissRef = useRef(onDismiss)
+  useEffect(() => {
+    dismissRef.current = onDismiss
+  }, [onDismiss])
 
   const clear = useCallback(() => {
     if (timerRef.current != null) {
@@ -262,17 +265,15 @@ function ToastItem({ record, onDismiss }: { record: ToastRecord; onDismiss: (id:
     }
   }, [])
 
-  // (Re)start the auto-dismiss timer whenever this toast is created, or a
-  // dedupe-matched call refreshes it (renewedAt bump) — never for errors.
+  const { id, renewedAt } = record
   useEffect(() => {
     if (!autoDismiss) return
     remainingRef.current = duration
     startedAtRef.current = Date.now()
     clear()
-    timerRef.current = setTimeout(() => onDismiss(record.id), duration)
+    timerRef.current = setTimeout(() => dismissRef.current(id), duration)
     return clear
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [record.id, record.renewedAt, duration, autoDismiss])
+  }, [id, renewedAt, duration, autoDismiss, clear])
 
   const pause = () => {
     if (!autoDismiss || timerRef.current == null) return
@@ -283,8 +284,57 @@ function ToastItem({ record, onDismiss }: { record: ToastRecord; onDismiss: (id:
   const resume = () => {
     if (!autoDismiss || timerRef.current != null) return
     startedAtRef.current = Date.now()
-    timerRef.current = setTimeout(() => onDismiss(record.id), Math.max(remainingRef.current, 0))
+    timerRef.current = setTimeout(() => dismissRef.current(id), Math.max(remainingRef.current, 0))
   }
+  return { pause, resume }
+}
+
+/** A toast's title, message and optional action. */
+function ToastBody({ record }: { record: ToastRecord }) {
+  return (
+    <div style={{ flex: 1, minWidth: 0 }}>
+      {record.title && (
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 700,
+            color: 'var(--color-text-primary)',
+            marginBottom: 2,
+          }}
+        >
+          {record.title}
+        </div>
+      )}
+      <div
+        style={{
+          fontSize: 12,
+          lineHeight: 1.45,
+          color: 'var(--color-text-secondary)',
+          wordBreak: 'break-word',
+          overflowY: 'auto',
+          maxHeight: 200,
+        }}
+      >
+        {record.message}
+      </div>
+      {record.action && (
+        <div style={{ marginTop: 'var(--space-xs)' }}>
+          <Button size="sm" variant="secondary" onClick={record.action.onClick}>
+            {record.action.label}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ToastItem({ record, onDismiss }: { record: ToastRecord; onDismiss: (id: string) => void }) {
+  const reduceMotion = useReducedMotion()
+  const isError = record.variant === 'error'
+  const duration = record.duration ?? DEFAULT_DURATION[record.variant]
+  const autoDismiss = !isError && Number.isFinite(duration)
+
+  const { pause, resume } = useDismissTimer(record, duration, autoDismiss, onDismiss)
 
   const color = VARIANT_COLOR[record.variant]
   const motionProps = reduceMotion
@@ -326,39 +376,7 @@ function ToastItem({ record, onDismiss }: { record: ToastRecord; onDismiss: (id:
         <VariantIcon variant={record.variant} />
       </span>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        {record.title && (
-          <div
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              color: 'var(--color-text-primary)',
-              marginBottom: 2,
-            }}
-          >
-            {record.title}
-          </div>
-        )}
-        <div
-          style={{
-            fontSize: 12,
-            lineHeight: 1.45,
-            color: 'var(--color-text-secondary)',
-            wordBreak: 'break-word',
-            overflowY: 'auto',
-            maxHeight: 200,
-          }}
-        >
-          {record.message}
-        </div>
-        {record.action && (
-          <div style={{ marginTop: 'var(--space-xs)' }}>
-            <Button size="sm" variant="secondary" onClick={record.action.onClick}>
-              {record.action.label}
-            </Button>
-          </div>
-        )}
-      </div>
+      <ToastBody record={record} />
 
       <Button
         size="xs"
