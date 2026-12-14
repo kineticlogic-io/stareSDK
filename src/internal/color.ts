@@ -12,7 +12,7 @@
  * - Tuple form (`[r,g,b]` / `[r,g,b,a]`) is canonical — it matches deck.gl's own
  *   color convention and was already the majority shape (3 of 5 copies).
  * - Default fallback on malformed input is opaque WHITE, not colorRamps.ts's
- *   original black — this app's map surfaces are dark-themed (Elite Command
+ *   original black — this app's map surfaces are dark-themed (stareSDK
  *   Design System), so a black fallback would silently vanish against the
  *   basemap while white stays visibly wrong (T-87-20-02). Call sites whose
  *   rendering depended on a DIFFERENT fallback (colorRamps.ts's black,

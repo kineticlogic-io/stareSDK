@@ -1,7 +1,7 @@
 # @kineticlogic/staresdk
 
-React UI components, theming and design tokens for mission and geospatial applications: the
-Elite Command Design System. It powers the interfaces of
+The stareSDK Design System for mission applications: React UI components, theming and design
+tokens for mission and geospatial apps. It powers the interfaces of
 [OpenStare](https://github.com/kineticlogic-io/OpenStare) and
 [OpenTrack](https://github.com/kineticlogic-io/OpenTrack). It ships the components,
 `ThemeProvider`/`useTheme` (dark and light), the `chromeTheme.ts` token set, and optional map, graph,
@@ -64,7 +64,7 @@ theme. Every look has its own dark and light palette:
 
 | Look | What it is | Design contract |
 |---|---|---|
-| `standard` (default) | The Elite Command look: what every app has always had. | Follows it. |
+| `standard` (default) | The original stareSDK look: what every app has always had. | Follows it. |
 | `vaporwave` | Indigo night or pastel sky, hot pink, cyan and mint neon, a sunset gradient, a sliced sun over a perspective grid, glowing glass panels. | Follows it. |
 | `vice` | Vaporwave turned all the way up: an animated grid, CRT scanlines and grain, RGB-split titles, Win95 window chrome, ＦＵＬＬＷＩＤＴＨ text. | **Exempt** ([§9](DESIGN-CONTRACT.md#9-looks)). |
 
@@ -454,8 +454,8 @@ Chrome colors come from two places, matched to where they need to be read:
 
 The eight canonical token roles are `--color-bg-primary`, `--color-bg-secondary`,
 `--color-accent`, `--color-text-primary`, `--color-text-secondary`, `--color-destructive`,
-`--color-glass-bg`, and `--color-glass-border`. Beyond that canonical set, every other Elite
-Command token in `styles.css` is itself canonical with no duplicate alias — `--brand-subtle`,
+`--color-glass-bg`, and `--color-glass-border`. Beyond that canonical set, every other
+stareSDK token in `styles.css` is itself canonical with no duplicate alias — `--brand-subtle`,
 `--brand-primary-hover`, `--brand-primary-active`, the `--status-warning`/`--status-success`/
 `--status-info` set, the `--intel-cyan`/`--intel-purple`/`--intel-lime`/`--intel-heat` set,
 `--surface-layer-2`, `--border-strong`, `--text-muted`, `--text-inverse`, `--color-link`, plus the

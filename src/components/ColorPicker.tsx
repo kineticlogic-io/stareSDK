@@ -55,7 +55,7 @@ interface Swatch {
   hex: string
 }
 
-// Resolved ONCE at module load from the Elite Command Design System tokens
+// Resolved ONCE at module load from the stareSDK Design System tokens
 // (global.css :root) — literal hex only. Never pass a `var(...)` string to onChange.
 const SWATCHES: Swatch[] = [
   { label: 'Brand', hex: '#0faf73' },
