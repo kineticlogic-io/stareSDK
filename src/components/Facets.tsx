@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 /**
- * Facets — one shared toggle-button facet group (extracted 97-03 addendum, operator directive
- * 2026-08-22, reversing that plan's original "phase-local, extract later" call).
+ * Facets — one shared toggle-button facet group.
  *
  * Presentational only: `selected` is caller-owned state, `onToggle`/`onClear` are the only
  * mutation paths out. Renders exactly ONE facet group — a rail of several (Type / Sharing /

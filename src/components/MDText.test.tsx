@@ -1,21 +1,21 @@
 // @vitest-environment jsdom
 /**
- * MDText.test.tsx — Quick task 260828-fgu, Task 2 + the post-UAT D-7 debounce/confirm follow-up.
+ * MDText tests.
  *
  * Tests use React 19 `createRoot` + `act` + native DOM (project convention — no
  * @testing-library/react; see `ui/Toggle.test.tsx`).
  *
- * One test per <behavior> bullet in the plan's Task 2, plus two D-7 regression tests:
+ * What is tested:
  *   1. variant -> wrapper class (`wiki-md` / `chat-md` / `tool-result-md`)
  *   2. gfm is always on — a pipe table renders <table>, wrapped in the scrollable div
  *   3. extra `remarkPlugins` apply IN ADDITION to remarkGfm
- *   4. a ```mermaid fence renders the mermaid host container, not raw code (after the D-7 debounce)
+ *   4. a ```mermaid fence renders the mermaid host container, not raw code (after the debounce)
  *   5. a rejected mermaid render shows the inline error affordance + surrounding markdown
- *      (after the D-7 debounce + confirm window)
+ *      (after the debounce + confirm window)
  *   6. a non-mermaid fenced block (```ts) still renders as normal <pre><code>
- *   7. D-7: a rapid "streaming" sequence of code changes never produces an error render at any
+ *   7. a rapid "streaming" sequence of code changes never produces an error render at any
  *      point before it settles
- *   8. D-7: a genuinely broken (unchanging) diagram DOES eventually show the error banner, but
+ *   8. a genuinely broken (unchanging) diagram DOES eventually show the error banner, but
  *      only after the confirm window — not immediately on the first failed attempt
  */
 import { createRoot } from 'react-dom/client'
@@ -30,7 +30,7 @@ import { findAndReplace } from 'mdast-util-find-and-replace'
 // pattern — see ToolResultView.timeout.test.tsx).
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-// Mirrors MDText.tsx's D-7 `MERMAID_DEBOUNCE_MS`/`MERMAID_ERROR_CONFIRM_MS` (not exported —
+// Mirrors MDText.tsx's `MERMAID_DEBOUNCE_MS`/`MERMAID_ERROR_CONFIRM_MS` (not exported —
 // internal implementation detail, not part of MDText's public prop surface).
 const DEBOUNCE_MS = 400
 const CONFIRM_MS = 600
@@ -147,7 +147,7 @@ describe('MDText', () => {
     const { container, unmount } = await render(<MDText variant="chat" markdown={markdown} />)
     unmountFns.push(unmount)
 
-    // D-7: the render attempt is debounced — nothing has happened yet immediately after mount.
+    // The render attempt is debounced — nothing has happened yet immediately after mount.
     expect(mermaidRenderMock).not.toHaveBeenCalled()
 
     await act(async () => {
@@ -200,7 +200,7 @@ describe('MDText', () => {
     expect(document.querySelectorAll('style').length).toBe(before)
   })
 
-  it('shows a pending spinner while a mermaid fence is still debouncing/rendering (D-15/D-16)', async () => {
+  it('shows a pending spinner while a mermaid fence is still debouncing/rendering', async () => {
     vi.useFakeTimers()
     const markdown = mermaidFence('graph TD; A-->B;')
     const { container, unmount } = await render(<MDText variant="chat" markdown={markdown} />)
@@ -228,7 +228,7 @@ describe('MDText', () => {
     const { container, unmount } = await render(<MDText variant="chat" markdown={markdown} />)
     unmountFns.push(unmount)
 
-    // The debounced attempt fires and fails, but D-7 does not surface it immediately — it must
+    // The debounced attempt fires and fails, but it is not surfaced immediately — it must
     // survive the confirm window unchallenged first.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(DEBOUNCE_MS)
@@ -262,7 +262,7 @@ describe('MDText', () => {
     expect(mermaidRenderMock).not.toHaveBeenCalled()
   })
 
-  it('D-7: a rapid streaming sequence of code changes never produces an error render before it settles', async () => {
+  it('a rapid streaming sequence of code changes never produces an error render before it settles', async () => {
     vi.useFakeTimers()
     // Every attempt made DURING the streaming sequence below fails — proving that even though
     // mermaid.render is called against truncated syntax, none of those failures ever reach the
@@ -297,7 +297,7 @@ describe('MDText', () => {
     expect(container.textContent).not.toContain('Diagram failed to render')
   })
 
-  it('D-7: a genuinely broken diagram that stops changing eventually shows the error banner, but only after the confirm window', async () => {
+  it('a genuinely broken diagram that stops changing eventually shows the error banner, but only after the confirm window', async () => {
     vi.useFakeTimers()
     mermaidRenderMock.mockRejectedValue(new Error('Parse error: EOF'))
 

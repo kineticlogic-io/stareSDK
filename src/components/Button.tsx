@@ -108,7 +108,7 @@ export function Button({
     width: isXs ? s.height : fullWidth ? '100%' : undefined,
     padding: isXs ? 0 : `0 ${s.padX}px`,
     background,
-    // eslint-disable-next-line no-restricted-syntax -- PRE-EXISTING theme gap: active-state fg is pinned to raw white rather than a themed token — same deferral as line 32 above
+    // eslint-disable-next-line no-restricted-syntax -- active-state fg is raw white with no themed token yet; replacing it needs a design decision
     color: disabled ? 'var(--color-text-secondary)' : active ? '#FFFFFF' : v.fg,
     border: `1px solid ${borderColor}`,
     borderRadius: 4,

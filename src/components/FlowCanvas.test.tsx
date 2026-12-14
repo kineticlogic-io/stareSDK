@@ -240,7 +240,7 @@ describe('FlowCanvas', () => {
       expect(heading.closest('[role="listitem"]')).toBeNull()
     })
 
-    it('an ungrouped palette renders as before: one flat list, no headings', () => {
+    it('an ungrouped palette renders one flat list, no headings', () => {
       const el = render({
         palette: [
           { type: 'source', label: 'Source', description: 'A transport and a codec' },

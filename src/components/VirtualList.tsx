@@ -4,10 +4,8 @@ import { useMemo, useState } from 'react'
 /**
  * ui/VirtualList — dependency-free, fixed-row-height virtualization primitive.
  *
- * Operator-directed this session (139-UI-SPEC.md Component Contract — ui/VirtualList.tsx): a
- * new, first-party, general-purpose primitive for any future large-list surface in the app, not
- * Vantage-specific — hence its home in `ui/*` rather than `vantage/*`. No new npm dependency;
- * this project carries no third-party list-virtualization package today, and none is added here.
+ * A general-purpose primitive for any large-list surface, with no third-party
+ * list-virtualization dependency.
  *
  * Behavior:
  * - A short list (`items.length * rowHeight <= maxHeight`) renders every row flat, in natural

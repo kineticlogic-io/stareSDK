@@ -32,12 +32,12 @@ import { BADGE_BG } from './badgeTokens.js'
 import { DARK_THEME, LIGHT_THEME } from '../styles/chromeTheme.js'
 import { contrastRatio } from '../internal/color.js'
 
-describe('Badge BADGE_BG dark drift guard (D-03)', () => {
+describe('Badge BADGE_BG dark drift guard', () => {
   it('grey is #64748B', () => {
     expect(BADGE_BG.dark.grey).toBe('#64748B')
   })
 
-  it('brand tracks --color-accent (formerly --brand-primary)', () => {
+  it('brand tracks --color-accent', () => {
     expect(BADGE_BG.dark.brand).toBe('#0FAF73')
   })
 
@@ -53,12 +53,12 @@ describe('Badge BADGE_BG dark drift guard (D-03)', () => {
     expect(BADGE_BG.dark.warning).toBe('#F5A623')
   })
 
-  it('danger tracks --color-destructive (formerly --status-critical)', () => {
+  it('danger tracks --color-destructive', () => {
     expect(BADGE_BG.dark.danger).toBe('#E03C3C')
   })
 })
 
-describe('Badge BADGE_BG light drift guard (D-14, 89-UI-SPEC.md §Component Contract 2)', () => {
+describe('Badge BADGE_BG light drift guard', () => {
   it('grey is #475569', () => {
     expect(BADGE_BG.light.grey).toBe('#475569')
   })
@@ -84,7 +84,7 @@ describe('Badge BADGE_BG light drift guard (D-14, 89-UI-SPEC.md §Component Cont
   })
 })
 
-describe('Badge BADGE_BG tracks chromeTheme.ts badgeBg (single source of truth, D-11)', () => {
+describe('Badge BADGE_BG tracks chromeTheme.ts badgeBg (single source of truth)', () => {
   it('brand matches chromeTheme.ts DARK_THEME/LIGHT_THEME badgeBg.brand', () => {
     expect(BADGE_BG.dark.brand).toBe(DARK_THEME.badgeBg.brand)
     expect(BADGE_BG.light.brand).toBe(LIGHT_THEME.badgeBg.brand)
@@ -111,7 +111,7 @@ describe('Badge BADGE_BG tracks chromeTheme.ts badgeBg (single source of truth, 
   })
 })
 
-describe('Badge BADGE_BG outline-as-text contrast gate (D-04/D-14)', () => {
+describe('Badge BADGE_BG outline-as-text contrast gate', () => {
   // Badge.tsx's `outline` variant renders `color: BADGE_BG[theme][color]` directly against
   // the page background — every value must independently clear WCAG AA (4.5:1) as text.
   const DARK_BG = DARK_THEME.colorBgPrimary // '#0B0F14'
@@ -143,7 +143,7 @@ describe('Badge BADGE_BG outline-as-text contrast gate (D-04/D-14)', () => {
   })
 })
 
-describe('Badge onRemove (0.2.26)', () => {
+describe('Badge onRemove', () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   function render(node: ReactNode) {
     const container = document.createElement('div')
@@ -181,7 +181,7 @@ describe('Badge onRemove (0.2.26)', () => {
   })
 })
 
-describe('Badge fill (0.2.38)', () => {
+describe('Badge fill', () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   function span(node: ReactNode): { el: HTMLSpanElement; unmount: () => void } {
     const container = document.createElement('div')

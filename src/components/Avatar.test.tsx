@@ -39,7 +39,7 @@ function dispatchImgError(container: HTMLElement) {
   })
 }
 
-describe('Avatar (88-10)', () => {
+describe('Avatar', () => {
   let unmountFns: Array<() => void> = []
 
   afterEach(() => {

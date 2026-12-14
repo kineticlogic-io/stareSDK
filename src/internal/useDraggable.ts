@@ -19,8 +19,7 @@ export interface DragPos { x: number; y: number }
 /**
  * Minimum top (px) a draggable panel may occupy: the fixed page header height.
  * Without this floor a panel can be dragged up underneath the header, where its
- * own drag handle becomes unreachable. Matches --page-header-height (default 52,
- * post-checkpoint operator revision, 88-11, 2026-08-13).
+ * own drag handle becomes unreachable. Matches --page-header-height (default 52).
  */
 const HEADER_OFFSET = 52
 

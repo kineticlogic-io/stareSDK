@@ -170,7 +170,7 @@ describe('ToastProvider / useToast', () => {
 })
 
 // ---------------------------------------------------------------------------
-// confirm() — 64-19 toast-system consolidation (renders via ui/Modal)
+// confirm() — renders via ui/Modal
 // ---------------------------------------------------------------------------
 
 describe('useToast().confirm', () => {

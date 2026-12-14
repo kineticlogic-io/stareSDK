@@ -7,10 +7,9 @@ import type { CSSProperties } from 'react'
  * Fallback chain: `src` (resolved by the host app) renders an `<img>`; a runtime
  * `onError` on that `<img>` — or the absence of any image source — falls back to a flat
  * `--brand-subtle` initials circle. The fallback is a designed treatment (green glyph on a
- * green-tinted wash), never a broken-image glyph — see 88-UI-SPEC.md "New Shared Component —
- * ui/Avatar" for the full contract this file implements verbatim.
+ * green-tinted wash), never a broken-image glyph.
  *
- * Consumed at four sizes across this phase: 28 (header pill, admin table), 40 (pill popover),
+ * Used at sizes 28 (header pill, admin table), 40 (pill popover),
  * 96 (/account Identity card preview). The font-size lookup below is intentionally a fixed,
  * bounded table — never a ratio formula — so an unlisted diameter can never produce a novel
  * glyph size.

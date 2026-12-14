@@ -485,7 +485,7 @@ describe('Timeline keyboard', () => {
 
 // ---------------------------------------------------------------- labels, axis, height
 
-describe('label room (0.2.31)', () => {
+describe('label room', () => {
   it('packTimelineLanes honours an item footprint beyond its own extent', () => {
     const items: TimelineLaneItem[] = [
       { id: 'p1', start: 100, end: 100, footprint: 50 },
@@ -553,7 +553,7 @@ describe('label room (0.2.31)', () => {
   })
 })
 
-describe('layoutTimelineAxisLabels (0.2.31)', () => {
+describe('layoutTimelineAxisLabels', () => {
   const overlap = (a: { left: number; width: number }, b: { left: number; width: number }) =>
     a.left < b.left + b.width && b.left < a.left + a.width
 
@@ -618,7 +618,7 @@ describe('layoutTimelineAxisLabels (0.2.31)', () => {
   })
 })
 
-describe('Timeline height (0.2.31)', () => {
+describe('Timeline height', () => {
   const root = (c: HTMLElement) => c.querySelector('.ui-timeline') as HTMLElement
   const stacked = (n: number): TimelineEntry[] =>
     Array.from({ length: n }, (_, i) => ({ id: `s${i}`, label: `Entry ${i}`, start: '2024-01-02', end: '2024-07-30' }))
@@ -667,7 +667,7 @@ describe('Timeline height (0.2.31)', () => {
 
 // ---------------------------------------------------------------- short spans, picking a time
 
-describe('Timeline short spans (0.2.36)', () => {
+describe('Timeline short spans', () => {
   it('a caller narrows the narrowest span to no less than a second, and the default is unchanged', () => {
     expect(resolveTimelineMinSpan(undefined)).toBe(TIMELINE_MIN_SPAN_MS)
     expect(resolveTimelineMinSpan(60_000)).toBe(60_000)
@@ -720,7 +720,7 @@ describe('Timeline short spans (0.2.36)', () => {
   })
 })
 
-describe('Timeline now label and picking a time (0.2.36)', () => {
+describe('Timeline now label and picking a time', () => {
   const RUN: TimelineEntry[] = [{ id: 'r', label: 'Run', start: '2015-10-14T08:00:00Z', end: '2015-10-14T08:10:00Z' }]
   const VIEW = { start: '2015-10-14T08:00:00Z', end: '2015-10-14T08:10:00Z' }
 
@@ -789,7 +789,7 @@ describe('Timeline now label and picking a time (0.2.36)', () => {
 
 // ---------------------------------------------------------------- density
 
-describe('Timeline density (0.2.37)', () => {
+describe('Timeline density', () => {
   const DENSITY = {
     start: '2024-01-01T00:00:00Z',
     end: '2024-01-05T00:00:00Z',
@@ -871,7 +871,7 @@ describe('Timeline density (0.2.37)', () => {
     expect(container.querySelector('[data-timeline-density]')).not.toBeNull()
   })
 
-  it('a series with a colour of its own draws in it (0.2.39)', () => {
+  it('a series with a colour of its own draws in it', () => {
     const own = { ...DENSITY, series: [{ label: 'Car', color: 'var(--intel-cyan)', counts: [1, 0, 0, 0] }] }
     const { container } = render({ entries: [], density: own, range: WINDOW, 'aria-label': 'Detections' })
     const span = container.querySelector<HTMLElement>('[data-density-series]')!

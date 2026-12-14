@@ -13,19 +13,11 @@
  * split, parsed, or transformed, only rendered as an `<option>` value/label and passed straight
  * through `onChange`.
  *
- * Does NOT import from or modify `FilterCreator.tsx` — its metrics are copied here as literal
- * values, not shared by reference; `FilterCreator.tsx` itself is outside this plan's file set and
- * may converge onto this component in a later phase.
- *
  * `fields`' element type is `FieldSelectOption`, not `AttributeField` — this
- * component only ever reads `name`/`label`/`disabled`/`disabledReason` off each entry, so it was
- * generalised to the minimal shape it actually needs rather than staying pinned to the GIS-only
- * `AttributeField` (`{name, type, is_label}`) shape. `AttributeField[]` remains assignable
- * wherever it is passed (every existing call site is unchanged) because `AttributeField` already
- * structurally satisfies `FieldSelectOption`. `disabled`/`disabledReason` (VANTAGE's SAR remap
- * select, `VantageSubBar.tsx`) render as the `<option>`'s `disabled` attribute and `title` — the
- * "shipped but not yet usable, dimmed with its reason" discipline used elsewhere in this phase,
- * never a silently-omitted option.
+ * component only reads `name`/`label`/`disabled`/`disabledReason` off each entry. An
+ * `AttributeField[]` (`{name, type, is_label}`) is assignable, since `AttributeField` structurally
+ * satisfies `FieldSelectOption`. `disabled`/`disabledReason` render as the `<option>`'s `disabled`
+ * attribute and `title` — a dimmed option with its reason, never a silently-omitted option.
  */
 import type { CSSProperties } from 'react'
 

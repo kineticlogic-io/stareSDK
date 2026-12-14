@@ -1,6 +1,6 @@
 /**
  * ClassifyModal — the one modal every classifiable item opens to choose its classification
- * marking (FGAC #152, operator direction 2026-10-01; D-9). Props only: the app passes the
+ * marking. Props only: the app passes the
  * options it may offer, the current marking, and how to compose a banner line.
  *
  * Layout: a live banner preview at the top, then a Level dropdown (single select, required), one

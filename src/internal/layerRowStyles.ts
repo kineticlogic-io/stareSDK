@@ -11,7 +11,7 @@ export const layerRowStyle: CSSProperties = {
   flexDirection: 'column',
   borderRadius: 4,
   border: '1px solid transparent',
-  // eslint-disable-next-line no-restricted-syntax -- pre-existing literal with no direct design-token equivalent yet — deferred, see deferred-items.md (would require a new token, a design decision out of this plan's scope) — ultra-faint row wash
+  // eslint-disable-next-line no-restricted-syntax -- ultra-faint row wash with no design token yet; adding one is a design decision
   background: 'rgba(255,255,255,0.02)',
   marginBottom: 1,
   position: 'relative',

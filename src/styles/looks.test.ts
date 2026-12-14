@@ -119,7 +119,7 @@ const CSS_MIRRORED_FIELDS: Array<[cssName: string, field: keyof ChromeTheme]> = 
   ['--color-link-hover', 'colorLinkHover'],
 ]
 
-describe('themeFor / LOOK_THEMES (#52)', () => {
+describe('themeFor / LOOK_THEMES', () => {
   it('themeFor(name) without a look is unchanged: the standard objects', () => {
     expect(themeFor('dark')).toBe(DARK_THEME)
     expect(themeFor('light')).toBe(LIGHT_THEME)

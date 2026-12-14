@@ -85,7 +85,7 @@ type CheckState = 'checked' | 'indeterminate' | 'unchecked'
 
 /** Row rhythm — matches layerRowMainLine's 28px row height. */
 const ROW_HEIGHT = 28
-/** Per-depth indent — mirrors the `--space-md` (16px) token per 63-UI-SPEC §1. */
+/** Per-depth indent — mirrors the `--space-md` (16px) token. */
 const INDENT_PER_DEPTH = 16
 /** Chevron/leaf-spacer hit-area width — matches layerRowChevron's 22px convention. */
 const EXPANDER_WIDTH = 22

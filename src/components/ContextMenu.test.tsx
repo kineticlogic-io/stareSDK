@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 /**
- * ContextMenu tests (91-12, WR-10 regression).
+ * ContextMenu tests.
  *
  * Tests use React 19 createRoot + act (matches the rest of the codebase's
  * component test convention — no @testing-library/react dependency, see
  * Toast.test.tsx).
  *
- * What is tested (see 91-12-PLAN.md Task 1 <behavior>):
+ * What is tested:
  *   (a) a mousedown target INSIDE the menu does not close it
  *   (b) a mousedown target on a plain outside element DOES close it
  *   (c) a mousedown target INSIDE an element carrying [data-portal-overlay]
- *       does not close it — this is the WR-10 regression, fails before the fix
+ *       does not close it
  *   (d) a mousedown target that IS the [data-portal-overlay] element itself
  *       (not a descendant) also does not close it
  *   (e) Escape still closes the menu
@@ -82,7 +82,7 @@ describe('ContextMenu', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('does not close when a mousedown target is inside a [data-portal-overlay] element (WR-10)', () => {
+  it('does not close when a mousedown target is inside a [data-portal-overlay] element', () => {
     const onClose = vi.fn()
     const { unmount } = renderMenu(onClose)
     unmountFns.push(unmount)

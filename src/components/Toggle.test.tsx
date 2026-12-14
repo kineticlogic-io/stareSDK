@@ -55,7 +55,7 @@ function click(el: HTMLElement) {
   })
 }
 
-describe('Toggle (D-20/D-21)', () => {
+describe('Toggle', () => {
   let unmountFns: Array<() => void> = []
 
   afterEach(() => {

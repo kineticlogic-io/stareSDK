@@ -76,7 +76,7 @@ describe('InfoTip', () => {
     expect(infoTipPosition({ left: 100, right: 114, top: 2 }, 320, 300)).toEqual({ left: 8, top: 8 })
   })
 
-  describe('interactive (0.2.19)', () => {
+  describe('interactive', () => {
     const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
     const linkTip = (onClick = vi.fn()) =>
       mount(

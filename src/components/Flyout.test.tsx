@@ -2,7 +2,7 @@
 /**
  * Flyout tests. Follows this codebase's established component-test convention
  * — React 19 `createRoot` + `act`, no `@testing-library/react` (see `ContextMenu.test.tsx`,
- * `TypeaheadPicker.test.tsx`) — and `ContextMenu.test.tsx`'s WR-10
+ * `TypeaheadPicker.test.tsx`) — and `ContextMenu.test.tsx`'s
  * `[data-portal-overlay]`-exemption test shape for the outside-click cases.
  */
 import { createRoot, type Root } from 'react-dom/client'
@@ -168,7 +168,7 @@ describe('Flyout', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('does not close on a mousedown inside a [data-portal-overlay] element opened from within (WR-10)', () => {
+  it('does not close on a mousedown inside a [data-portal-overlay] element opened from within', () => {
     const onClose = vi.fn()
     act(() => {
       root.render(<Harness open items={makeItems()} onSelect={vi.fn()} onClose={onClose} />)

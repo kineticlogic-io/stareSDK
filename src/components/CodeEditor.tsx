@@ -12,7 +12,7 @@ import { tags } from '@lezer/highlight'
 import { getCspNonce } from '../csp/cspNonce.js'
 
 /**
- * CodeEditor — compact code/JSON editor (stareSDK, operator-approved 2026-09-25), built on
+ * CodeEditor — compact code/JSON editor, built on
  * CodeMirror 6. Import it from the `staresdk/code-editor` subpath: CodeMirror is an optional
  * peer dependency, so apps that never edit code do not pay for it and the main barrel stays
  * dependency-light.
@@ -136,7 +136,7 @@ const theme = EditorView.theme({
 
 /**
  * Token colours: keys cyan, literals purple, strings in plain primary text. Green text is
- * deliberately avoided (operator direction 2026-09-25: green text reads as abrasive), so no
+ * deliberately avoided (green text reads as abrasive), so no
  * token uses the lime/accent hues.
  */
 const highlight = HighlightStyle.define([

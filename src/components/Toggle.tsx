@@ -10,8 +10,7 @@ import type { CSSProperties } from 'react'
  * track's `background` are the only animated properties. `left` never appears in a
  * transition.
  *
- * Three deliberate additions beyond preservation (none of the 4 existing toggles has any
- * of these today — see 87-UI-SPEC.md Component Contract 1):
+ * Accessibility and focus:
  *   - `role="switch"` + `aria-checked` (WAI-ARIA switch pattern)
  *   - a `:focus-visible` ring (keyboard-only, via the scoped `.ui-toggle:focus-visible`
  *     rule in global.css — chosen over an onFocus/onBlur `matches(':focus-visible')` JS
@@ -53,10 +52,8 @@ const TRACK_BASE_STYLE: CSSProperties = {
 }
 
 /**
- * Per-size geometry. `md` reproduces the legacy measured geometry byte-for-byte (including
- * its asymmetric 3px-top/4px-left knob resting offset — preserved as-is, not "fixed", since
- * changing it would visually shift every existing `md` toggle). `sm` is a clean, symmetric
- * new design (no legacy constraint) sized to ~40% smaller by track area.
+ * Per-size geometry. `md` has an asymmetric 3px-top/4px-left knob resting offset, kept so no
+ * `md` toggle shifts. `sm` is symmetric, ~40% smaller by track area.
  */
 const SIZE_GEOMETRY: Record<
   NonNullable<ToggleProps['size']>,

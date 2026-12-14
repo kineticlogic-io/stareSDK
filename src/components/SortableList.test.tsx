@@ -137,7 +137,7 @@ describe('SortableList (render smoke test)', () => {
   })
 })
 
-describe('SortableList dragMode (Phase 118 P-E)', () => {
+describe('SortableList dragMode', () => {
   it('with no dragMode prop, renders exactly one grip button per row with the existing aria-label shape', async () => {
     const { container, unmount } = await render(THINGS)
     expect(container.querySelectorAll('[aria-label^="Reorder thing, item "]').length).toBe(3)
@@ -196,7 +196,7 @@ describe('SortableList dragMode (Phase 118 P-E)', () => {
     container.remove()
   })
 
-  it('dragMode="row" does not block a Space keydown from reaching a text input inside a row (operator UAT fix, 2026-09-03)', async () => {
+  it('dragMode="row" does not block a Space keydown from reaching a text input inside a row', async () => {
     // Regression test for the Configure Popups custom-label spacebar bug: dnd-kit's KeyboardSensor
     // activator only skips activation when `activator` (active.activatorNode.current) is truthy AND
     // event.target !== activator — before any drag starts, `activator` is null, so the guard

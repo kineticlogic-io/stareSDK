@@ -5,7 +5,7 @@ import {
   durationToSeconds, durationFromSeconds,
 } from './units.js'
 
-describe('units (#263)', () => {
+describe('units', () => {
   it('lists the approved options per family, default first', () => {
     expect(UNIT_OPTIONS.distance.map(o => o.value)).toEqual(['m', 'km', 'ft', 'mi', 'nmi'])
     expect(UNIT_OPTIONS.elevation.map(o => o.value)).toEqual(['m', 'ft', 'fl'])
@@ -44,7 +44,7 @@ describe('units (#263)', () => {
     expect(rescaleEllipseAxis(100, '0.95', '0.393')).toBeCloseTo(100 / 2.4477, 1)
   })
 
-  it('converts speeds to and from meters per second (0.2.18)', () => {
+  it('converts speeds to and from meters per second', () => {
     expect(speedToMetersPerSecond(5, 'mps')).toBe(5)
     expect(speedToMetersPerSecond(36, 'kph')).toBeCloseTo(10)
     expect(speedToMetersPerSecond(1, 'kn')).toBeCloseTo(0.514444, 5)
@@ -57,7 +57,7 @@ describe('units (#263)', () => {
     }
   })
 
-  it('converts durations to and from seconds (0.2.18)', () => {
+  it('converts durations to and from seconds', () => {
     expect(durationToSeconds(30, 's')).toBe(30)
     expect(durationToSeconds(5, 'min')).toBe(300)
     expect(durationToSeconds(2, 'h')).toBe(7200)

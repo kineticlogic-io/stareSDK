@@ -150,7 +150,7 @@ describe('Facets', () => {
   })
 })
 
-describe('Facets subOptions (0.2.27)', () => {
+describe('Facets subOptions', () => {
   const NESTED: FacetOption[] = [
     { value: 'layer', label: 'Layer', count: 5, subLabel: 'Layer type', subOptions: [
       { value: 'layer:point', label: 'Point', count: 2 },
@@ -185,7 +185,7 @@ describe('Facets subOptions (0.2.27)', () => {
   })
 })
 
-describe('Facets dividerBefore (0.2.53)', () => {
+describe('Facets dividerBefore', () => {
   const WITH_DIVIDER: FacetOption[] = [
     { value: 'private', label: 'Private', count: 4 },
     { value: 'public', label: 'Public', count: 2 },

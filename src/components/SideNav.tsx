@@ -57,7 +57,7 @@ function clamp(v: number, lo: number, hi: number): number {
  * COLOR component keeps the drawer's own directional geometry while still tinting the shadow
  * per-theme from `chromeTheme.ts`'s single source of truth instead of hardcoding a second
  * copy of the tint here — a flat opaque-black wash (unthemed) is exactly the "grey smudge on a
- * light page" D-03 names as the reason shadows are themed at all.
+ * light page" that is the reason shadows are themed at all.
  */
 function shadowTintFrom(shadow: string): string {
   const match = /rgba\([^)]+\)/.exec(shadow)
@@ -214,10 +214,8 @@ export function SideNav({
     return () => setPanel(id, null)
   }, [id, open, w, order, side, setPanel, dockRegister])
 
-  // Persist open/closed once, here, for every instance that supplies a storageKey (D-18 —
-  // implemented once in the shared component, not opt-in per caller). A call site without a
-  // storageKey continues to get no persistence, consistent with width persistence being opt-in
-  // by storageKey presence today. `open` stays a fully controlled prop — this effect only mirrors
+  // Persist open/closed once, here, for every instance that supplies a storageKey. A call
+  // site without a storageKey gets no persistence, the same as width persistence. `open` stays a fully controlled prop — this effect only mirrors
   // its value to localStorage, it never owns or seeds local state.
   useEffect(() => {
     writeSideNavOpen(storageKey, open)

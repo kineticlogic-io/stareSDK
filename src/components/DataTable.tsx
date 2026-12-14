@@ -28,8 +28,7 @@ import { cellText } from '../internal/cellText.js'
  * `onRowClick` is given; otherwise they are plain rows with no hover affordance, so a read-only
  * table never pretends to be clickable.
  *
- * Attribute-table extras (added 0.2.5 for OpenStare's attribute table,
- * kineticlogic-io/OpenStare#64); every one is optional and off by default:
+ * Attribute-table extras, each optional and off by default:
  *   - `manualSort`: the caller sorts (e.g. server-side). Header clicks still cycle the controlled
  *     `sort` through `onSortChange`, but rows render in the order given, never re-sorted here.
  *     In this mode every column is sortable by default, with or without `sortValue`.

@@ -5,7 +5,7 @@
  * Non-component module (kept separate from MDText.tsx so `react-refresh/only-export-components`
  * stays satisfied — a component file may only export components).
  *
- * D-4 (lazy import): mermaid is loaded via a dynamic `import('mermaid')`, never a static import.
+ * Lazy import: mermaid is loaded via a dynamic `import('mermaid')`, never a static import.
  * It is a multi-megabyte dependency; a static import would put it in the main bundle for every
  * route. The dynamic import keeps it in its own lazily-fetched chunk that only loads when a
  * document actually contains a mermaid fence, and keeps mermaid out of jsdom during any test

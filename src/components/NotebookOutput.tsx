@@ -19,8 +19,7 @@ import {
 } from './NotebookOutput.helpers.js'
 
 /**
- * NotebookOutput — one notebook cell output, as Jupyter shows it (stareSDK, operator-approved
- * 2026-12-12, OpenStare FORGE #880). Import it from the `staresdk/notebook-output` subpath: its
+ * NotebookOutput — one notebook cell output, as Jupyter shows it. Import it from the `staresdk/notebook-output` subpath: its
  * chart and map libraries (`vega`, `vega-lite`, `vega-embed`, `vega-interpreter`, `maplibre-gl`)
  * and `dompurify` are optional peer dependencies, and the chart library loads only when a chart
  * is shown. The consumer sets up MapLibre once as for `MapView`.

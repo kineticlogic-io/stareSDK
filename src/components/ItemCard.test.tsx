@@ -117,7 +117,7 @@ describe('ItemCard', () => {
   })
 
   describe('onOwnerClick', () => {
-    it('without it the owner is plain text, exactly as before: no button, the avatar named by the owner', () => {
+    it('without it the owner is plain text: no button, the avatar named by the owner', () => {
       const onClick = vi.fn()
       const c = render({ owner: { name: 'Dana Analyst' }, onClick })
       const owner = c.querySelector('.ui-item-card__owner') as HTMLElement

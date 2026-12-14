@@ -8,15 +8,14 @@
  * keep the XSS policy, the gfm plugin, and now the mermaid renderer in sync. One component,
  * one policy.
  *
- * SECURITY (T-78-30 / T-FGU-01): this component NEVER accepts or applies a `rehypePlugins`
+ * SECURITY: this component NEVER accepts or applies a `rehypePlugins`
  * prop and NEVER imports `rehype-raw`. Markdown renders through react-markdown's default safe
  * AST pipeline only — raw HTML embedded in source markdown is never interpreted. Do not add a
- * `rehypePlugins` prop "for convenience" — that reopens the stored-XSS hole this component
- * exists to close across all four call sites at once.
+ * `rehypePlugins` prop "for convenience" — that reopens a stored-XSS hole.
  *
  * `variant` is a closed union (`'wiki' | 'chat' | 'tool'`), not a free-form `className`.
  * The three prose skins are genuinely different (15px serif-ish wiki prose vs 12px chat vs 12px
- * mono tool output) and were tuned by prior UAT rounds; collapsing them into one look would be
+ * mono tool output) and are tuned separately; collapsing them into one look would be
  * a visual regression, not a simplification.
  *
  * Styles: the prose rules for all three classes MDText emits (`.wiki-md`, `.chat-md`,
@@ -44,9 +43,8 @@ import type { PluggableList } from 'unified'
 
 // Re-exported so every `components` override a caller builds (table wrappers, heading
 // anchors, link overrides, footnote-section suppression) can type against MDText's own prop
-// shape without importing `react-markdown` directly — keeps `ui/MDText.tsx` (and
-// `notebook/MarkdownCell.tsx`, the one deliberately unmigrated call site, D-3) as the only two
-// files in `src` importing from `'react-markdown'`.
+// shape without importing `react-markdown` directly — keeps `MDText.tsx` the only
+// component importing from `'react-markdown'`.
 export type { Components } from 'react-markdown'
 import { MermaidDiagram } from './MermaidDiagram.js'
 
@@ -58,8 +56,7 @@ const VARIANT_CLASS: Record<MDTextVariant, string> = {
   tool: 'tool-result-md',
 }
 
-// Table wrapper margin-bottom per variant — matches each surface's pre-existing override
-// byte-for-byte so no call site shifts by so much as 2px (wiki 0.6em, chat/tool 0.4em).
+// Table wrapper margin-bottom per variant (wiki 0.6em, chat/tool 0.4em).
 const TABLE_MARGIN: Record<MDTextVariant, string> = {
   wiki: '0.6em',
   chat: '0.4em',

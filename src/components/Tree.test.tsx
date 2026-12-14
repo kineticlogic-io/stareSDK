@@ -158,7 +158,7 @@ function keydown(el: HTMLElement, key: string) {
   })
 }
 
-describe('Tree — selectable="single" (D-30)', () => {
+describe('Tree — selectable="single"', () => {
   let unmountFns: Array<() => void> = []
 
   afterEach(() => {
@@ -242,7 +242,7 @@ describe('Tree — selectable="single" (D-30)', () => {
   })
 })
 
-describe('Tree — selectable="multi" regression (no selectedId/onSelect passed, D-30 must not affect this path)', () => {
+describe('Tree — selectable="multi" regression (no selectedId/onSelect passed)', () => {
   let unmountFns: Array<() => void> = []
 
   afterEach(() => {

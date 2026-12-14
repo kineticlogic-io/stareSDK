@@ -132,7 +132,7 @@ describe('PlaybackTimeline helpers', () => {
   })
 })
 
-describe('timeline height storage (0.2.48)', () => {
+describe('timeline height storage', () => {
   it('reads back only a positive whole number, and needs a key', () => {
     expect(readTimelineHeight(undefined)).toBeNull()
     writeTimelineHeight(undefined, 200)
@@ -184,7 +184,7 @@ describe('PlaybackTimeline', () => {
     expect(label.style.pointerEvents).not.toBe('none')
   })
 
-  it('shows a LIVE badge and announces it when live (0.2.47)', () => {
+  it('shows a LIVE badge and announces it when live', () => {
     const { container, rerender } = render(props())
     expect(container.querySelector('[data-pt-live]')).toBeNull()
     expect(q(container, '[role="status"]').textContent).toBe('')
@@ -205,7 +205,7 @@ describe('PlaybackTimeline', () => {
       c.matches('[data-pt-readout]') ? 'readout' : c.matches('[data-pt-live]') ? 'live' : c.matches('[data-pt-playback]') ? 'playback' : c.matches('[data-pt-step]') ? 'step' : c.querySelector('[aria-label="Fit to extent"]') ? 'zoom' : '?',
     )
 
-  it('the default toolbar: readout and LIVE left, playback then the step size centred, zoom right (0.2.51)', () => {
+  it('the default toolbar: readout and LIVE left, playback then the step size centred, zoom right', () => {
     const { container } = render(props({ live: true }))
     const [left, centre, right] = cellsOf(container)
     expect(itemsOf(left)).toEqual(['readout', 'live'])
@@ -217,7 +217,7 @@ describe('PlaybackTimeline', () => {
     expect(DEFAULT_PLAYBACK_TOOLBAR).toEqual({ left: ['readout', 'live'], center: ['playback', 'step'], right: ['zoom'] })
   })
 
-  it('toolbar places each control where the caller lists it, and leaves out what is not listed (0.2.51)', () => {
+  it('toolbar places each control where the caller lists it, and leaves out what is not listed', () => {
     const { container } = render(props({ live: true, toolbar: { left: ['zoom'], center: ['step', 'playback'], right: ['live', 'readout'] } }))
     const [left, centre, right] = cellsOf(container)
     expect(itemsOf(left)).toEqual(['zoom'])
@@ -233,13 +233,13 @@ describe('PlaybackTimeline', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('Live')
   })
 
-  it('stepInfo sets the step size InfoTip text, and null hides it (0.2.51)', () => {
+  it('stepInfo sets the step size InfoTip text, and null hides it', () => {
     const { container } = render(props({ stepInfo: 'How far each step moves.' }))
     expect(container.querySelector('[aria-label="About Step size"]')).not.toBeNull()
     expect(render(props({ stepInfo: null })).container.querySelector('[aria-label="About Step size"]')).toBeNull()
   })
 
-  it('resizable: the top edge drags the height, arrows move it, and it persists under storageKey (0.2.48)', () => {
+  it('resizable: the top edge drags the height, arrows move it, and it persists under storageKey', () => {
     localStorage.removeItem('pt.test.height')
     expect(render(props()).container.querySelector('[data-pt-resize]')).toBeNull()
     const { container } = render(props({ resizable: true, storageKey: 'pt.test.height', minHeight: 100, maxHeight: 400 }))

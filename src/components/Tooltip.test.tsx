@@ -30,7 +30,7 @@ function renderTooltip(props: Partial<React.ComponentProps<typeof Tooltip>> = {}
   }
 }
 
-describe('Tooltip (Phase 118 D-13/P-L)', () => {
+describe('Tooltip', () => {
   let unmountFns: Array<() => void> = []
   afterEach(() => {
     unmountFns.forEach(fn => fn())
