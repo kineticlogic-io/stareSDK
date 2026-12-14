@@ -217,6 +217,68 @@ interface TreeRowProps {
   onSelect?: (id: string) => void
 }
 
+/** A row's description tooltip: follows the pointer, or sits under the row when it takes focus. */
+function useDescriptionTip(description: string | undefined) {
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
+  const tipId = useId()
+  const tipHandlers = description
+    ? {
+        onMouseMove: (e: React.MouseEvent) => setTip({ x: e.clientX, y: e.clientY }),
+        onFocus: (e: React.FocusEvent<HTMLDivElement>) => {
+          if (e.target !== e.currentTarget) return
+          const r = e.currentTarget.getBoundingClientRect()
+          setTip({ x: r.left + INDENT_PER_DEPTH, y: r.bottom + INDENT_PER_DEPTH })
+        },
+        onBlur: () => setTip(null),
+        'aria-describedby': tip ? tipId : undefined,
+      }
+    : {}
+  return { tip, tipId, setTip, tipHandlers }
+}
+
+function Expander({ node, hasChildren, expanded, onToggle }: { node: TreeNode; hasChildren: boolean; expanded: boolean; onToggle: (e: React.MouseEvent) => void }) {
+  if (!hasChildren) return <span style={{ ...expanderStyle, cursor: 'default' }} aria-hidden />
+  return (
+    <span
+      onClick={onToggle}
+      style={{ ...expanderStyle, transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+      aria-label={expanded ? `Collapse ${node.title}` : `Expand ${node.title}`}
+    >
+      <TbChevronRight />
+    </span>
+  )
+}
+
+function RowCheckbox({ node, state, onToggle }: { node: TreeNode; state: CheckState; onToggle: (e: React.MouseEvent) => void }) {
+  if (node.disabled) {
+    return (
+      <span
+        style={{ ...checkboxStyle, color: 'var(--color-text-secondary)', opacity: 0.3, cursor: 'not-allowed' }}
+        aria-hidden
+      >
+        <TbSquare />
+      </span>
+    )
+  }
+  const CheckIcon = CHECK_ICON[state]
+  return (
+    <span
+      onClick={onToggle}
+      style={{
+        ...checkboxStyle,
+        color: CHECK_COLOR[state],
+        opacity: CHECK_OPACITY[state],
+        cursor: 'pointer',
+      }}
+      role="checkbox"
+      aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
+      aria-label={node.title}
+    >
+      <CheckIcon />
+    </span>
+  )
+}
+
 function TreeRow({
   node,
   depth,
@@ -229,15 +291,13 @@ function TreeRow({
   onSelect,
 }: TreeRowProps) {
   const [hovered, setHovered] = useState(false)
-  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
-  const tipId = useId()
   const description = node.description || undefined
+  const { tip, tipId, setTip, tipHandlers } = useDescriptionTip(description)
   const hasChildren = (node.children?.length ?? 0) > 0
   const expanded = expandedIds.has(node.id)
   const state: CheckState = selectable === 'multi' ? checkState(node, checkedIds) : 'unchecked'
   const hasReason = Boolean(node.disabled && node.disabledReason)
-  const CheckIcon = CHECK_ICON[state]
-  // Phase 81 D-30 — 'multi' and 'none' never compute/use these; only 'single' does.
+  // Only 'single' selection has an active row.
   const isSingle = selectable === 'single'
   const isActive = isSingle && selectedId === node.id
   const isSelectableSingleRow = isSingle && !node.disabled
@@ -280,60 +340,15 @@ function TreeRow({
         }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => { setHovered(false); setTip(null) }}
-        {...(description
-          ? {
-              onMouseMove: (e: React.MouseEvent) => setTip({ x: e.clientX, y: e.clientY }),
-              onFocus: (e: React.FocusEvent<HTMLDivElement>) => {
-                if (e.target !== e.currentTarget) return
-                const r = e.currentTarget.getBoundingClientRect()
-                setTip({ x: r.left + INDENT_PER_DEPTH, y: r.bottom + INDENT_PER_DEPTH })
-              },
-              onBlur: () => setTip(null),
-              'aria-describedby': tip ? tipId : undefined,
-            }
-          : {})}
+        {...tipHandlers}
         onClick={isSingle ? handleSelect : undefined}
         {...(isSelectableSingleRow
           ? { 'aria-selected': isActive, tabIndex: 0, onKeyDown: handleRowKeyDown }
           : {})}
       >
-        {hasChildren ? (
-          <span
-            onClick={handleToggleExpand}
-            style={{ ...expanderStyle, transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
-            aria-label={expanded ? `Collapse ${node.title}` : `Expand ${node.title}`}
-          >
-            <TbChevronRight />
-          </span>
-        ) : (
-          <span style={{ ...expanderStyle, cursor: 'default' }} aria-hidden />
-        )}
+        <Expander node={node} hasChildren={hasChildren} expanded={expanded} onToggle={handleToggleExpand} />
 
-        {selectable === 'multi' && (
-          node.disabled ? (
-            <span
-              style={{ ...checkboxStyle, color: 'var(--color-text-secondary)', opacity: 0.3, cursor: 'not-allowed' }}
-              aria-hidden
-            >
-              <TbSquare />
-            </span>
-          ) : (
-            <span
-              onClick={handleToggleCheck}
-              style={{
-                ...checkboxStyle,
-                color: CHECK_COLOR[state],
-                opacity: CHECK_OPACITY[state],
-                cursor: 'pointer',
-              }}
-              role="checkbox"
-              aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
-              aria-label={node.title}
-            >
-              <CheckIcon />
-            </span>
-          )
-        )}
+        {selectable === 'multi' && <RowCheckbox node={node} state={state} onToggle={handleToggleCheck} />}
 
         <div style={titleColumnStyle}>
           <span
