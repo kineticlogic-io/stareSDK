@@ -25,7 +25,7 @@
 export type ThemeName = 'dark' | 'light'
 
 /**
- * The look: a whole visual style that comes in both themes (#52). `standard` is the Elite Command
+ * The look: a whole visual style that comes in both themes (#52). `standard` is the original
  * look every app has always had and stays the default; `vaporwave` follows `DESIGN-CONTRACT.md`;
  * `vice` is vaporwave with every effect turned on and is exempt from the contract (see its
  * "Vice look" section). A look never changes what `ThemeName` means: dark and light are still
