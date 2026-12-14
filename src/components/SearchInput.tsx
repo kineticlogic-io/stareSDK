@@ -4,8 +4,7 @@ import { TbSearch, TbX } from 'react-icons/tb'
 import { Input } from './Input.js'
 
 /**
- * SearchInput — the shared search field (0.2.25, for OpenStare's LEDGER content-management
- * overhaul, kineticlogic-io/OpenStare#383–#388).
+ * SearchInput — the shared search field.
  *
  * The canonical `Input` (same surface, border, radius, focus treatment and subdued placeholder)
  * with a leading `TbSearch` glyph and, while it holds text, a trailing clear button (`TbX`,
@@ -51,23 +50,11 @@ const SIZE: Record<SearchInputSize, { height: number; fontSize: number; icon: nu
 
 const DEFAULT_DEBOUNCE_MS = 250
 
-export function SearchInput({
-  value,
-  onChange,
-  onDebouncedChange,
-  debounceMs = DEFAULT_DEBOUNCE_MS,
-  placeholder,
-  'aria-label': ariaLabel,
-  autoFocus,
-  size = 'md',
-  disabled = false,
-  id,
-  name,
-  ref,
-  style,
-}: SearchInputProps) {
-  const s = SIZE[size]
-  const inputRef = useRef<HTMLInputElement | null>(null)
+/**
+ * Reports `value` to `onDebouncedChange` once it has been still for `debounceMs`, at once when it
+ * is cleared, and never the same value twice.
+ */
+function useDebouncedReport(value: string, onDebouncedChange: ((value: string) => void) | undefined, debounceMs: number) {
   // The last value handed to onDebouncedChange: starts at the initial value (nothing to report
   // on mount) so a value is reported once, whether it came from typing, a clear or the parent.
   const reported = useRef(value)
@@ -89,6 +76,56 @@ export function SearchInput({
     const timer = setTimeout(fire, debounceMs)
     return () => clearTimeout(timer)
   }, [value, debounceMs])
+}
+
+function ClearButton({ size, iconSize, onClick }: { size: number; iconSize: number; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ui-search-input__clear"
+      aria-label="Clear search"
+      title="Clear search"
+      onClick={onClick}
+      style={{
+        position: 'absolute',
+        right: 4,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: size,
+        height: size,
+        padding: 0,
+        border: 'none',
+        borderRadius: 'var(--radius-sm)',
+        background: 'transparent',
+        color: 'var(--color-text-secondary)',
+        fontSize: iconSize,
+        cursor: 'pointer',
+      }}
+    >
+      <TbX aria-hidden />
+    </button>
+  )
+}
+
+export function SearchInput({
+  value,
+  onChange,
+  onDebouncedChange,
+  debounceMs = DEFAULT_DEBOUNCE_MS,
+  placeholder,
+  'aria-label': ariaLabel,
+  autoFocus,
+  size = 'md',
+  disabled = false,
+  id,
+  name,
+  ref,
+  style,
+}: SearchInputProps) {
+  const s = SIZE[size]
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  useDebouncedReport(value, onDebouncedChange, debounceMs)
 
   const clear = () => {
     onChange('')
@@ -151,33 +188,7 @@ export function SearchInput({
           paddingRight: showClear ? clearSize + 8 : s.pad,
         }}
       />
-      {showClear && (
-        <button
-          type="button"
-          className="ui-search-input__clear"
-          aria-label="Clear search"
-          title="Clear search"
-          onClick={clear}
-          style={{
-            position: 'absolute',
-            right: 4,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: clearSize,
-            height: clearSize,
-            padding: 0,
-            border: 'none',
-            borderRadius: 'var(--radius-sm)',
-            background: 'transparent',
-            color: 'var(--color-text-secondary)',
-            fontSize: s.icon,
-            cursor: 'pointer',
-          }}
-        >
-          <TbX aria-hidden />
-        </button>
-      )}
+      {showClear && <ClearButton size={clearSize} iconSize={s.icon} onClick={clear} />}
     </div>
   )
 }
