@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 /**
- * ColorPicker.test.tsx — T-VOV quick task, Task 2 (the `placement` prop); 0.2.4: the popover is
- * portaled to `document.body`, fixed, placed from the trigger's rect.
+ * ColorPicker.test.tsx — the `placement` prop, and the popover: portaled to `document.body`, fixed, placed from the trigger's rect.
  */
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
@@ -38,7 +37,7 @@ function anchorAt(rect: { left: number; top: number; width: number; height: numb
   const wrapper = container.firstElementChild as HTMLElement
   wrapper.getBoundingClientRect = () => ({
     ...rect, right: rect.left + rect.width, bottom: rect.top + rect.height, x: rect.left, y: rect.top, toJSON: () => ({}),
-  }) as DOMRect
+  })
 }
 
 afterEach(async () => {

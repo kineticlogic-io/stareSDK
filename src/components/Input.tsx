@@ -1,29 +1,8 @@
 import type { CSSProperties, InputHTMLAttributes, Ref } from 'react'
 
 /**
- * Canonical text input (D-20).
- *
- * ⚠ Roadmap criterion 4 was reworded by operator ruling (2026-08-11): "one canonical
- * `ui/Input`... with documented size variants, plus an explicitly named and justified
- * exception list" — not "one definition." This component is NOT greenfield and does NOT
- * supersede every input recipe in the codebase. Full exception list (87-UI-SPEC.md
- * Component Contracts §2):
- *
- *   1. `TacticalSymbolBuilder.tsx` `selectStyle`/`inputStyle` (Group C) — a monospace,
- *      28px/11px HUD-density recipe purpose-built for the tactical symbol builder's tight
- *      side-panel real estate. Forcing it to this component's 36px/13px default would be a
- *      VISIBLE regression (taller rows, less content visible). Stays local, not migrated.
- *   2. `openstare/src/utils/styles.ts`'s shared exports (`inputStyle`, `inputStyleFull`,
- *      `TEXTAREA_STYLE`, `btnStyle`, `glass`) — 13+ consumers across `wiki/`, `hud/`, and
- *      `analysis/`. Already a single, correctly-collapsed
- *      shared definition, not the local-redeclaration duplication D-20 targets. `utils/styles.ts`
- *      stays unchanged and un-deprecated; none of its consumers migrate to `ui/Input` in this
- *      phase — two legitimate, coexisting input-styling patterns is the intended end state.
- *
- * Default recipe = Group A (5-file admin-settings plurality: `BasemapSection`, `GenAiSection`,
- * `BannerSection`, `SamlSection`, `BeaconSection`). `size="lg"` reproduces Group B exactly
- * (`CreateUserModal`, `EditRoleModal`, `ResetPasswordModal`) — no call site loses its recipe,
- * it is named here instead.
+ * Canonical text input. The default size is 36px high with 13px text; `size="lg"` is the larger
+ * recipe for dialogs. A dense HUD panel may keep its own monospace 28px/11px recipe instead.
  */
 
 export type InputSize = 'md' | 'lg'

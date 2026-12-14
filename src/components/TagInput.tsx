@@ -1,6 +1,5 @@
 /**
- * TagInput — free-entry values shown as removable chips (added 0.2.20 for OpenStare's multi-valued
- * info-card fields, a radar's ELNOTs; kineticlogic-io/OpenStare#361).
+ * TagInput — free-entry values shown as removable chips.
  *
  * Type a value and press Enter or comma to add it; pasting "a, b, c" adds each, and a comma that
  * arrives without a key press (a touch keyboard, autofill) ends a value too. Backspace in the
@@ -16,7 +15,7 @@
  * Chips are `Badge`s (grey, `sm`); colors are design tokens only, so both themes apply.
  */
 import { useId, useRef, useState } from 'react'
-import type { ClipboardEvent, CSSProperties, KeyboardEvent } from 'react'
+import type { ClipboardEvent, CSSProperties, KeyboardEvent, RefObject } from 'react'
 import { Badge } from './Badge.js'
 
 export interface TagInputProps {
@@ -112,6 +111,166 @@ function splitTagText(text: string): string[] {
   return text.split(/[,\n]/)
 }
 
+type TagRules = Pick<TagInputProps, 'value' | 'onChange' | 'validate' | 'normalize' | 'maxItems'>
+
+/** Each of `raws` that is new, valid and fits, added to `value`; `problem` says why one was not. */
+function addTags(value: string[], raws: string[], clean: (raw: string) => string, validate: TagInputProps['validate'], maxItems: number | undefined) {
+  const next = [...value]
+  let problem: string | null = null
+  for (const raw of raws) {
+    const v = clean(raw)
+    if (v === '' || next.includes(v)) continue
+    if (maxItems !== undefined && next.length >= maxItems) {
+      problem = `At most ${maxItems}`
+      break
+    }
+    const message = validate?.(v) ?? null
+    if (message) {
+      problem = message
+      continue
+    }
+    next.push(v)
+  }
+  return { next, problem }
+}
+
+/** The values, the half-typed draft and the error for a value that could not be added. */
+function useTagValues({ value, onChange, validate, normalize, maxItems }: TagRules, inputRef: RefObject<HTMLInputElement | null>) {
+  const [draft, setDraft] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const clean = (raw: string) => {
+    const trimmed = raw.trim()
+    return normalize ? normalize(trimmed) : trimmed
+  }
+  /** Add each of `raws` that is new, valid and fits; returns whether all were added. */
+  const add = (raws: string[]): boolean => {
+    const { next, problem } = addTags(value, raws, clean, validate, maxItems)
+    if (next.length !== value.length) onChange(next)
+    setError(problem)
+    return problem === null
+  }
+  const remove = (v: string) => {
+    onChange(value.filter((x) => x !== v))
+    setError(null)
+    inputRef.current?.focus()
+  }
+  const removeLast = () => {
+    onChange(value.slice(0, -1))
+    setError(null)
+  }
+  const commitDraft = () => {
+    if (draft.trim() === '') return
+    if (add([draft])) setDraft('')
+  }
+  /** Text with separators: every part before the last is a finished value, the rest the draft. */
+  const takeText = (text: string) => {
+    const parts = splitTagText(text)
+    const last = parts.pop() ?? ''
+    add(parts)
+    setDraft(last)
+  }
+  return { draft, setDraft, error, setError, clean, add, remove, removeLast, commitDraft, takeText }
+}
+
+/** The suggestion list: which suggestions match the draft, whether it is open, and the highlight. */
+function useSuggestions(suggestions: string[] | undefined, value: string[], query: string, full: boolean) {
+  const [open, setOpen] = useState(false)
+  const [highlight, setHighlight] = useState(-1)
+  const matches =
+    suggestions && query !== ''
+      ? suggestions.filter((s) => !value.includes(s) && s.toLowerCase().includes(query)).slice(0, SUGGESTION_LIMIT)
+      : []
+  const listOpen = open && matches.length > 0 && !full
+  const close = () => {
+    setOpen(false)
+    setHighlight(-1)
+  }
+  const reopen = () => {
+    setOpen(true)
+    setHighlight(-1)
+  }
+  const step = (by: 1 | -1) => setHighlight((h) => (h + by + matches.length) % matches.length)
+  return { matches, listOpen, highlight, setHighlight, close, reopen, step }
+}
+
+type Tags = ReturnType<typeof useTagValues>
+type Suggest = ReturnType<typeof useSuggestions>
+
+/** Arrow keys move through suggestions, Enter or comma adds, Escape closes, Backspace removes. */
+function tagKeyHandler(tags: Tags, list: Suggest, valueCount: number, pick: (s: string) => void) {
+  return (e: KeyboardEvent<HTMLInputElement>) => {
+    const { draft } = tags
+    const { listOpen, highlight, matches } = list
+    if (listOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault()
+      list.step(e.key === 'ArrowDown' ? 1 : -1)
+      return
+    }
+    if (e.key === 'Escape' && listOpen) {
+      e.preventDefault()
+      list.close()
+      return
+    }
+    if (e.key === 'Enter' || e.key === ',') {
+      // Enter with nothing typed is left alone, so it can still submit a surrounding form.
+      if (e.key === 'Enter' && draft.trim() === '' && !(listOpen && highlight >= 0)) return
+      e.preventDefault()
+      if (listOpen && highlight >= 0 && e.key === 'Enter') pick(matches[highlight])
+      else tags.commitDraft()
+      return
+    }
+    if (e.key === 'Backspace' && draft === '' && valueCount > 0) {
+      e.preventDefault()
+      tags.removeLast()
+    }
+  }
+}
+
+function SuggestionList({ listId, ariaLabel, list, onPick }: { listId: string; ariaLabel: string; list: Suggest; onPick: (s: string) => void }) {
+  return (
+    <ul id={listId} role="listbox" aria-label={`${ariaLabel} suggestions`} style={listStyle}>
+      {list.matches.map((s, i) => (
+        <li
+          key={s}
+          id={`${listId}-${i}`}
+          role="option"
+          aria-selected={i === list.highlight}
+          // Keep focus in the input so its blur does not commit the half-typed text first.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onPick(s)}
+          onMouseEnter={() => list.setHighlight(i)}
+          style={{ ...optionStyle, background: i === list.highlight ? 'var(--brand-subtle)' : 'transparent' }}
+        >
+          {s}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+interface TagChipsProps {
+  value: string[]
+  onRemove?: (v: string) => void
+  removeLabel: (v: string) => string
+  disabled: boolean
+}
+
+function TagChips({ value, onRemove, removeLabel, disabled }: TagChipsProps) {
+  return value.map((v) => (
+    <Badge
+      key={v}
+      color="grey"
+      size="sm"
+      style={{ textTransform: 'none', letterSpacing: 0, fontSize: 11 }}
+      onRemove={onRemove ? () => onRemove(v) : undefined}
+      removeLabel={removeLabel(v)}
+      removeDisabled={disabled}
+    >
+      {v}
+    </Badge>
+  ))
+}
+
 export function TagInput({
   value,
   onChange,
@@ -128,106 +287,28 @@ export function TagInput({
   'aria-describedby': describedBy,
   style,
 }: TagInputProps) {
-  const [draft, setDraft] = useState('')
-  const [error, setError] = useState<string | null>(null)
   const [focused, setFocused] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [highlight, setHighlight] = useState(-1)
   const inputRef = useRef<HTMLInputElement>(null)
   const uid = useId()
   const listId = `${uid}-list`
   const errorId = `${uid}-error`
-
   const full = maxItems !== undefined && value.length >= maxItems
-  const clean = (raw: string) => {
-    const trimmed = raw.trim()
-    return normalize ? normalize(trimmed) : trimmed
-  }
-
-  /** Add each of `raws` that is new, valid and fits; returns whether all were added. */
-  const add = (raws: string[]): boolean => {
-    const next = [...value]
-    let problem: string | null = null
-    for (const raw of raws) {
-      const v = clean(raw)
-      if (v === '' || next.includes(v)) continue
-      if (maxItems !== undefined && next.length >= maxItems) {
-        problem = `At most ${maxItems}`
-        break
-      }
-      const message = validate?.(v) ?? null
-      if (message) {
-        problem = message
-        continue
-      }
-      next.push(v)
-    }
-    if (next.length !== value.length) onChange(next)
-    setError(problem)
-    return problem === null
-  }
-
-  const remove = (v: string) => {
-    onChange(value.filter((x) => x !== v))
-    setError(null)
-    inputRef.current?.focus()
-  }
-
-  const query = clean(draft).toLowerCase()
-  const matches =
-    suggestions && query !== ''
-      ? suggestions.filter((s) => !value.includes(s) && s.toLowerCase().includes(query)).slice(0, SUGGESTION_LIMIT)
-      : []
-  const listOpen = open && matches.length > 0 && !full
-
-  const commitDraft = () => {
-    if (draft.trim() === '') return
-    if (add([draft])) setDraft('')
-  }
+  const tags = useTagValues({ value, onChange, validate, normalize, maxItems }, inputRef)
+  const { draft, error } = tags
+  const list = useSuggestions(suggestions, value, tags.clean(draft).toLowerCase(), full)
+  const { listOpen, highlight } = list
 
   const pick = (s: string) => {
-    if (add([s])) setDraft('')
-    setOpen(false)
-    setHighlight(-1)
+    if (tags.add([s])) tags.setDraft('')
+    list.close()
     inputRef.current?.focus()
   }
-
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (listOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault()
-      const step = e.key === 'ArrowDown' ? 1 : -1
-      setHighlight((h) => (h + step + matches.length) % matches.length)
-      return
-    }
-    if (e.key === 'Escape' && listOpen) {
-      e.preventDefault()
-      setOpen(false)
-      setHighlight(-1)
-      return
-    }
-    if (e.key === 'Enter' || e.key === ',') {
-      // Enter with nothing typed is left alone, so it can still submit a surrounding form.
-      if (e.key === 'Enter' && draft.trim() === '' && !(listOpen && highlight >= 0)) return
-      e.preventDefault()
-      if (listOpen && highlight >= 0 && e.key === 'Enter') pick(matches[highlight])
-      else commitDraft()
-      return
-    }
-    if (e.key === 'Backspace' && draft === '' && value.length > 0) {
-      e.preventDefault()
-      onChange(value.slice(0, -1))
-      setError(null)
-    }
-  }
-
+  const onKeyDown = tagKeyHandler(tags, list, value.length, pick)
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     const text = e.clipboardData.getData('text')
     if (!/[,\n]/.test(text)) return
     e.preventDefault()
-    const parts = splitTagText(draft + text)
-    const last = parts.pop() ?? ''
-    add(parts)
-    setDraft(last)
+    tags.takeText(draft + text)
   }
 
   const describedByIds = [describedBy, error ? errorId : undefined].filter(Boolean).join(' ') || undefined
@@ -245,19 +326,7 @@ export function TagInput({
           cursor: disabled ? 'not-allowed' : readOnly ? 'default' : 'text',
         }}
       >
-        {value.map((v) => (
-          <Badge
-            key={v}
-            color="grey"
-            size="sm"
-            style={{ textTransform: 'none', letterSpacing: 0, fontSize: 11 }}
-            onRemove={readOnly ? undefined : () => remove(v)}
-            removeLabel={removeLabel(v)}
-            removeDisabled={disabled}
-          >
-            {v}
-          </Badge>
-        ))}
+        <TagChips value={value} onRemove={readOnly ? undefined : tags.remove} removeLabel={removeLabel} disabled={disabled} />
         {!readOnly && (
           <input
             ref={inputRef}
@@ -276,52 +345,26 @@ export function TagInput({
             disabled={disabled || full}
             onChange={(e) => {
               const text = e.target.value
-              setOpen(true)
-              setHighlight(-1)
-              if (error) setError(null)
+              list.reopen()
+              if (error) tags.setError(null)
               // Touch keyboards (key "Unidentified") and autofill deliver a comma with no comma
-              // key press: every part before the last separator is a finished value.
-              if (/[,\n]/.test(text)) {
-                const parts = splitTagText(text)
-                const last = parts.pop() ?? ''
-                add(parts)
-                setDraft(last)
-              } else {
-                setDraft(text)
-              }
+              // key press.
+              if (/[,\n]/.test(text)) tags.takeText(text)
+              else tags.setDraft(text)
             }}
             onKeyDown={onKeyDown}
             onPaste={onPaste}
             onFocus={() => setFocused(true)}
             onBlur={() => {
               setFocused(false)
-              setOpen(false)
-              setHighlight(-1)
-              commitDraft()
+              list.close()
+              tags.commitDraft()
             }}
             style={inputStyle}
           />
         )}
       </div>
-      {listOpen && (
-        <ul id={listId} role="listbox" aria-label={`${ariaLabel} suggestions`} style={listStyle}>
-          {matches.map((s, i) => (
-            <li
-              key={s}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === highlight}
-              // Keep focus in the input so its blur does not commit the half-typed text first.
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(s)}
-              onMouseEnter={() => setHighlight(i)}
-              style={{ ...optionStyle, background: i === highlight ? 'var(--brand-subtle)' : 'transparent' }}
-            >
-              {s}
-            </li>
-          ))}
-        </ul>
-      )}
+      {listOpen && <SuggestionList listId={listId} ariaLabel={ariaLabel} list={list} onPick={pick} />}
       {error && (
         <div id={errorId} role="alert" style={errorStyle}>
           {error}

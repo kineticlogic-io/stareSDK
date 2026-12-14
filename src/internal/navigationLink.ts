@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 
 /**
  * Click handler for an SDK component that renders a real `<a href>` but lets the host app route
- * it (#31): the SDK never depends on a router. A plain left click is handed to `onNavigate`
+ * it: the SDK never depends on a router. A plain left click is handed to `onNavigate`
  * (client-side routing); a modified click (Ctrl/⌘/Shift/Alt, or a non-primary button) keeps the
  * browser's own behavior, so "open in new tab" still works. Without `onNavigate` the link is an
  * ordinary link.

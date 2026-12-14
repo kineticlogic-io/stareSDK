@@ -12,7 +12,7 @@ import { tags } from '@lezer/highlight'
 import { getCspNonce } from '../csp/cspNonce.js'
 
 /**
- * CodeEditor — compact code/JSON editor (stareSDK, operator-approved 2026-09-25), built on
+ * CodeEditor — compact code/JSON editor, built on
  * CodeMirror 6. Import it from the `staresdk/code-editor` subpath: CodeMirror is an optional
  * peer dependency, so apps that never edit code do not pay for it and the main barrel stays
  * dependency-light.
@@ -23,9 +23,9 @@ import { getCspNonce } from '../csp/cspNonce.js'
  * `minHeight` and `maxHeight` (then scrolls) so an editor never balloons a panel.
  *
  * `language="json"` adds JSON highlighting and a parse linter (inline marker + gutter).
- * `language="html"` (0.2.10) adds HTML highlighting (no auto-closing of tags, so typed templates
+ * `language="html"` adds HTML highlighting (no auto-closing of tags, so typed templates
  * stay exactly as written).
- * `completions` (0.2.10) offers caller-supplied completions as the user types (e.g. field tokens
+ * `completions` offers caller-supplied completions as the user types (e.g. field tokens
  * after `{`): the function gets the text and cursor offset and returns where the replaced span
  * starts and the options, or `null` for none. Uses `@codemirror/autocomplete` (optional peer).
  * `diagnostics` adds caller-supplied markers (e.g. server-side validation errors), addressed by
@@ -136,7 +136,7 @@ const theme = EditorView.theme({
 
 /**
  * Token colours: keys cyan, literals purple, strings in plain primary text. Green text is
- * deliberately avoided (operator direction 2026-09-25: green text reads as abrasive), so no
+ * deliberately avoided (green text reads as abrasive), so no
  * token uses the lime/accent hues.
  */
 const highlight = HighlightStyle.define([
@@ -145,7 +145,7 @@ const highlight = HighlightStyle.define([
   { tag: [tags.number, tags.bool, tags.null], color: 'var(--intel-purple)' },
   { tag: [tags.punctuation, tags.separator, tags.bracket], color: 'var(--color-text-secondary)' },
   { tag: tags.invalid, color: 'var(--color-destructive)' },
-  // HTML (0.2.10): tag names cyan, attribute names purple, attribute values plain.
+  // HTML: tag names cyan, attribute names purple, attribute values plain.
   { tag: tags.tagName, color: 'var(--intel-cyan)' },
   { tag: tags.attributeName, color: 'var(--intel-purple)' },
   { tag: tags.attributeValue, color: 'var(--color-text-primary)' },

@@ -37,7 +37,7 @@ describe('CollapsiblePanel', () => {
     act(() => header.click())
     expect(header.getAttribute('aria-expanded')).toBe('false')
     expect(el.textContent).not.toContain('body')
-    act(() => header.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    act(() => { header.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
     expect(el.textContent).toContain('body')
   })
 
@@ -68,7 +68,7 @@ describe('CollapsiblePanel actions', () => {
     const input = el.querySelector('input') as HTMLInputElement
     expect(input).not.toBeNull()
     act(() => input.click())
-    act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    act(() => { input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
     expect(el.textContent).toContain('body')
     // Collapsing hides the actions with the body.
     act(() => (el.querySelector('[role="button"]') as HTMLElement).click())

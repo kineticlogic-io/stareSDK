@@ -1,8 +1,7 @@
 import type { CSSProperties } from 'react'
 
 /**
- * Shared header-control sizing recipe (D-33/D-34, 88-11; height revised post-checkpoint
- * 2026-08-13 when the header itself shrank from 56px to 52px).
+ * Shared header-control sizing recipe.
  *
  * `ClockBadges`, `AssistantButton`, and `UserChip`'s pill all import this so the "resized
  * together, one scale" invariant is enforced by construction rather than by convention — the
@@ -12,17 +11,14 @@ import type { CSSProperties } from 'react'
  * rules are not tripped — same reason `badgeTokens.ts` sits beside `Badge.tsx`.
  */
 
-// 34px against a 52px header keeps ~9px breathing room top+bottom (was 36px against 56px,
-// ~10px each side) — scaled down in step with the header's own -4px revision rather than left
-// unchanged in a now-tighter band.
+// 34px against a 52px header keeps ~9px breathing room top and bottom.
 export const HEADER_CONTROL_HEIGHT = 34
 
 /**
  * Full capsule/pill radius — half the shared control height, so a control using this
  * (instead of `--radius-sm`) always renders with perfectly semicircular ends no matter what
  * `HEADER_CONTROL_HEIGHT` becomes. Derived, not hardcoded, so it can never drift out of sync
- * with the height it depends on (operator correction, post-checkpoint 2026-08-13: "the pill
- * shape should share the height of the diameter of the image and the radius of it as well").
+ * with the height it depends on: the pill's diameter is the control's height.
  *
  * `UserChip` is the one control that overrides `headerControlStyle.borderRadius` with this —
  * see UserChip.tsx. `ClockBadges` and `AssistantButton` stay boxy via `--radius-sm` below.

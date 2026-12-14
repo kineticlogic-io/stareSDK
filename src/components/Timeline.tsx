@@ -8,8 +8,10 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import { TbArrowAutofitWidth, TbZoomIn, TbZoomOut } from 'react-icons/tb'
 import { Button } from './Button.js'
@@ -31,12 +33,14 @@ import {
   zoomTimelineSpan,
   type TimelineLaneItem,
   type TimelineSpan,
+  type TimelineTick,
+  type TimelineTickUnit,
 } from './Timeline.helpers.js'
+import { useElementWidth } from '../internal/useElementWidth.js'
+import { ignoreError } from '../lib/log.js'
 
 /**
- * Timeline (0.2.30, operator-approved 2026-10-22 for the CODEX homepage, kineticlogic-io/OpenStare#392;
- * label-aware lanes, a today label clear of the axis labels and auto height 0.2.31)
- * — dated entries on a horizontal time axis, in non-overlapping lanes.
+ * Timeline — dated entries on a horizontal time axis, in non-overlapping lanes.
  *
  * - An entry with `end` is a **range**, drawn as a bar from start to end; without `end` it is a
  *   **point**, drawn as a diamond marker. `tone` picks a token colour, never a raw colour.
@@ -64,7 +68,7 @@ import {
  *   lanes re-pack only when the zoom crosses a doubling, so panning never reshuffles them.
  * - **Empty**: no entries renders an `EmptyState` and no controls.
  *
- * - **Short spans and picking a time** (0.2.36): `minSpanMs` lets the view zoom in below the
+ * - **Short spans and picking a time**: `minSpanMs` lets the view zoom in below the
  *   default three days (down to a second); the axis then gains hour, minute, second and sub-second
  *   ticks and tooltips carry the time. `onTimePick` reports a time picked on the plot — a click
  *   outside an entry; with `interaction: 'scrub'` also a press-and-drag anywhere on the plot
@@ -72,14 +76,14 @@ import {
  *   per press, a tenth with Shift, from the `now` line). `nowLabel` names the `now` line (default
  *   "Today"; `null` draws the line without a label).
  *
- * - **Density** (0.2.37): `density` draws a bar histogram of counts in equal time buckets between
+ * - **Density**: `density` draws a bar histogram of counts in equal time buckets between
  *   the toolbar and the axis — `start`/`end` the buckets' span, each series' `counts` one per
  *   bucket, the series stacked in their own token tones. A bar's height is its bucket's share of
  *   the busiest bucket in view; hovering one shows its time span and each series' count. With
  *   `density` and no entries the plot and its controls render (no empty state, no lanes, and no
  *   fit button — there are no entries to fit); drag, wheel, pinch, the zoom buttons and the arrow
  *   keys on the focused plot move the view, reported through `onRangeChange`. A series' `color`
- *   (0.2.39) is a colour of the caller's own in place of its tone (data-viz categories).
+ *   is a colour of the caller's own in place of its tone (data-viz categories).
  *
  * Data comes in through props only; design tokens only, so it follows the dark and light themes.
  * Interaction feedback animates only `filter`, `opacity` and `transform`.
@@ -98,25 +102,25 @@ export interface TimelineEntry {
   meta?: string
 }
 
-/** A visible window as the caller gives it. */
-/** One series of a density histogram (0.2.37): a count per bucket, in the series' token tone. */
+/** One series of a density histogram: a count per bucket, in the series' token tone. */
 export interface TimelineDensitySeries {
   label: string
   tone?: TimelineTone
-  /** A colour of the caller's own (0.2.39) — any CSS colour, e.g. a data-viz category colour
+  /** A colour of the caller's own — any CSS colour, e.g. a data-viz category colour
    *  generated from the series' identity; overrides `tone`. */
   color?: string
   /** One count per bucket; a missing or non-finite count is 0. */
   counts: number[]
 }
 
-/** A density histogram (0.2.37): equal buckets from `start` to `end`, one count per bucket per series. */
+/** A density histogram: equal buckets from `start` to `end`, one count per bucket per series. */
 export interface TimelineDensity {
   start: string | Date
   end: string | Date
   series: TimelineDensitySeries[]
 }
 
+/** A visible window as the caller gives it. */
 export interface TimelineRange {
   start: string | Date
   end: string | Date
@@ -128,7 +132,7 @@ export interface TimelineProps {
   selectedId?: string | null
   /**
    * Total height in px, toolbar and axis included. More lanes than fit scroll. Without it the
-   * timeline sizes to its lanes, between `minHeight` and `maxHeight` (0.2.31; 0.2.30 defaulted to 260).
+   * timeline sizes to its lanes, between `minHeight` and `maxHeight`.
    */
   height?: number
   /** Least auto height in px (default: room for two lanes). Ignored when `height` is set. */
@@ -144,19 +148,19 @@ export interface TimelineProps {
   'aria-label': string
   /** Where the "today" line sits (default the current date); `null` hides it. */
   now?: string | Date | null
-  /** The `now` line's label (0.2.36; default "Today", shown upper-case); `null` draws the line
+  /** The `now` line's label (default "Today", shown upper-case); `null` draws the line
    *  without a label. */
   nowLabel?: string | null
-  /** The narrowest span the view zooms in to, in ms (0.2.36; default three days, at least one
+  /** The narrowest span the view zooms in to, in ms (default three days, at least one
    *  second). Below three days the axis gains hour, minute, second and sub-second ticks. */
   minSpanMs?: number
-  /** A time picked on the plot, in epoch ms (0.2.36): a click outside an entry; with
+  /** A time picked on the plot, in epoch ms: a click outside an entry; with
    *  `interaction: 'scrub'`, also a press-and-drag and the arrow keys on the focused plot. */
   onTimePick?: (ms: number) => void
-  /** What dragging the plot does (0.2.36): `'pan'` (default) moves the view; `'scrub'` picks times
+  /** What dragging the plot does: `'pan'` (default) moves the view; `'scrub'` picks times
    *  through `onTimePick`, and Shift+drag moves the view. */
   interaction?: 'pan' | 'scrub'
-  /** A density histogram between the toolbar and the axis (0.2.37). With it, an empty `entries`
+  /** A density histogram between the toolbar and the axis. With it, an empty `entries`
    *  still renders the plot and its controls. */
   density?: TimelineDensity
   /** Empty-state title (default "No entries to show"). */
@@ -302,46 +306,9 @@ function datesOf(it: Item, withTime: boolean): string {
   return it.point ? f(it.start) : `${f(it.start)} to ${f(it.end)}`
 }
 
-export function Timeline({
-  entries,
-  onSelect,
-  selectedId = null,
-  height,
-  minHeight,
-  maxHeight,
-  initialRange,
-  range,
-  onRangeChange,
-  'aria-label': ariaLabel,
-  now,
-  nowLabel,
-  minSpanMs,
-  onTimePick,
-  interaction = 'pan',
-  density,
-  emptyTitle = 'No entries to show',
-  emptyDescription,
-  style,
-}: TimelineProps) {
-  const uid = useId()
-  const minSpan = resolveTimelineMinSpan(minSpanMs)
-  const subDay = minSpan < TIMELINE_MIN_SPAN_MS
-  const scrub = interaction === 'scrub' && onTimePick !== undefined
-  const plotRef = useRef<HTMLDivElement>(null)
-  const scrollerRef = useRef<HTMLDivElement>(null)
-  const entryEls = useRef(new Map<string, HTMLButtonElement>())
-  const pendingFocus = useRef<string | null>(null)
-  const suppressClick = useRef(false)
-  const drag = useRef<{ x: number; y: number; span: TimelineSpan; msPerPx: number; scrollTop: number; moved: boolean; mouse: boolean; scrubbing: boolean } | null>(null)
-  const pointers = useRef(new Map<number, number>())
-  const pinch = useRef<{ d0: number; span: TimelineSpan; anchor: number } | null>(null)
-
-  const [width, setWidth] = useState(FALLBACK_WIDTH)
-  const [dragging, setDragging] = useState(false)
-  const [focusId, setFocusId] = useState<string | null>(null)
-  const [clock, setClock] = useState(() => Date.now())
+/** Text measurement, redone once when a web font finishes loading after mount (label widths change). */
+function useMeasure(): MeasureText {
   const [measure, setMeasure] = useState(createMeasure)
-  // A web font that finishes loading after mount changes label widths: measure again once.
   useEffect(() => {
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined
     if (!fonts || fonts.status === 'loaded') return
@@ -350,15 +317,18 @@ export function Timeline({
       () => {
         if (live) setMeasure(() => createMeasure())
       },
-      () => {},
+      ignoreError('a font that never loads keeps the first measurement'),
     )
     return () => {
       live = false
     }
   }, [])
+  return measure
+}
 
-  // ---- entries, in time order
-  const items = useMemo<Item[]>(() => {
+/** The entries that parse, in time order, each with its index in that order. */
+function useTimelineItems(entries: TimelineEntry[]): Item[] {
+  return useMemo<Item[]>(() => {
     const out: Omit<Item, 'index'>[] = []
     for (const entry of entries) {
       const a = parseTimelineTime(entry.start)
@@ -372,15 +342,29 @@ export function Timeline({
     out.sort((p, q) => p.start - q.start || q.end - p.end || (p.id < q.id ? -1 : p.id > q.id ? 1 : 0))
     return out.map((it, index) => ({ ...it, index }))
   }, [entries])
-  const fitted = useMemo(() => fitTimelineSpan(items, minSpan), [items, minSpan])
-  const buckets = useMemo(() => densityBuckets(density), [density])
-  const hasDensity = density !== undefined
-  /** Nothing to draw at all: the empty state. */
-  const empty = items.length === 0 && !hasDensity
-  /** A density histogram and no entries: no lanes, nothing to fit. */
-  const densityOnly = items.length === 0 && hasDensity
+}
 
-  // ---- the visible window: controlled, else the user's, else fitted to the entries
+/** The "today" instant, refreshed each minute unless the caller fixes it; `null` when hidden. */
+function useToday(now: TimelineProps['now']) {
+  const [clock, setClock] = useState(() => Date.now())
+  useEffect(() => {
+    if (now !== undefined) return
+    const id = setInterval(() => setClock(Date.now()), 60_000)
+    return () => clearInterval(id)
+  }, [now])
+  const today = now === null ? null : now === undefined ? clock : parseTimelineTime(now)
+  return { clock, today }
+}
+
+interface SpanArgs extends Pick<TimelineProps, 'range' | 'initialRange' | 'onRangeChange'> {
+  minSpan: number
+  fitted: TimelineSpan | null
+  clock: number
+  width: number
+}
+
+/** The visible window: controlled, else the user's, else fitted to the entries. */
+function useTimelineSpan({ range, initialRange, onRangeChange, minSpan, fitted, clock, width }: SpanArgs) {
   const controlledStart = parseTimelineTime(range?.start)
   const controlledEnd = parseTimelineTime(range?.end)
   const controlled = range !== undefined
@@ -402,34 +386,23 @@ export function Timeline({
     },
     [controlled, fitted, onRangeChange, minSpan],
   )
+  return { span, msPerPx, commit }
+}
 
-  // Handlers attached outside React (wheel) read the latest values through this ref.
-  const latest = useRef({ span, msPerPx, commit, minSpan })
+interface ViewState {
+  span: TimelineSpan
+  msPerPx: number
+  minSpan: number
+  commit: (next: TimelineSpan | null) => void
+}
+
+/** Wheel: zoom about the pointer (pinch on a trackpad arrives as ctrl+wheel); sideways pans. */
+function useWheelZoom(plotRef: RefObject<HTMLDivElement | null>, view: ViewState, remountKey: unknown) {
+  // The listener is attached outside React, so it reads the latest values through this ref.
+  const latest = useRef(view)
   useLayoutEffect(() => {
-    latest.current = { span, msPerPx, commit, minSpan }
+    latest.current = view
   })
-
-  // ---- measure
-  useEffect(() => {
-    const el = plotRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.floor(entry.contentRect.width)
-      if (w > 0) setWidth(w)
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [empty])
-
-  // ---- today, refreshed each minute unless the caller fixes it
-  useEffect(() => {
-    if (now !== undefined) return
-    const id = setInterval(() => setClock(Date.now()), 60_000)
-    return () => clearInterval(id)
-  }, [now])
-  const today = now === null ? null : now === undefined ? clock : parseTimelineTime(now)
-
-  // ---- wheel: zoom about the pointer (pinch on a trackpad arrives as ctrl+wheel); sideways pans
   useEffect(() => {
     const el = plotRef.current
     if (!el) return
@@ -450,9 +423,11 @@ export function Timeline({
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [empty])
+  }, [remountKey, plotRef])
+}
 
-  // ---- lanes: packed at the current scale rounded up to a doubling, so a pan never re-packs
+/** Lanes packed at the current scale rounded up to a doubling, so a pan never re-packs. */
+function useLanes(items: Item[], measure: MeasureText, msPerPx: number) {
   const packScale = 2 ** Math.ceil(Math.log2(Math.max(msPerPx, 1)))
   /** Each entry's label width in px (the selected weight, so selecting never needs more room). */
   const labelW = useMemo(() => {
@@ -492,18 +467,13 @@ export function Timeline({
     }
     return next
   }, [items, lanes])
+  return { labelW, lanes, laneCount, nextInLane }
+}
 
-  const ticks = useMemo(() => timelineTicks({ start: span.start, end: span.end }, width, 80, subDay), [span.start, span.end, width, subDay])
-
-  const xOf = (t: number) => (t - span.start) / msPerPx
-  const visible = items.filter((it) => xOf(it.end) >= -(LABEL_MAX_PX + FOOTPRINT_PX) && xOf(it.start) <= width)
-  const visibleIds = new Set(visible.map((it) => it.id))
-  const tabStop =
-    (focusId && visibleIds.has(focusId) && focusId) ||
-    (selectedId && visibleIds.has(selectedId) && selectedId) ||
-    visible.find((it) => xOf(it.start) >= 0)?.id ||
-    visible[0]?.id ||
-    null
+/** Keyboard focus on entry buttons, including focus that has to wait for a pan to render its entry. */
+function useEntryFocus(lanes: Map<string, number>, scrollerRef: RefObject<HTMLDivElement | null>) {
+  const entryEls = useRef(new Map<string, HTMLButtonElement>())
+  const pendingFocus = useRef<string | null>(null)
 
   /** Focuses a rendered entry without letting the browser scroll the clipped plot sideways. */
   const focusEntry = useCallback(
@@ -519,43 +489,58 @@ export function Timeline({
       }
       return true
     },
-    [lanes],
+    [lanes, scrollerRef],
   )
 
-  // ---- keyboard focus that had to wait for a pan to bring its entry into the DOM
   useEffect(() => {
     const id = pendingFocus.current
     if (id && focusEntry(id)) pendingFocus.current = null
   })
 
+  const registerEntry = useCallback((id: string, el: HTMLButtonElement | null) => {
+    if (el) entryEls.current.set(id, el)
+    else entryEls.current.delete(id)
+  }, [])
+
+  /** Focus `id` now when it is in view and rendered, else once it is. */
+  const focusOrDefer = (id: string, inView: boolean) => {
+    if (!inView || !focusEntry(id)) pendingFocus.current = id
+  }
+  return { registerEntry, focusOrDefer }
+}
+
+interface KeyArgs extends ViewState, Pick<TimelineProps, 'onSelect' | 'onTimePick'> {
+  items: Item[]
+  plotRef: RefObject<HTMLDivElement | null>
+  scrub: boolean
+  today: number | null
+  setFocusId: (id: string) => void
+  focusOrDefer: (id: string, inView: boolean) => void
+}
+
+/** Keys: arrows / Home / End move between entries, Enter selects, +/- zoom; on the plot, arrows pan or scrub. */
+function useTimelineKeys({ items, span, minSpan, commit, plotRef, scrub, today, onSelect, onTimePick, setFocusId, focusOrDefer }: KeyArgs) {
   const moveTo = (index: number) => {
     const it = items[Math.max(0, Math.min(items.length - 1, index))]
     if (!it) return
     setFocusId(it.id)
-    if (it.start < span.start || it.start > span.end) {
-      pendingFocus.current = it.id
+    const inView = it.start >= span.start && it.start <= span.end
+    if (!inView) {
       const len = span.end - span.start
       commit({ start: it.start - len / 2, end: it.start + len / 2 })
-    } else if (!focusEntry(it.id)) {
-      pendingFocus.current = it.id
     }
+    focusOrDefer(it.id, inView)
   }
 
-  const zoomBy = (factor: number, anchor?: number) => commit(zoomTimelineSpan(span, factor, anchor, minSpan))
-
-  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+  return (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.metaKey || e.ctrlKey) return
     const target = e.target as HTMLElement
     const entryId = target.dataset?.entryId
     const current = entryId != null ? items.find((it) => it.id === entryId) : undefined
-    if (e.key === '+' || e.key === '=' || e.key === 'Add') {
+    const zoom = e.key === '+' || e.key === '=' || e.key === 'Add' ? ZOOM_STEP : e.key === '-' || e.key === '_' || e.key === 'Subtract' ? 1 / ZOOM_STEP : null
+    if (zoom !== null) {
       e.preventDefault()
-      zoomBy(ZOOM_STEP, current?.start)
-      return
-    }
-    if (e.key === '-' || e.key === '_' || e.key === 'Subtract') {
-      e.preventDefault()
-      zoomBy(1 / ZOOM_STEP, current?.start)
+      commit(zoomTimelineSpan(span, zoom, current?.start, minSpan))
       return
     }
     if (current) {
@@ -586,46 +571,55 @@ export function Timeline({
       commit(panTimelineSpan(span, dir * 0.1 * len))
     }
   }
+}
 
-  /** The instant under a pointer at `clientX`. */
-  const timeAt = (clientX: number) => {
-    const rect = plotRef.current?.getBoundingClientRect()
-    return Math.round(span.start + (clientX - (rect?.left ?? 0)) * msPerPx)
+function capturePointer(el: HTMLElement | null, pointerId: number) {
+  try {
+    el?.setPointerCapture?.(pointerId)
+  } catch {
+    // Not capturable (a synthetic event, or the pointer is already gone); the drag still works.
   }
+}
 
-  // ---- pointer: drag pans, two pointers pinch
-  const capture = (pointerId: number) => {
-    try {
-      plotRef.current?.setPointerCapture?.(pointerId)
-    } catch {
-      /* not capturable (a synthetic event, or the pointer is already gone) */
-    }
-  }
+/** The instant under a pointer at `clientX`. */
+const timeAtClient = (el: HTMLElement | null, span: TimelineSpan, msPerPx: number, clientX: number) =>
+  Math.round(span.start + (clientX - (el?.getBoundingClientRect().left ?? 0)) * msPerPx)
+
+interface PointerArgs extends ViewState, Pick<TimelineProps, 'onTimePick'> {
+  plotRef: RefObject<HTMLDivElement | null>
+  scrollerRef: RefObject<HTMLDivElement | null>
+  scrub: boolean
+}
+
+type PanDrag = { x: number; y: number; span: TimelineSpan; msPerPx: number; scrollTop: number; moved: boolean; mouse: boolean; scrubbing: boolean }
+
+/** Pointer on the plot: drag pans (or scrubs), two pointers pinch, a plain click picks a time. */
+function useTimelinePointer({ plotRef, scrollerRef, span, msPerPx, minSpan, commit, scrub, onTimePick }: PointerArgs) {
+  const suppressClick = useRef(false)
+  const drag = useRef<PanDrag | null>(null)
+  const pointers = useRef(new Map<number, number>())
+  const pinch = useRef<{ d0: number; span: TimelineSpan; anchor: number } | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const timeAt = (clientX: number) => timeAtClient(plotRef.current, span, msPerPx, clientX)
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     suppressClick.current = false
+    const mouse = !e.pointerType || e.pointerType === 'mouse'
     // A mouse has one pointer; a release outside the plot before a drag began left no pointerup here.
-    if (!e.pointerType || e.pointerType === 'mouse') pointers.current.clear()
+    if (mouse) pointers.current.clear()
     pointers.current.set(e.pointerId ?? 0, e.clientX)
     if (pointers.current.size === 2) {
-      capture(e.pointerId)
+      capturePointer(plotRef.current, e.pointerId)
       const [a, b] = [...pointers.current.values()]
-      const rect = plotRef.current?.getBoundingClientRect()
-      pinch.current = { d0: Math.max(1, Math.abs(a - b)), span, anchor: span.start + ((a + b) / 2 - (rect?.left ?? 0)) * msPerPx }
+      const left = plotRef.current?.getBoundingClientRect().left ?? 0
+      pinch.current = { d0: Math.max(1, Math.abs(a - b)), span, anchor: span.start + ((a + b) / 2 - left) * msPerPx }
       drag.current = null
       return
     }
     const scrubbing = scrub && !e.shiftKey
-    drag.current = {
-      x: e.clientX,
-      y: e.clientY,
-      span,
-      msPerPx,
-      scrollTop: scrollerRef.current?.scrollTop ?? 0,
-      moved: false,
-      mouse: !e.pointerType || e.pointerType === 'mouse',
-      scrubbing,
-    }
+    const scrollTop = scrollerRef.current?.scrollTop ?? 0
+    drag.current = { x: e.clientX, y: e.clientY, span, msPerPx, scrollTop, moved: false, mouse, scrubbing }
     if (scrubbing) onTimePick?.(timeAt(e.clientX))
   }
 
@@ -647,7 +641,7 @@ export function Timeline({
     if (!d.moved) {
       // Capture only once it is a drag: a captured press would retarget the click off the entry.
       d.moved = true
-      capture(e.pointerId)
+      capturePointer(plotRef.current, e.pointerId)
       setDragging(true)
     }
     if (d.scrubbing) {
@@ -672,28 +666,381 @@ export function Timeline({
     if (dragging) setDragging(false)
   }
 
-  // ---- render
+  const onClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!suppressClick.current) return
+    suppressClick.current = false
+    e.stopPropagation()
+    e.preventDefault()
+  }
+
+  return { dragging, handlers: { onPointerDown, onPointerMove, onPointerUp: endPointer, onPointerCancel: endPointer, onClickCapture } }
+}
+
+type HeightArgs = Pick<TimelineProps, 'height' | 'minHeight' | 'maxHeight'> & { empty: boolean; densityOnly: boolean; hasDensity: boolean; laneCount: number }
+
+/** `height`, else as tall as the lanes between `minHeight` and `maxHeight`. */
+function timelineHeight({ height, minHeight, maxHeight, empty, densityOnly, hasDensity, laneCount }: HeightArgs): number {
+  if (height !== undefined) return height
+  if (densityOnly) return 2 + TOOLBAR_H + DENSITY_MIN_H * 2 + AXIS_H
   const autoMin = minHeight ?? CHROME_H + 2 * LANE_H
   const autoMax = Math.max(autoMin, maxHeight ?? AUTO_MAX_HEIGHT)
   const densityH = hasDensity ? DENSITY_MIN_H : 0
-  const resolvedHeight =
-    height ??
-    (densityOnly
-      ? 2 + TOOLBAR_H + DENSITY_MIN_H * 2 + AXIS_H
-      : Math.min(autoMax, Math.max(autoMin, empty ? EMPTY_AUTO_HEIGHT : CHROME_H + densityH + laneCount * LANE_H)))
-  const rootStyle: CSSProperties = {
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-    height: resolvedHeight,
-    boxSizing: 'border-box',
-    background: 'var(--color-bg-secondary)',
-    border: '1px solid var(--color-glass-border)',
-    borderRadius: 'var(--radius-md)',
-    fontFamily: 'var(--font-sans)',
-    overflow: 'hidden',
-    ...style,
+  return Math.min(autoMax, Math.max(autoMin, empty ? EMPTY_AUTO_HEIGHT : CHROME_H + densityH + laneCount * LANE_H))
+}
+
+/** The one entry with a tab stop: the focused one, else the selected one, else the first in view. */
+function pickTabStop(visible: Item[], focusId: string | null, selectedId: string | null, xOf: (t: number) => number): string | null {
+  const ids = new Set(visible.map((it) => it.id))
+  if (focusId && ids.has(focusId)) return focusId
+  if (selectedId && ids.has(selectedId)) return selectedId
+  return visible.find((it) => xOf(it.start) >= 0)?.id ?? visible[0]?.id ?? null
+}
+
+function TimelineToolbar({ span, unit, densityOnly, onZoom, onFit }: { span: TimelineSpan; unit: TimelineTickUnit; densityOnly: boolean; onZoom: (factor: number) => void; onFit: () => void }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 'var(--space-sm)',
+        height: TOOLBAR_H,
+        flexShrink: 0,
+        padding: '0 var(--space-xs) 0 var(--space-sm)',
+        borderBottom: '1px solid var(--color-glass-border)',
+      }}
+    >
+      <span
+        data-timeline-span=""
+        style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+      >
+        {formatTimelineSpan(span, unit)}
+      </span>
+      <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
+        <Button size="xs" variant="ghost" icon={<TbZoomIn />} aria-label="Zoom in" title="Zoom in" onClick={() => onZoom(ZOOM_STEP)} />
+        <Button size="xs" variant="ghost" icon={<TbZoomOut />} aria-label="Zoom out" title="Zoom out" onClick={() => onZoom(1 / ZOOM_STEP)} />
+        {!densityOnly && (
+          <Button size="xs" variant="ghost" icon={<TbArrowAutofitWidth />} aria-label="Fit all entries" title="Fit all entries" onClick={onFit} />
+        )}
+      </span>
+    </div>
+  )
+}
+
+/** Grid lines and the today line, behind the lanes at full height. */
+function GridLines({ ticks, xOf, todayPx }: { ticks: TimelineTick[]; xOf: (t: number) => number; todayPx: number | null }) {
+  return (
+    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {ticks.map((tk) => (
+        <div
+          key={tk.t}
+          style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 1, background: 'var(--color-glass-border)', transform: `translateX(${Math.round(xOf(tk.t))}px)` }}
+        />
+      ))}
+      {todayPx != null && (
+        <div
+          data-timeline-today=""
+          style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 0, borderLeft: '1px dashed var(--color-destructive)', transform: `translateX(${todayPx}px)` }}
+        />
+      )}
+    </div>
+  )
+}
+
+interface AxisProps {
+  ticks: TimelineTick[]
+  xOf: (t: number) => number
+  width: number
+  todayPx: number | null
+  nowText: string | null
+  measure: MeasureText
+}
+
+/** The tick labels and the now label, laid out so the now label clears them (`layoutTimelineAxisLabels`). */
+function TimelineAxis({ ticks, xOf, width, todayPx, nowText, measure }: AxisProps) {
+  const todayW = nowText ? Math.ceil(measure(nowText.toUpperCase(), TODAY_FONT, 10) + nowLabelExtraPx(nowText)) : 0
+  const axis = layoutTimelineAxisLabels(
+    ticks.map((tk) => ({ left: Math.round(xOf(tk.t)) + 4, width: measure(tk.label, TICK_FONT, 11) })),
+    todayPx != null && nowText ? { x: todayPx, width: todayW } : null,
+    width,
+  )
+  const hiddenTicks = new Set(axis.hiddenTicks)
+  return (
+    <div
+      aria-hidden
+      data-timeline-axis=""
+      style={{ position: 'relative', height: AXIS_H, flexShrink: 0, borderBottom: '1px solid var(--color-glass-border)', overflow: 'hidden', pointerEvents: 'none' }}
+    >
+      {ticks.map((tk, i) =>
+        hiddenTicks.has(i) ? null : (
+          <span
+            key={tk.t}
+            data-tick=""
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              lineHeight: `${AXIS_H}px`,
+              fontSize: 11,
+              color: 'var(--color-text-secondary)',
+              whiteSpace: 'nowrap',
+              transform: `translateX(${Math.round(xOf(tk.t)) + 4}px)`,
+            }}
+          >
+            {tk.label}
+          </span>
+        ),
+      )}
+      {todayPx != null && nowText && axis.todayLeft != null && (
+        <span
+          data-timeline-today-label=""
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: todayW,
+            boxSizing: 'border-box',
+            textAlign: 'center',
+            whiteSpace: 'nowrap',
+            lineHeight: `${AXIS_H}px`,
+            padding: '0 4px',
+            fontSize: 10,
+            fontWeight: 600,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: 'var(--color-destructive)',
+            background: 'var(--color-bg-secondary)',
+            // Whichever side of the line clears the tick labels.
+            transform: `translateX(${Math.round(axis.todayLeft)}px)`,
+          }}
+        >
+          {nowText}
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** What every entry button needs to know about the lanes and the view. */
+interface LaneView {
+  lanes: Map<string, number>
+  nextInLane: Map<string, number>
+  labelW: Map<string, number>
+  xOf: (t: number) => number
+  width: number
+  selectedId: string | null
+  tabStop: string | null
+  withTime: boolean
+  onSelect?: (id: string) => void
+  setFocusId: (id: string) => void
+  registerEntry: (id: string, el: HTMLButtonElement | null) => void
+}
+
+const labelStyle = (maxWidth: number): CSSProperties => ({
+  display: 'block',
+  maxWidth: Math.max(0, maxWidth),
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  minWidth: 0,
+})
+
+function PointMark({ tone, selected }: { tone: string; selected: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="ui-timeline__mark"
+      style={{
+        flexShrink: 0,
+        width: MARKER,
+        height: MARKER,
+        background: tone,
+        borderRadius: 2,
+        transform: `rotate(45deg)${selected ? ' scale(1.3)' : ''}`,
+        boxShadow: selected ? `0 0 0 2px var(--color-bg-secondary), 0 0 0 3px ${tone}` : undefined,
+      }}
+    />
+  )
+}
+
+/** A range's bar, clipped to near the view, with its label inside when it fits there. */
+function RangeBar({ tone, selected, width, label }: { tone: string; selected: boolean; width: number; label: ReactNode }) {
+  return (
+    <span
+      className="ui-timeline__bar"
+      style={{
+        position: 'relative',
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        width,
+        height: BAR_H,
+        boxSizing: 'border-box',
+        background: `color-mix(in srgb, ${tone} ${selected ? 42 : 22}%, transparent)`,
+        // Longhands only: React warns when a shorthand and its longhand change together.
+        borderTop: `1px solid ${selected ? tone : 'transparent'}`,
+        borderRight: `1px solid ${selected ? tone : 'transparent'}`,
+        borderBottom: `1px solid ${selected ? tone : 'transparent'}`,
+        borderLeft: `3px solid ${tone}`,
+        borderRadius: 'var(--radius-sm)',
+        overflow: 'hidden',
+      }}
+    >
+      {label}
+    </span>
+  )
+}
+
+/** Where an entry's button sits and how its label fits: inside a wide range bar, else beside. */
+function entryGeometry(it: Item, v: LaneView) {
+  const x0 = v.xOf(it.start)
+  const x1 = v.xOf(it.end)
+  const nextStart = v.nextInLane.get(it.id)
+  const roomEnd = Math.min(v.width, nextStart == null ? Infinity : v.xOf(nextStart)) - 6
+  if (it.point) {
+    return { left: x0 - MARKER / 2, barW: 0, inside: false, visibleW: 0, insideLeft: 0, besideRoom: Math.min(LABEL_MAX_PX, roomEnd - (x0 + MARKER / 2 + 4)) }
   }
+  const c0 = Math.max(x0, -CLIP_PAD)
+  const c1 = Math.min(x1, v.width + CLIP_PAD)
+  const barW = Math.max(3, c1 - c0)
+  const visibleW = Math.min(c1, v.width) - Math.max(c0, 0)
+  // Inside when the bar holds the whole label; a bar cut off by the view keeps its label inside
+  // (beside it would be out of view), truncated to the visible part.
+  const lw = v.labelW.get(it.id) ?? 0
+  const inside = visibleW >= INSIDE_LABEL_MIN_PX && (x1 - x0 >= lw + INSIDE_LABEL_PAD || visibleW < x1 - x0 - 1)
+  return { left: c0, barW, inside, visibleW, insideLeft: Math.max(0, -c0) + 5, besideRoom: Math.min(LABEL_MAX_PX, roomEnd - (c0 + barW + 4)) }
+}
+
+function EntryButton({ it, view: v }: { it: Item; view: LaneView }) {
+  const lane = v.lanes.get(it.id) ?? 0
+  const tone = `var(${TONE_TOKEN[it.entry.tone ?? 'accent']})`
+  const selected = it.id === v.selectedId
+  const y = LANES_PAD + lane * LANE_H + (LANE_H - BAR_H) / 2
+  const dates = datesOf(it, v.withTime)
+  const g = entryGeometry(it, v)
+  const label = (style: CSSProperties) => (
+    <span className="ui-timeline__label" style={style}>
+      {it.entry.label}
+    </span>
+  )
+  return (
+    <button
+      ref={(el) => v.registerEntry(it.id, el)}
+      type="button"
+      className="ui-timeline__entry"
+      data-entry-id={it.id}
+      data-kind={it.point ? 'point' : 'range'}
+      data-lane={lane}
+      aria-label={it.entry.meta ? `${it.entry.label}, ${dates}, ${it.entry.meta}` : `${it.entry.label}, ${dates}`}
+      aria-pressed={v.onSelect ? selected : undefined}
+      title={[it.entry.label, dates, it.entry.meta].filter(Boolean).join('\n')}
+      tabIndex={it.id === v.tabStop ? 0 : -1}
+      onFocus={() => v.setFocusId(it.id)}
+      onClick={() => {
+        v.setFocusId(it.id)
+        v.onSelect?.(it.id)
+      }}
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        height: BAR_H,
+        display: 'flex',
+        alignItems: 'center',
+        padding: 0,
+        margin: 0,
+        border: 'none',
+        background: 'transparent',
+        color: 'var(--color-text-primary)',
+        font: 'inherit',
+        fontSize: 11,
+        fontWeight: selected ? 600 : 500,
+        cursor: 'inherit',
+        borderRadius: 'var(--radius-sm)',
+        whiteSpace: 'nowrap',
+        gap: 4,
+        transform: `translate(${Math.round(g.left)}px, ${y}px)`,
+      }}
+    >
+      {it.point ? (
+        <PointMark tone={tone} selected={selected} />
+      ) : (
+        <RangeBar
+          tone={tone}
+          selected={selected}
+          width={g.barW}
+          label={g.inside && label({ ...labelStyle(g.visibleW - 12), position: 'absolute', left: g.insideLeft })}
+        />
+      )}
+      {!g.inside && g.besideRoom >= 20 && label(labelStyle(g.besideRoom))}
+    </button>
+  )
+}
+
+function LaneEntries({ visible, laneCount, view, scrollerRef }: { visible: Item[]; laneCount: number; view: LaneView; scrollerRef: RefObject<HTMLDivElement | null> }) {
+  return (
+    <div
+      ref={scrollerRef}
+      className="ui-timeline__lanes"
+      onScroll={(e) => {
+        // Focus can scroll a clipped box sideways; the axis would no longer line up.
+        if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0
+      }}
+      style={{ position: 'relative', flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto' }}
+    >
+      <div style={{ position: 'relative', height: LANES_PAD * 2 + laneCount * LANE_H }}>
+        {visible.map((it) => (
+          <EntryButton key={it.id} it={it} view={view} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const ROOT_STYLE: CSSProperties = {
+  position: 'relative',
+  display: 'flex',
+  flexDirection: 'column',
+  boxSizing: 'border-box',
+  background: 'var(--color-bg-secondary)',
+  border: '1px solid var(--color-glass-border)',
+  borderRadius: 'var(--radius-md)',
+  fontFamily: 'var(--font-sans)',
+  overflow: 'hidden',
+}
+
+export function Timeline(props: TimelineProps) {
+  const {
+    entries, onSelect, selectedId = null, 'aria-label': ariaLabel, now, nowLabel, minSpanMs, onTimePick,
+    interaction = 'pan', density, emptyTitle = 'No entries to show', emptyDescription, style,
+  } = props
+  const uid = useId()
+  const minSpan = resolveTimelineMinSpan(minSpanMs)
+  const subDay = minSpan < TIMELINE_MIN_SPAN_MS
+  const scrub = interaction === 'scrub' && onTimePick !== undefined
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const measure = useMeasure()
+  const items = useTimelineItems(entries)
+  const fitted = useMemo(() => fitTimelineSpan(items, minSpan), [items, minSpan])
+  const buckets = useMemo(() => densityBuckets(density), [density])
+  const hasDensity = density !== undefined
+  /** Nothing to draw at all: the empty state. */
+  const empty = items.length === 0 && !hasDensity
+  /** A density histogram and no entries: no lanes, nothing to fit. */
+  const densityOnly = items.length === 0 && hasDensity
+  const [plotRef, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH, empty)
+  const { clock, today } = useToday(now)
+  const { span, msPerPx, commit } = useTimelineSpan({ ...props, minSpan, fitted, clock, width })
+  const viewState: ViewState = { span, msPerPx, minSpan, commit }
+  useWheelZoom(plotRef, viewState, empty)
+  const { labelW, lanes, laneCount, nextInLane } = useLanes(items, measure, msPerPx)
+  const ticks = useMemo(() => timelineTicks({ start: span.start, end: span.end }, width, 80, subDay), [span.start, span.end, width, subDay])
+  const { registerEntry, focusOrDefer } = useEntryFocus(lanes, scrollerRef)
+  const onKeyDown = useTimelineKeys({ ...viewState, items, plotRef, scrub, today, onSelect, onTimePick, setFocusId, focusOrDefer })
+  const { dragging, handlers } = useTimelinePointer({ ...viewState, plotRef, scrollerRef, scrub, onTimePick })
+
+  const rootStyle: CSSProperties = { ...ROOT_STYLE, height: timelineHeight({ ...props, empty, densityOnly, hasDensity, laneCount }), ...style }
 
   if (empty) {
     return (
@@ -703,17 +1050,13 @@ export function Timeline({
     )
   }
 
+  const xOf = (t: number) => (t - span.start) / msPerPx
+  const visible = items.filter((it) => xOf(it.end) >= -(LABEL_MAX_PX + FOOTPRINT_PX) && xOf(it.start) <= width)
+  const tabStop = pickTabStop(visible, focusId, selectedId, xOf)
   const todayX = today == null ? null : xOf(today)
   const todayPx = todayX != null && todayX >= 0 && todayX <= width ? Math.round(todayX) : null
-  const todayShown = todayPx != null
   const nowText = nowLabel === undefined ? TODAY_TEXT : nowLabel
-  const todayW = nowText ? Math.ceil(measure(nowText.toUpperCase(), TODAY_FONT, 10) + nowLabelExtraPx(nowText)) : 0
-  const axis = layoutTimelineAxisLabels(
-    ticks.ticks.map((tk) => ({ left: Math.round(xOf(tk.t)) + 4, width: measure(tk.label, TICK_FONT, 11) })),
-    todayPx != null && nowText ? { x: todayPx, width: todayW } : null,
-    width,
-  )
-  const hiddenTicks = new Set(axis.hiddenTicks)
+  const laneView: LaneView = { lanes, nextInLane, labelW, xOf, width, selectedId, tabStop, withTime: subDay, onSelect, setFocusId, registerEntry }
   const helpId = `${uid}-help`
 
   return (
@@ -724,33 +1067,13 @@ export function Timeline({
           : 'Arrow keys move between entries in time order. Enter selects. Plus and minus zoom.'}
         {scrub ? ' On the timeline itself, left and right arrow keys move the time.' : ''}
       </div>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 'var(--space-sm)',
-          height: TOOLBAR_H,
-          flexShrink: 0,
-          padding: '0 var(--space-xs) 0 var(--space-sm)',
-          borderBottom: '1px solid var(--color-glass-border)',
-        }}
-      >
-        <span
-          data-timeline-span=""
-          style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-        >
-          {formatTimelineSpan(span, ticks.unit)}
-        </span>
-        <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
-          <Button size="xs" variant="ghost" icon={<TbZoomIn />} aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(ZOOM_STEP)} />
-          <Button size="xs" variant="ghost" icon={<TbZoomOut />} aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)} />
-          {!densityOnly && (
-            <Button size="xs" variant="ghost" icon={<TbArrowAutofitWidth />} aria-label="Fit all entries" title="Fit all entries" onClick={() => commit(null)} />
-          )}
-        </span>
-      </div>
-
+      <TimelineToolbar
+        span={span}
+        unit={ticks.unit}
+        densityOnly={densityOnly}
+        onZoom={(factor) => commit(zoomTimelineSpan(span, factor, undefined, minSpan))}
+        onFit={() => commit(null)}
+      />
       <div
         ref={plotRef}
         data-timeline-plot=""
@@ -758,17 +1081,7 @@ export function Timeline({
         role={tabStop == null || scrub ? 'group' : undefined}
         aria-label={densityOnly || scrub ? ariaLabel : tabStop == null ? `${ariaLabel}: no entries in view` : undefined}
         className="ui-timeline__plot"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endPointer}
-        onPointerCancel={endPointer}
-        onClickCapture={(e) => {
-          if (suppressClick.current) {
-            suppressClick.current = false
-            e.stopPropagation()
-            e.preventDefault()
-          }
-        }}
+        {...handlers}
         style={{
           position: 'relative',
           flex: 1,
@@ -781,249 +1094,18 @@ export function Timeline({
           userSelect: 'none',
         }}
       >
-        {/* Grid lines and the today line sit behind the lanes, full height. */}
-        <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-          {ticks.ticks.map((tk) => (
-            <div
-              key={tk.t}
-              style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 1, background: 'var(--color-glass-border)', transform: `translateX(${Math.round(xOf(tk.t))}px)` }}
-            />
-          ))}
-          {todayShown && (
-            <div
-              data-timeline-today=""
-              style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 0, borderLeft: '1px dashed var(--color-destructive)', transform: `translateX(${todayPx}px)` }}
-            />
-          )}
-        </div>
-
+        <GridLines ticks={ticks.ticks} xOf={xOf} todayPx={todayPx} />
         {hasDensity && (
-          <DensityBand
-            buckets={buckets}
-            series={density?.series ?? []}
-            xOf={xOf}
-            width={width}
-            withTime={subDay}
-            grow={densityOnly}
-          />
+          <DensityBand buckets={buckets} series={density?.series ?? []} xOf={xOf} width={width} withTime={subDay} grow={densityOnly} />
         )}
-
-        <div
-          aria-hidden
-          data-timeline-axis=""
-          style={{ position: 'relative', height: AXIS_H, flexShrink: 0, borderBottom: '1px solid var(--color-glass-border)', overflow: 'hidden', pointerEvents: 'none' }}
-        >
-          {ticks.ticks.map((tk, i) =>
-            hiddenTicks.has(i) ? null : (
-            <span
-              key={tk.t}
-              data-tick=""
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                lineHeight: `${AXIS_H}px`,
-                fontSize: 11,
-                color: 'var(--color-text-secondary)',
-                whiteSpace: 'nowrap',
-                transform: `translateX(${Math.round(xOf(tk.t)) + 4}px)`,
-              }}
-            >
-              {tk.label}
-            </span>
-            ),
-          )}
-          {todayShown && nowText && axis.todayLeft != null && (
-            <span
-              data-timeline-today-label=""
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                width: todayW,
-                boxSizing: 'border-box',
-                textAlign: 'center',
-                whiteSpace: 'nowrap',
-                lineHeight: `${AXIS_H}px`,
-                padding: '0 4px',
-                fontSize: 10,
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'var(--color-destructive)',
-                background: 'var(--color-bg-secondary)',
-                // Whichever side of the line clears the tick labels (layoutTimelineAxisLabels).
-                transform: `translateX(${Math.round(axis.todayLeft)}px)`,
-              }}
-            >
-              {nowText}
-            </span>
-          )}
-        </div>
-
-        {!densityOnly && (
-        <div
-          ref={scrollerRef}
-          className="ui-timeline__lanes"
-          onScroll={(e) => {
-            // Focus can scroll a clipped box sideways; the axis would no longer line up.
-            if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0
-          }}
-          style={{ position: 'relative', flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto' }}
-        >
-          <div style={{ position: 'relative', height: LANES_PAD * 2 + laneCount * LANE_H }}>
-            {visible.map((it) => {
-              const lane = lanes.get(it.id) ?? 0
-              const tone = `var(${TONE_TOKEN[it.entry.tone ?? 'accent']})`
-              const selected = it.id === selectedId
-              const x0 = xOf(it.start)
-              const x1 = xOf(it.end)
-              const nextStart = nextInLane.get(it.id)
-              const roomEnd = Math.min(width, nextStart == null ? Infinity : xOf(nextStart)) - 6
-              const y = LANES_PAD + lane * LANE_H + (LANE_H - BAR_H) / 2
-              const dates = datesOf(it, subDay)
-              const name = it.entry.meta ? `${it.entry.label}, ${dates}, ${it.entry.meta}` : `${it.entry.label}, ${dates}`
-              const tip = [it.entry.label, dates, it.entry.meta].filter(Boolean).join('\n')
-              const common = {
-                ref: (el: HTMLButtonElement | null) => {
-                  if (el) entryEls.current.set(it.id, el)
-                  else entryEls.current.delete(it.id)
-                },
-                type: 'button' as const,
-                className: 'ui-timeline__entry',
-                'data-entry-id': it.id,
-                'data-kind': it.point ? 'point' : 'range',
-                'data-lane': lane,
-                'aria-label': name,
-                'aria-pressed': onSelect ? selected : undefined,
-                title: tip,
-                tabIndex: it.id === tabStop ? 0 : -1,
-                onFocus: () => setFocusId(it.id),
-                onClick: () => {
-                  setFocusId(it.id)
-                  onSelect?.(it.id)
-                },
-              }
-              const buttonBase: CSSProperties = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                height: BAR_H,
-                display: 'flex',
-                alignItems: 'center',
-                padding: 0,
-                margin: 0,
-                border: 'none',
-                background: 'transparent',
-                color: 'var(--color-text-primary)',
-                font: 'inherit',
-                fontSize: 11,
-                fontWeight: selected ? 600 : 500,
-                cursor: 'inherit',
-                borderRadius: 'var(--radius-sm)',
-                whiteSpace: 'nowrap',
-              }
-              const labelStyle = (maxWidth: number): CSSProperties => ({
-                display: 'block',
-                maxWidth: Math.max(0, maxWidth),
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                minWidth: 0,
-              })
-
-              if (it.point) {
-                const besideRoom = Math.min(LABEL_MAX_PX, roomEnd - (x0 + MARKER / 2 + 4))
-                return (
-                  <button
-                    key={it.id}
-                    {...common}
-                    style={{ ...buttonBase, gap: 4, transform: `translate(${Math.round(x0 - MARKER / 2)}px, ${y}px)` }}
-                  >
-                    <span
-                      aria-hidden
-                      className="ui-timeline__mark"
-                      style={{
-                        flexShrink: 0,
-                        width: MARKER,
-                        height: MARKER,
-                        background: tone,
-                        borderRadius: 2,
-                        transform: `rotate(45deg)${selected ? ' scale(1.3)' : ''}`,
-                        boxShadow: selected ? `0 0 0 2px var(--color-bg-secondary), 0 0 0 3px ${tone}` : undefined,
-                      }}
-                    />
-                    {besideRoom >= 20 && (
-                      <span className="ui-timeline__label" style={labelStyle(besideRoom)}>
-                        {it.entry.label}
-                      </span>
-                    )}
-                  </button>
-                )
-              }
-
-              // A range: clip the bar to near the view; keep an inside label at the visible part.
-              const c0 = Math.max(x0, -CLIP_PAD)
-              const c1 = Math.min(x1, width + CLIP_PAD)
-              const barW = Math.max(3, c1 - c0)
-              const visibleW = Math.min(c1, width) - Math.max(c0, 0)
-              // Inside when the bar holds the whole label; a bar cut off by the view keeps its
-              // label inside (beside it would be out of view), truncated to the visible part.
-              const lw = labelW.get(it.id) ?? 0
-              const inside = visibleW >= INSIDE_LABEL_MIN_PX && (x1 - x0 >= lw + INSIDE_LABEL_PAD || visibleW < x1 - x0 - 1)
-              const besideRoom = Math.min(LABEL_MAX_PX, roomEnd - (c0 + barW + 4))
-              return (
-                <button
-                  key={it.id}
-                  {...common}
-                  style={{ ...buttonBase, gap: 4, transform: `translate(${Math.round(c0)}px, ${y}px)` }}
-                >
-                  <span
-                    className="ui-timeline__bar"
-                    style={{
-                      position: 'relative',
-                      flexShrink: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      width: barW,
-                      height: BAR_H,
-                      boxSizing: 'border-box',
-                      background: `color-mix(in srgb, ${tone} ${selected ? 42 : 22}%, transparent)`,
-                      // Longhands only: React warns when a shorthand and its longhand change together.
-                      borderTop: `1px solid ${selected ? tone : 'transparent'}`,
-                      borderRight: `1px solid ${selected ? tone : 'transparent'}`,
-                      borderBottom: `1px solid ${selected ? tone : 'transparent'}`,
-                      borderLeft: `3px solid ${tone}`,
-                      borderRadius: 'var(--radius-sm)',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {inside && (
-                      <span
-                        className="ui-timeline__label"
-                        style={{ ...labelStyle(visibleW - 12), position: 'absolute', left: Math.max(0, -c0) + 5 }}
-                      >
-                        {it.entry.label}
-                      </span>
-                    )}
-                  </span>
-                  {!inside && besideRoom >= 20 && (
-                    <span className="ui-timeline__label" style={labelStyle(besideRoom)}>
-                      {it.entry.label}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-        )}
+        <TimelineAxis ticks={ticks.ticks} xOf={xOf} width={width} todayPx={todayPx} nowText={nowText} measure={measure} />
+        {!densityOnly && <LaneEntries visible={visible} laneCount={laneCount} view={laneView} scrollerRef={scrollerRef} />}
       </div>
     </div>
   )
 }
 
-/** The density histogram (0.2.37): one stacked bar per bucket in view, each bar's height its share
+/** The density histogram: one stacked bar per bucket in view, each bar's height its share
  *  of the busiest bucket in view; its native tooltip names the span and each series' count. */
 function DensityBand({
   buckets,

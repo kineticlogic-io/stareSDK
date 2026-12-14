@@ -60,7 +60,7 @@ describe('EmptyState', () => {
     const c = render(<EmptyState icon={<TbDatabase />} title="Nothing" description="Try again" />)
     const icon = c.querySelector('svg')!.parentElement as HTMLElement
     expect(icon.style.color).toBe('var(--text-muted)')
-    const [title, description] = Array.from(c.querySelectorAll('.ui-empty-state > div')) as HTMLElement[]
+    const [title, description] = Array.from(c.querySelectorAll<HTMLElement>('.ui-empty-state > div'))
     expect(title.style.color).toBe('var(--color-text-secondary)')
     expect(description.style.color).toBe('var(--text-muted)')
   })

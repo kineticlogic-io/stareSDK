@@ -55,7 +55,7 @@ function render(ui: React.ReactElement) {
   return container
 }
 
-const panel = (c: HTMLElement) => c.querySelector('[aria-label="Measure"]') as HTMLElement | null
+const panel = (c: HTMLElement) => c.querySelector<HTMLElement>('[aria-label="Measure"]')
 const button = (c: HTMLElement, name: string) =>
   Array.from(c.querySelectorAll('button')).find((b) => b.textContent === name) as HTMLButtonElement
 
@@ -120,7 +120,7 @@ describe('paletteBounds', () => {
     document.body.appendChild(outer)
     const spy = vi.spyOn(outer, 'getBoundingClientRect').mockReturnValue({
       top: 100, bottom: 400, left: 50, right: 450, width: 400, height: 300, x: 50, y: 100, toJSON: () => ({}),
-    } as DOMRect)
+    })
     expect(paletteBounds(inner)).toEqual({ top: 108, bottom: 392, left: 58, right: 442 })
     spy.mockRestore()
     outer.style.overflow = 'visible'
@@ -154,7 +154,7 @@ describe('ButtonPalettePopover', () => {
     const rect = (left: number) =>
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
         top: 200, bottom: 232, left, right: left + 32, width: 32, height: 32, x: left, y: 200, toJSON: () => ({}),
-      } as DOMRect)
+      })
     const spy = rect(500)
     expect(panel(render(<Host side="left" />))!.style.right).toBe('calc(100% + 8px)')
     expect(panel(render(<Host side="bottom" gap={4} />))!.style.top).toBe('calc(100% + 4px)')

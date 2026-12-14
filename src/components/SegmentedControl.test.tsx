@@ -54,7 +54,7 @@ function render(props: Partial<SegmentedControlProps> = {}, initial: string | nu
   return container
 }
 
-const radios = (c: HTMLElement) => Array.from(c.querySelectorAll('[role="radio"]')) as HTMLButtonElement[]
+const radios = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLButtonElement>('[role="radio"]'))
 const group = (c: HTMLElement) => c.querySelector('[role="radiogroup"]') as HTMLElement
 
 function key(el: HTMLElement, k: string) {

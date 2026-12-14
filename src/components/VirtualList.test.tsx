@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 /**
- * VirtualList.test.tsx — Phase 139 Plan 13, Task 1 (D-05).
+ * VirtualList tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (project convention — no
  * @testing-library/react dependency; see SortableList.test.tsx / Tree.test.tsx /
  * FileDropZone.test.tsx). `scrollTop` is set directly on the scroll-region element before
  * dispatching a real `scroll` event, mirroring how a real browser drives `onScroll`.
- *
- * One test per <behavior> bullet in 139-13-PLAN.md.
  */
 import { createRoot } from 'react-dom/client'
 import { act } from 'react'
@@ -49,7 +47,7 @@ function fireScroll(el: HTMLElement, scrollTop: number) {
   })
 }
 
-describe('VirtualList (D-05)', () => {
+describe('VirtualList', () => {
   let unmountFns: Array<() => void> = []
 
   afterEach(() => {
@@ -115,7 +113,7 @@ describe('VirtualList (D-05)', () => {
     const region = container.querySelector('[role="list"]') as HTMLElement
     fireScroll(region, 3600)
 
-    const rows = Array.from(container.querySelectorAll('[role="listitem"]')) as HTMLElement[]
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[role="listitem"]'))
     // start = max(0, floor(3600/36) - 6) = 94; end = min(998, 94 + 20) = 114 -> 21 rows.
     expect(rows.length).toBe(21)
     expect(rows[0].style.transform).toBe('translateY(3384px)')

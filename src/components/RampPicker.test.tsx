@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * RampPicker (operator, 2026-11-10): every picker lists every ramp, grouped Sequential / Diverging /
+ * RampPicker: every picker lists every ramp, grouped Sequential / Diverging /
  * Qualitative, whatever (deprecated) `kind` it is given; previews draw the ramp's own stops.
  */
 import { createRoot } from 'react-dom/client'

@@ -6,9 +6,8 @@
  *  - ALWAYS portaled to <body>, so it escapes any parent stacking context
  *    (a modal rendered deep in a docked panel still covers the whole screen).
  *  - Greys the screen behind it (backdrop).
- *  - Sits above every in-page control at z-index 5000 — above the TimeSlider
- *    picker (z-4000) — while staying BELOW the ClassificationBanner (z-9999),
- *    which must remain visible at all times.
+ *  - Sits above every in-page control at z-index 5000, below the
+ *    ClassificationBanner (9999), which stays visible at all times.
  *  - Body scrolls vertically when content is taller than the viewport.
  *  - Esc key and backdrop click close. Compositor-safe fade/lift (framer-motion).
  *  - Resizable via the bottom-right corner grip (default on; opt out with
@@ -19,10 +18,11 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { TbChevronDownRight, TbX } from 'react-icons/tb'
+import { TbX } from 'react-icons/tb'
+import { CornerGrip } from '../internal/CornerGrip.js'
 import { Button } from './Button.js'
 
 export interface ModalProps {
@@ -47,7 +47,8 @@ const VIEWPORT_MARGIN = 16
  *  (e.g. Classify over a workspace editor) never takes its parent down with it. */
 const openModals: object[] = []
 
-export function Modal({ onClose, title, children, width = 520, titleActions, resizable = true }: ModalProps) {
+/** Escape closes only the topmost open modal. */
+function useTopmostEscape(onClose: () => void) {
   const [token] = useState(() => ({}))
   useEffect(() => {
     openModals.push(token)
@@ -63,15 +64,21 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   }, [onClose, token])
+}
 
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+/**
+ * The corner-grip resize. The box is null until the first resize, and the dialog stays centred
+ * with its natural height; after it, the dialog is pinned at the captured rect with an explicit
+ * size, so the corner follows the pointer exactly.
+ */
+function useCornerResize(ref: RefObject<HTMLDivElement | null>) {
   // null until the first resize — the dialog stays flex-centered with natural
   // height. After a resize it is pinned (position:fixed at the captured rect)
   // with an explicit width/height so the corner follows the pointer exactly.
   const [box, setBox] = useState<{ left: number; top: number; w: number; h: number } | null>(null)
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const dialog = dialogRef.current
+    const dialog = ref.current
     if (!dialog) return
     e.preventDefault()
     e.stopPropagation()
@@ -95,6 +102,46 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
     document.addEventListener('pointermove', onMove)
     document.addEventListener('pointerup', onUp)
   }
+  return { box, onGripPointerDown }
+}
+
+function ModalHeader({ title, titleActions, onClose }: { title: string; titleActions?: ReactNode; onClose: () => void }) {
+  return (
+    <div
+      className="ui-modal__header"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 'var(--space-xs)',
+        padding: 'var(--space-md) var(--space-lg)',
+        borderBottom: '1px solid var(--color-glass-border)',
+        flexShrink: 0,
+      }}
+    >
+      <div
+        className="ui-modal__title"
+        style={{
+          flex: 1,
+          fontSize: 13,
+          fontWeight: 600,
+          color: 'var(--color-accent)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.08em',
+          fontFamily: 'var(--look-display-font, var(--font-mono))',
+        }}
+      >
+        {title}
+      </div>
+      {titleActions}
+      <Button size="xs" variant="ghost" icon={<TbX />} aria-label="Close modal" title="Close" onClick={onClose} />
+    </div>
+  )
+}
+
+export function Modal({ onClose, title, children, width = 520, titleActions, resizable = true }: ModalProps) {
+  useTopmostEscape(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const { box, onGripPointerDown } = useCornerResize(dialogRef)
 
   return createPortal(
     <AnimatePresence>
@@ -102,18 +149,15 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        // Marker consumed by ui/ContextMenu's outside-click handler (91-12,
-        // WR-10): a portaled overlay opened as a RESULT of an interaction
-        // that began inside a context menu must not be treated as an
-        // outside click, or the menu unmounts itself the instant its own
-        // confirm dialog opens on top of it.
+        // Tells ContextMenu and Popover that a press here is not outside them: a confirm dialog
+        // they opened must not close them.
         data-portal-overlay=""
         style={{
           position: 'fixed',
           inset: 0,
-          // eslint-disable-next-line no-restricted-syntax -- universal dimming overlay scrim, not chrome — do not theme (89-UI-SPEC.md Component Contract §6, D-15 allowlist explicitly names this line)
+          // eslint-disable-next-line no-restricted-syntax -- the dimming scrim is the same in every theme, not chrome
           background: 'rgba(0,0,0,0.6)',
-          // Above the TimeSlider picker (z-4000); below the ClassificationBanner (z-9999).
+          // Above in-page controls; below the ClassificationBanner (9999).
           zIndex: 5000,
           display: 'flex',
           alignItems: 'center',
@@ -156,35 +200,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
           transition={{ duration: 0.15 }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Title bar */}
-          <div
-            className="ui-modal__header"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-xs)',
-              padding: 'var(--space-md) var(--space-lg)',
-              borderBottom: '1px solid var(--color-glass-border)',
-              flexShrink: 0,
-            }}
-          >
-            <div
-              className="ui-modal__title"
-              style={{
-                flex: 1,
-                fontSize: 13,
-                fontWeight: 600,
-                color: 'var(--color-accent)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                fontFamily: 'var(--look-display-font, var(--font-mono))',
-              }}
-            >
-              {title}
-            </div>
-            {titleActions}
-            <Button size="xs" variant="ghost" icon={<TbX />} aria-label="Close modal" title="Close" onClick={onClose} />
-          </div>
+          <ModalHeader title={title} titleActions={titleActions} onClose={onClose} />
 
           {/* Scrollable body */}
           <div
@@ -201,31 +217,7 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
             {children}
           </div>
 
-          {/* Corner resize grip */}
-          {resizable && (
-            <div
-              role="separator"
-              aria-label="Resize modal"
-              onPointerDown={onGripPointerDown}
-              style={{
-                position: 'absolute',
-                right: 2,
-                bottom: 2,
-                width: 18,
-                height: 18,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'nwse-resize',
-                color: 'var(--color-text-secondary)',
-                opacity: 0.7,
-                touchAction: 'none',
-                userSelect: 'none',
-              }}
-            >
-              <TbChevronDownRight size={14} />
-            </div>
-          )}
+          {resizable && <CornerGrip label="Resize modal" inset={2} size={18} iconSize={14} onPointerDown={onGripPointerDown} />}
         </motion.div>
       </motion.div>
     </AnimatePresence>,

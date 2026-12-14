@@ -5,13 +5,13 @@
  * Non-component module (kept separate from MDText.tsx so `react-refresh/only-export-components`
  * stays satisfied — a component file may only export components).
  *
- * D-4 (lazy import): mermaid is loaded via a dynamic `import('mermaid')`, never a static import.
+ * Lazy import: mermaid is loaded via a dynamic `import('mermaid')`, never a static import.
  * It is a multi-megabyte dependency; a static import would put it in the main bundle for every
  * route. The dynamic import keeps it in its own lazily-fetched chunk that only loads when a
  * document actually contains a mermaid fence, and keeps mermaid out of jsdom during any test
  * that does not explicitly mock it.
  *
- * ZERO raw color literals in this file — the D-15 lint gate (`eslint.config.js`
+ * ZERO raw color literals in this file — the colour lint gate (`eslint.config.js`
  * `no-restricted-syntax`) is not allowlisted for this file and must not be. All theme colors
  * come from `chromeTheme.ts`'s `themeFor()` scalars.
  */

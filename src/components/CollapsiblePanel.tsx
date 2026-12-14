@@ -40,7 +40,8 @@ function HeaderSlot({ children }: { children: ReactNode }) {
   )
 }
 
-export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openProp, onOpenChange, persistKey, actions, titleActions, style, children }: Props) {
+/** Open state: controlled through `open`/`onOpenChange`, or internal and optionally persisted. */
+function usePanelOpen(defaultOpen: boolean, openProp: boolean | undefined, onOpenChange: Props['onOpenChange'], persistKey: string | undefined) {
   const [internalOpen, setInternalOpen] = useState(() =>
     persistKey ? readPanelState(persistKey, defaultOpen) : defaultOpen
   )
@@ -54,12 +55,35 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
       setInternalOpen(v => {
         const next = !v
         if (persistKey) {
-          try { localStorage.setItem(persistKey, String(next)) } catch { /* ignore */ }
+          try { localStorage.setItem(persistKey, String(next)) } catch { /* storage full or disabled: the panel still toggles */ }
         }
         return next
       })
     }
   }
+  return { open, toggle }
+}
+
+function PanelBadge({ badge }: { badge: string }) {
+  return (
+    <span style={{
+      fontSize: 10,
+      fontWeight: 400,
+      letterSpacing: '0.06em',
+      color: 'var(--color-text-secondary)',
+      background: 'var(--brand-subtle)',
+      // eslint-disable-next-line no-restricted-syntax -- matches chromeTheme.ts brandSubtle's established convention: brand-green wash literals keep the SAME dark-accent RGB (15,175,115) in both themes, only alpha varies — theme-invariant by design, not a miss
+      border: '1px solid rgba(15,175,115,0.30)',
+      borderRadius: 3,
+      padding: '2px 6px',
+    }}>
+      {badge}
+    </span>
+  )
+}
+
+export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openProp, onOpenChange, persistKey, actions, titleActions, style, children }: Props) {
+  const { open, toggle } = usePanelOpen(defaultOpen, openProp, onOpenChange, persistKey)
 
   // Without title-row controls the whole header is the toggle button. With them, the title is,
   // so no control sits inside another.
@@ -128,21 +152,7 @@ export function CollapsiblePanel({ title, badge, defaultOpen = true, open: openP
         {/* Empty space in the row still toggles the panel. */}
         <span style={{ flex: 1 }} />
         {open && actions && <HeaderSlot>{actions}</HeaderSlot>}
-        {badge && (
-          <span style={{
-            fontSize: 10,
-            fontWeight: 400,
-            letterSpacing: '0.06em',
-            color: 'var(--color-text-secondary)',
-            background: 'var(--brand-subtle)',
-            // eslint-disable-next-line no-restricted-syntax -- matches chromeTheme.ts brandSubtle's established convention: brand-green wash literals keep the SAME dark-accent RGB (15,175,115) in both themes, only alpha varies — theme-invariant by design, not a miss
-            border: '1px solid rgba(15,175,115,0.30)',
-            borderRadius: 3,
-            padding: '2px 6px',
-          }}>
-            {badge}
-          </span>
-        )}
+        {badge && <PanelBadge badge={badge} />}
         {/* Chevron is decorative — the row toggles. */}
         <span aria-hidden style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--color-text-secondary)', opacity: 0.6, fontSize: 16 }}>
           {open ? <TbChevronUp /> : <TbChevronDown />}

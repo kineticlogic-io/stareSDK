@@ -76,11 +76,7 @@ export function tableRows(table: Record<string, unknown>): { columns: string[]; 
   return { columns, rows }
 }
 
-/** A cell value as table text: objects as JSON, null as empty. */
-export function cellText(value: unknown): string {
-  if (value === null || value === undefined) return ''
-  return typeof value === 'object' ? JSON.stringify(value) : String(value)
-}
+export { cellText } from '../internal/cellText.js'
 
 /** The map layers of a GeoJSON FeatureCollection: points, lines and areas, multi-parts split. */
 export function geojsonToMap(fc: GeoJSON.FeatureCollection): { points: MapPoint[]; lines: MapLine[]; areas: MapArea[] } {

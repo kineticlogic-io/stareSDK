@@ -3,8 +3,8 @@ import { Avatar } from './Avatar.js'
 import { CardBanner, ChipList, cardKeyDownHandler, cardShellStyle, ellipsis } from '../internal/cardParts.js'
 
 /**
- * PersonCard (0.2.29) — a person's entry in a directory (OpenStare's user directory,
- * kineticlogic-io/OpenStare#391), in the `ItemCard` family and built on the same card internals:
+ * PersonCard — a person's entry in a directory, in the `ItemCard` family and built on the same
+ * card internals:
  * the glass shell, the banner strip, the chip list and the whole-card keyboard activation.
  *
  * A large avatar takes the thumbnail's place, beside (row) or above (tile) the name, position,
@@ -49,6 +49,65 @@ export interface PersonCardProps {
   style?: CSSProperties
 }
 
+interface PersonDetailsProps {
+  tile: boolean
+  name: string
+  position?: string
+  affiliation: string
+  skills: string[]
+  maxSkills: number
+  onSkillClick?: (skill: string) => void
+}
+
+function DetailLine({ text, className, extra }: { text: string; className: string; extra?: CSSProperties }) {
+  return (
+    <div className={className} title={text} style={{ ...ellipsis, fontSize: 12, color: 'var(--color-text-secondary)', ...extra }}>
+      {text}
+    </div>
+  )
+}
+
+/** The name, position, affiliation and skills beside or below the avatar. */
+function PersonDetails({ tile, name, position, affiliation, skills, maxSkills, onSkillClick }: PersonDetailsProps) {
+  const hasSkills = skills.length > 0 && maxSkills > 0
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: tile ? 'center' : 'stretch',
+        textAlign: tile ? 'center' : undefined,
+        gap: 2,
+        flex: 1,
+        minWidth: 0,
+        width: tile ? '100%' : undefined,
+      }}
+    >
+      <div
+        className="ui-person-card__name"
+        title={name}
+        style={{ ...ellipsis, maxWidth: '100%', fontSize: tile ? 15 : 14, fontWeight: 700, color: 'var(--color-text-primary)' }}
+      >
+        {name}
+      </div>
+      {position && <DetailLine text={position} className="ui-person-card__position" extra={{ maxWidth: '100%' }} />}
+      {affiliation && (
+        <DetailLine text={affiliation} className="ui-person-card__affiliation" extra={{ maxWidth: '100%', color: 'var(--text-muted)' }} />
+      )}
+      {hasSkills && (
+        <ChipList
+          chips={skills}
+          max={maxSkills}
+          onChipClick={onSkillClick}
+          listClassName="ui-person-card__skills"
+          chipClassName="ui-person-card__skill"
+          style={{ marginTop: 'var(--space-xs)', justifyContent: tile ? 'center' : undefined }}
+        />
+      )}
+    </div>
+  )
+}
+
 export function PersonCard({
   name,
   avatarSrc,
@@ -69,8 +128,6 @@ export function PersonCard({
 }: PersonCardProps) {
   const tile = layout === 'tile'
   const interactive = onClick != null
-  const affiliation = [organization, site].filter(Boolean).join(' · ')
-  const hasSkills = skills.length > 0 && maxSkills > 0
 
   const avatar = (
     <Avatar
@@ -80,47 +137,6 @@ export function PersonCard({
       alt={name}
       style={tile ? { alignSelf: 'center' } : { alignSelf: 'flex-start' }}
     />
-  )
-
-  const line = (text: string, className: string, extra?: CSSProperties) => (
-    <div className={className} title={text} style={{ ...ellipsis, fontSize: 12, color: 'var(--color-text-secondary)', ...extra }}>
-      {text}
-    </div>
-  )
-
-  const body = (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: tile ? 'center' : 'stretch',
-        textAlign: tile ? 'center' : undefined,
-        gap: 2,
-        flex: 1,
-        minWidth: 0,
-        width: tile ? '100%' : undefined,
-      }}
-    >
-      <div
-        className="ui-person-card__name"
-        title={name}
-        style={{ ...ellipsis, maxWidth: '100%', fontSize: tile ? 15 : 14, fontWeight: 700, color: 'var(--color-text-primary)' }}
-      >
-        {name}
-      </div>
-      {position && line(position, 'ui-person-card__position', { maxWidth: '100%' })}
-      {affiliation && line(affiliation, 'ui-person-card__affiliation', { maxWidth: '100%', color: 'var(--text-muted)' })}
-      {hasSkills && (
-        <ChipList
-          chips={skills}
-          max={maxSkills}
-          onChipClick={onSkillClick}
-          listClassName="ui-person-card__skills"
-          chipClassName="ui-person-card__skill"
-          style={{ marginTop: 'var(--space-xs)', justifyContent: tile ? 'center' : undefined }}
-        />
-      )}
-    </div>
   )
 
   const className = [
@@ -144,7 +160,15 @@ export function PersonCard({
       }
     >
       {avatar}
-      {body}
+      <PersonDetails
+        tile={tile}
+        name={name}
+        position={position}
+        affiliation={[organization, site].filter(Boolean).join(' · ')}
+        skills={skills}
+        maxSkills={maxSkills}
+        onSkillClick={onSkillClick}
+      />
     </div>
   )
 

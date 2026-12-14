@@ -1,5 +1,5 @@
 /**
- * Non-component export split out of `SortableList.tsx` (87-27, D-08) to satisfy
+ * Non-component export split out of `SortableList.tsx` to satisfy
  * `react-refresh/only-export-components` — `buildSortableReorder` moves here verbatim.
  */
 import { arrayMove } from '@dnd-kit/sortable'

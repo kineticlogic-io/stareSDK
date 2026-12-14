@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -70,7 +71,7 @@ describe('withCspNonce', () => {
       el.setAttribute('title', 'kept')
     })
     expect(el.style.width).toBe('12px')
-    expect((g as SVGGElement).style.opacity).toBe('0.25')
+    expect(g.style.opacity).toBe('0.25')
     expect(el.getAttribute('title')).toBe('kept')
     expect(Element.prototype.setAttribute).toBe(setAttribute)
   })
@@ -274,7 +275,7 @@ describe('styles.css', () => {
     for (const selector of ['.wiki-md {', '.wiki-md h1 {', '.wiki-md h2 {', '.wiki-md code {', '.wiki-md pre {', '.wiki-md table {', '.wiki-md blockquote {']) {
       expect(css).toContain(selector)
     }
-    // Declared by the dark and light blocks, and again by each look block (#52): at least twice.
+    // Declared by the dark and light blocks, and again by each look block: at least twice.
     expect(css.match(/--wiki-code-border:/g)?.length).toBeGreaterThanOrEqual(2)
   })
 })

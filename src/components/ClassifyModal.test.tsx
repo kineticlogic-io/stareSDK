@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * ClassifyModal.test.tsx — FGAC #152: the shared classify modal, its Select and MultiSelect, and
+ * ClassifyModal.test.tsx — the shared classify modal, its Select and MultiSelect, and
  * Escape closing only the topmost modal. React 19 createRoot + act + native DOM events.
  */
 import { createRoot } from 'react-dom/client'

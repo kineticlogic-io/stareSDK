@@ -54,7 +54,7 @@ function render(ui: React.ReactElement) {
   return container
 }
 
-const panel = () => document.body.querySelector('[aria-label="Layer options"]') as HTMLElement | null
+const panel = () => document.body.querySelector<HTMLElement>('[aria-label="Layer options"]')
 
 describe('placePopover', () => {
   const vp = { width: 1000, height: 800 }
@@ -153,7 +153,7 @@ describe('Popover', () => {
   it('keeps its measured width inside the viewport', () => {
     const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const width = this.getAttribute('aria-label') === 'Wide' ? 300 : 0
-      return { x: 0, y: 0, top: 0, left: 0, bottom: 0, right: width, width, height: 0, toJSON: () => ({}) } as DOMRect
+      return { x: 0, y: 0, top: 0, left: 0, bottom: 0, right: width, width, height: 0, toJSON: () => ({}) }
     })
     cleanups.push(() => spy.mockRestore())
     render(
@@ -168,7 +168,7 @@ describe('Popover', () => {
   it('lines an end-aligned popover up with the anchor by its measured width', () => {
     const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const width = this.getAttribute('aria-label') === 'End' ? 250 : 0
-      return { x: 0, y: 0, top: 0, left: 0, bottom: 0, right: width, width, height: 0, toJSON: () => ({}) } as DOMRect
+      return { x: 0, y: 0, top: 0, left: 0, bottom: 0, right: width, width, height: 0, toJSON: () => ({}) }
     })
     cleanups.push(() => spy.mockRestore())
     render(

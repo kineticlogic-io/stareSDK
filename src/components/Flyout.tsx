@@ -1,44 +1,18 @@
 /**
- * Flyout — ui/Flyout.tsx
+ * Flyout — an anchored, filterable, keyboard-navigable list of items with a favourites section and
+ * disabled items that say why (a tool rail's tool picker).
  *
- * **D-26 AUTHORISATION (127-CONTEXT.md):** this is a NEW `ui/*` primitive, ASKED ABOUT AND
- * EXPLICITLY AUTHORISED by the operator on 2026-09-14 under CLAUDE.md's shared-UI-first hard
- * rule ("ALWAYS look in `openstare/src/components/ui/*` for an existing component ... If a
- * suitable `ui/*` component does not exist, STOP and ASK the operator before creating a new
- * one"). No ready-made anchored, filterable, keyboard-navigable popover with a favourites
- * section and a disabled-item-with-reason contract existed in `ui/*` before this plan (VANTAGE
- * tool rail, VANT-07). This is the ONE new shared primitive Phase 127 is authorised to create —
- * do not build a second new `ui/*` popover/dropdown component; extend this one instead.
- *
- * Composed from three existing partial precedents rather than invented from scratch:
- *  - `ContextMenu.tsx` — the positioned-shell mechanics this file reuses: viewport edge-flip
- *    math (extended here to anchor against an ELEMENT's `getBoundingClientRect()` rather than a
- *    raw x/y click point), Escape + outside-click dismissal, and the WR-10
- *    `[data-portal-overlay]` exemption convention (a click that opens a portaled overlay — e.g.
- *    a future confirm dialog — as a direct result of a click that began inside this flyout must
- *    not immediately unmount it).
- *  - `TypeaheadPicker.tsx` (+ `TypeaheadPicker.helpers.ts`) — `SEARCH_DEBOUNCE_MS` is reused
- *    directly (not re-derived) for the filter box's debounce, the `role="listbox"` /
- *    `aria-activedescendant` keyboard-navigation shape is the same idiom, and the "`footer`
- *    always renders, regardless of state" contract is copied verbatim.
- *  - `PopoverMenuButton.tsx` — the `disabled` + `title`-as-reason row shape a disabled
- *    `FlyoutItem` renders through (dimmed opacity, `title` and `aria-label` both carrying the
- *    reason, no `onSelect` on click or Enter).
- *
- * Guarantees (see the co-located test file for full coverage):
- *  - Renders nothing when closed; a portaled panel (to `<body>`, matching `ui/Modal`'s portal
- *    discipline) anchored to `anchorRef` when open.
- *  - Flips to stay inside the viewport when the trigger is near an edge.
- *  - Escape and outside-click both close; a click on the trigger itself or inside the panel does
- *    not (the trigger's own `onClick` owns toggling `open` — this component never double-fires).
- *  - `filterable` renders a debounced filter box, focused on open.
- *  - Arrow keys move `aria-activedescendant` through ENABLED items only; Enter activates the
- *    active item; disabled items are skipped, dimmed, and carry their reason as `title` +
- *    `aria-label`.
- *  - `footer` always renders, including when the filtered item list is empty.
- *  - Focus returns to the trigger when the flyout closes.
- *  - Sits at the same in-page-control layer as `ContextMenu` (z-4900) — below `ui/Modal` (5000),
- *    far below the `ClassificationBanner` (9999).
+ * - Renders nothing when closed; open, a panel portaled to `<body>` beside `anchorRef`, flipped to
+ *   stay inside the viewport.
+ * - Escape and a press outside close it. A press on the trigger does not: the trigger's own
+ *   `onClick` toggles `open`. A press inside a `data-portal-overlay` counts as inside.
+ * - `filterable` adds a debounced filter box, focused on open.
+ * - Arrow keys move `aria-activedescendant` through enabled items; Enter activates the active one.
+ *   Disabled items are skipped, dimmed, and carry their reason as `title` and `aria-label`.
+ * - `footer` always renders, including when the filter matches nothing.
+ * - Focus returns to the trigger when it closes.
+ * - Sits at the in-page-control layer of `ContextMenu` (4900): below `Modal` (5000) and the
+ *   classification banner (9999).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
@@ -59,7 +33,7 @@ export interface FlyoutItem {
   /** Required (in substance) when `disabled` is true — carried as the row's `title` +
    *  `aria-label` and shown as the secondary line in place of `hint`. */
   disabledReason?: string
-  /** Whether this item is currently pinned as a favourite (D-28) — `Flyout` groups favourited
+  /** Whether this item is currently pinned as a favourite — `Flyout` groups favourited
    *  items into a leading "Favourites" section; it does not persist this itself. */
   favourite?: boolean
 }
@@ -75,7 +49,7 @@ export interface FlyoutProps {
   filterable?: boolean
   filterPlaceholder?: string
   /** Always rendered, regardless of the filtered item list's state — matches TypeaheadPicker's
-   *  documented `footer` contract. The natural home for D-28's "Add … tool…" extension seam. */
+   *  documented `footer` contract; the place for an "Add … tool…" action. */
   footer?: ReactNode
   ariaLabel: string
   /** Present (and non-undefined) to render a bookmark-pin affordance on every row; omit to hide
@@ -96,6 +70,161 @@ const sectionHeaderStyle: CSSProperties = {
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
   color: 'var(--color-text-secondary)',
+}
+
+type ElRef<T> = RefObject<T | null>
+
+/**
+ * The filter query (debounced) and the items it keeps, favourites first. Opening resets the
+ * query and focuses the filter box, or the panel; closing gives focus back to the trigger.
+ * The active item lives here too, so each open resets it with the query.
+ */
+function useFilter(open: boolean, items: FlyoutItem[], filterable: boolean, anchorRef: ElRef<HTMLElement>, panelRef: ElRef<HTMLDivElement>, inputRef: ElRef<HTMLInputElement>) {
+  const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const wasOpenRef = useRef(false)
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(t)
+  }, [query])
+
+  // Acts only on the open and close edges (wasOpenRef), so the caller's changing `items` and
+  // `onClose` identities do nothing.
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      wasOpenRef.current = true
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- each open starts from an empty filter and no active item
+      setQuery('')
+      setDebouncedQuery('')
+      setActiveId(null)
+      const t = setTimeout(() => {
+        if (filterable) inputRef.current?.focus()
+        else panelRef.current?.focus()
+      }, 0)
+      return () => clearTimeout(t)
+    }
+    if (!open && wasOpenRef.current) {
+      wasOpenRef.current = false
+      anchorRef.current?.focus()
+    }
+    return undefined
+  }, [open, filterable, anchorRef, panelRef, inputRef])
+
+  const filtered = useMemo(() => {
+    const q = debouncedQuery.trim().toLowerCase()
+    if (!q) return items
+    return items.filter(it => it.label.toLowerCase().includes(q))
+  }, [items, debouncedQuery])
+
+  const favourites = useMemo(() => filtered.filter(it => it.favourite), [filtered])
+  const rest = useMemo(() => filtered.filter(it => !it.favourite), [filtered])
+  const ordered = useMemo(() => [...favourites, ...rest], [favourites, rest])
+  const enabledIds = useMemo(() => ordered.filter(it => !it.disabled).map(it => it.id), [ordered])
+  return { query, setQuery, favourites, rest, ordered, enabledIds, activeId, setActiveId }
+}
+
+/** Escape and a press outside the panel and its trigger close it. */
+function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLElement>, panelRef: ElRef<HTMLDivElement>) {
+  useEffect(() => {
+    if (!open) return undefined
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose()
+    }
+    function onMouseDown(e: MouseEvent) {
+      const target = e.target as Node
+      if (panelRef.current?.contains(target)) return
+      if (anchorRef.current?.contains(target)) return
+      // An overlay this flyout opened (a confirm dialog) is not outside it.
+      const targetEl = target instanceof Element ? target : (target as Node | null)?.parentElement ?? null
+      if (targetEl?.closest?.('[data-portal-overlay]')) return
+      onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onMouseDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onMouseDown)
+    }
+  }, [open, onClose, anchorRef, panelRef])
+}
+
+/** The active item, moved through enabled items with the arrow keys and activated with Enter. */
+function useActiveItem(
+  { ordered, enabledIds, activeId, setActiveId }: Pick<ReturnType<typeof useFilter>, 'ordered' | 'enabledIds' | 'activeId' | 'setActiveId'>,
+  onSelect: (id: string) => void,
+  onClose: () => void,
+) {
+  const moveActive = useCallback((dir: 1 | -1) => {
+    if (enabledIds.length === 0) {
+      setActiveId(null)
+      return
+    }
+    const idx = activeId ? enabledIds.indexOf(activeId) : -1
+    const next = idx === -1 ? (dir === 1 ? 0 : enabledIds.length - 1) : Math.min(Math.max(idx + dir, 0), enabledIds.length - 1)
+    setActiveId(enabledIds[next])
+  }, [enabledIds, activeId, setActiveId])
+
+  const commitActive = useCallback(() => {
+    if (!activeId) return
+    const item = ordered.find(it => it.id === activeId)
+    if (!item || item.disabled) return
+    onSelect(item.id)
+  }, [activeId, ordered, onSelect])
+
+  const handleKeyDown = useCallback((e: ReactKeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      moveActive(1)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      moveActive(-1)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      commitActive()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      onClose()
+    }
+  }, [moveActive, commitActive, onClose])
+  return handleKeyDown
+}
+
+interface FilterBoxProps {
+  inputRef: ElRef<HTMLInputElement>
+  listboxId: string
+  activeDomId?: string
+  ariaLabel: string
+  query: string
+  placeholder: string
+  onQuery: (q: string) => void
+}
+
+function FilterBox({ inputRef, listboxId, activeDomId, ariaLabel, query, placeholder, onQuery }: FilterBoxProps) {
+  return (
+    <input
+      ref={inputRef}
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls={listboxId}
+      aria-activedescendant={activeDomId}
+      aria-label={ariaLabel}
+      value={query}
+      placeholder={placeholder}
+      onChange={e => onQuery(e.target.value)}
+      style={{
+        border: 'none',
+        borderBottom: '1px solid var(--color-glass-border)',
+        background: 'transparent',
+        color: 'var(--color-text-primary)',
+        fontFamily: 'var(--font-sans)',
+        fontSize: 12,
+        padding: 'var(--space-sm) var(--space-md)',
+        outline: 'none',
+      }}
+    />
+  )
 }
 
 export function Flyout({
@@ -120,110 +249,10 @@ export function Flyout({
   const listboxId = `${panelId}-listbox`
   const optionDomId = useCallback((itemId: string) => `${panelId}-option-${itemId}`, [panelId])
 
-  const [query, setQuery] = useState('')
-  const [debouncedQuery, setDebouncedQuery] = useState('')
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const wasOpenRef = useRef(false)
-
-  // Debounced filter — reuses TypeaheadPicker's own SEARCH_DEBOUNCE_MS rather than a re-derived
-  // constant, per this file's "compose, don't reinvent" mandate.
-  useEffect(() => {
-    const t = setTimeout(() => setDebouncedQuery(query), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(t)
-  }, [query])
-
-  // Open/close transitions: reset transient state and manage focus. Runs on every render but
-  // only acts on the open->closed / closed->open EDGE (wasOpenRef), so it is safe alongside
-  // `items`/`onClose` identity churn from the caller.
-  useEffect(() => {
-    if (open && !wasOpenRef.current) {
-      wasOpenRef.current = true
-      setQuery('')
-      setDebouncedQuery('')
-      setActiveId(null)
-      const t = setTimeout(() => {
-        if (filterable) inputRef.current?.focus()
-        else panelRef.current?.focus()
-      }, 0)
-      return () => clearTimeout(t)
-    }
-    if (!open && wasOpenRef.current) {
-      wasOpenRef.current = false
-      anchorRef.current?.focus()
-    }
-    return undefined
-  }, [open, filterable, anchorRef])
-
-  // Escape + outside-click dismissal — ContextMenu's shell, extended with an anchor exemption:
-  // a mousedown that lands on the TRIGGER is not "outside" but is also not handled here — the
-  // trigger's own onClick owns toggling `open`, so this listener simply does nothing for it
-  // rather than also calling onClose (which would race the trigger's toggle).
-  useEffect(() => {
-    if (!open) return undefined
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    function onMouseDown(e: MouseEvent) {
-      const target = e.target as Node
-      if (panelRef.current?.contains(target)) return
-      if (anchorRef.current?.contains(target)) return
-      // WR-10 exemption (ContextMenu.tsx) — a portaled overlay opened as a direct result of an
-      // interaction that began inside this flyout must not cause an immediate self-unmount.
-      const targetEl = target instanceof Element ? target : (target as Node | null)?.parentElement ?? null
-      if (targetEl?.closest?.('[data-portal-overlay]')) return
-      onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
-    }
-  }, [open, onClose, anchorRef])
-
-  const filtered = useMemo(() => {
-    const q = debouncedQuery.trim().toLowerCase()
-    if (!q) return items
-    return items.filter(it => it.label.toLowerCase().includes(q))
-  }, [items, debouncedQuery])
-
-  const favourites = useMemo(() => filtered.filter(it => it.favourite), [filtered])
-  const rest = useMemo(() => filtered.filter(it => !it.favourite), [filtered])
-  const ordered = useMemo(() => [...favourites, ...rest], [favourites, rest])
-  const enabledIds = useMemo(() => ordered.filter(it => !it.disabled).map(it => it.id), [ordered])
-
-  const moveActive = useCallback((dir: 1 | -1) => {
-    if (enabledIds.length === 0) {
-      setActiveId(null)
-      return
-    }
-    const idx = activeId ? enabledIds.indexOf(activeId) : -1
-    const next = idx === -1 ? (dir === 1 ? 0 : enabledIds.length - 1) : Math.min(Math.max(idx + dir, 0), enabledIds.length - 1)
-    setActiveId(enabledIds[next])
-  }, [enabledIds, activeId])
-
-  const commitActive = useCallback(() => {
-    if (!activeId) return
-    const item = ordered.find(it => it.id === activeId)
-    if (!item || item.disabled) return
-    onSelect(item.id)
-  }, [activeId, ordered, onSelect])
-
-  const handleKeyDown = useCallback((e: ReactKeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      moveActive(1)
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      moveActive(-1)
-    } else if (e.key === 'Enter') {
-      e.preventDefault()
-      commitActive()
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      onClose()
-    }
-  }, [moveActive, commitActive, onClose])
+  const filter = useFilter(open, items, filterable, anchorRef, panelRef, inputRef)
+  useDismiss(open, onClose, anchorRef, panelRef)
+  const handleKeyDown = useActiveItem(filter, onSelect, onClose)
+  const { favourites, rest, activeId, setActiveId } = filter
 
   if (!open) return null
 
@@ -274,28 +303,7 @@ export function Flyout({
       }}
     >
       {filterable && (
-        <input
-          ref={inputRef}
-          type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={listboxId}
-          aria-activedescendant={activeDomId}
-          aria-label={ariaLabel}
-          value={query}
-          placeholder={filterPlaceholder}
-          onChange={e => setQuery(e.target.value)}
-          style={{
-            border: 'none',
-            borderBottom: '1px solid var(--color-glass-border)',
-            background: 'transparent',
-            color: 'var(--color-text-primary)',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 12,
-            padding: 'var(--space-sm) var(--space-md)',
-            outline: 'none',
-          }}
-        />
+        <FilterBox inputRef={inputRef} listboxId={listboxId} activeDomId={activeDomId} ariaLabel={ariaLabel} query={filter.query} placeholder={filterPlaceholder} onQuery={filter.setQuery} />
       )}
       <div
         role="listbox"

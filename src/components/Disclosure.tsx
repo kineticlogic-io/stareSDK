@@ -5,12 +5,8 @@ import { TbChevronRight } from 'react-icons/tb'
 /**
  * Shared inline expander — closed by default, labeled with a key, arbitrary children.
  *
- * D-GAP3-1 (operator, 2026-09-27, LOCKED): asked per the shared-UI-first HARD RULE
- * (`feedback-reuse-ui-components.md`) whether an existing `components/ui/*` primitive fit GAP-3's
- * array-attribute expander (134.1-UAT.md). `ui/Tree` is a title-only checkbox/selection tree and
- * `hud/CollapsiblePanel` is panel-scale chrome outside `ui/` — neither fits an inline, no-selection,
- * arbitrary-children disclosure. The operator explicitly authorized ONE new shared primitive here;
- * this is it. A future stareSDK port target, same arrangement as `ui/DataTable` (D-GAP2-2).
+ * `Tree` is a title-only checkbox/selection tree and `CollapsiblePanel` is panel-scale chrome;
+ * neither fits an inline, no-selection, arbitrary-children disclosure, which is what this is.
  *
  * Uncontrolled `open` state (default closed) — the only consumer (`FeatureAttributePopup`'s
  * array-valued attribute rows) needs no controlled mode. The header is a native

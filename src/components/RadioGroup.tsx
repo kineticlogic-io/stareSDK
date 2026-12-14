@@ -2,8 +2,7 @@ import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 /**
- * RadioGroup — a single choice from a short list of options, all visible at once (0.2.15, for
- * OpenStare's shared-components sweep, kineticlogic-io/OpenStare#340). Use `Select` when the list
+ * RadioGroup — a single choice from a short list of options, all visible at once. Use `Select` when the list
  * is long; use this when the options should be read side by side.
  *
  * Options-array API, like `Select`: each option has a `value`, a `label`, an optional

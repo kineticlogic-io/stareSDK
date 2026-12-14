@@ -2,16 +2,13 @@ import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
- * PageHeader — the page's top bar (stareSDK, operator-approved 2026-09-25).
- *
- * The same bar as `openstare/src/components/ui/PageHeader.tsx`: glass background, bottom border,
+ * PageHeader — the page's top bar: glass background, bottom border,
  * `--page-header-height` tall, a three-column grid (`minmax(0, 1fr) auto minmax(0, 1fr)`) whose
  * centre track stays centred against the full header width, and the uppercase accent title.
  *
- * Portable version: OpenStare's header portals into its app shell's `#page-header-portal` slot and
- * hard-wires the home button, clock badges, assistant button and user chip. Here the bar renders
- * in place (put it first in a full-height column) and those pieces are slots, so a standalone app
- * shows only what it has. Pass nothing you do not have: an empty slot renders nothing.
+ * The bar renders in place (put it first in a full-height column), or into `portalTarget`. The
+ * home button, clock badges, assistant button and user chip are slots, so an app shows only what
+ * it has. Pass nothing you do not have: an empty slot renders nothing.
  *
  * Sets `document.title` to `<title> — <appName>` (or `appName` alone), so the browser tab and the
  * header can never disagree. One `PageHeader` per page.
@@ -21,16 +18,16 @@ export interface PageHeaderProps {
   title?: string
   /** App name used in `document.title`. */
   appName?: string
-  /** Before the title (OpenStare puts its home button here). */
+  /** Before the title (e.g. a home button). */
   leading?: ReactNode
   /** After the title, left-aligned (status badges, a site code). */
   children?: ReactNode
-  /** Centre track (OpenStare puts clock badges here). */
+  /** Centre track (e.g. clock badges). */
   center?: ReactNode
-  /** Right-aligned controls (OpenStare: assistant button and user chip). Never truncated. */
+  /** Right-aligned controls (e.g. an assistant button and user chip). Never truncated. */
   actions?: ReactNode
   /**
-   * Render the bar into this element instead of in place (#31) — for an app shell that keeps the
+   * Render the bar into this element instead of in place — for an app shell that keeps the
    * header full width while page content narrows beside docked panels. The header's footprint is
    * still reserved in place by an empty spacer. `null` means the target is not mounted yet: only
    * the spacer renders. Omit it to render the bar in place.

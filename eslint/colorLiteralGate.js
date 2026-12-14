@@ -1,16 +1,14 @@
 // Shared ESLint gate definitions for OpenStare's design system — imported by both
 // `stareSDK/eslint.config.js` and `openstare/eslint.config.js` so the two packages enforce one rule.
 
-// D-15 (Phase 89 Light Mode, plan 12) — blocking raw-color-literal gate.
+// The blocking raw-color-literal gate.
 //
 // A design-token system (chromeTheme.ts / global.css) only holds if nothing new can bypass it.
-// Roughly 600 hardcoded color literals accumulated in this codebase WHILE the token system
-// already existed (89-UI-SPEC.md audit finding H-4) — convention alone demonstrably did not
-// hold. This rule makes a new raw hex or rgb()/rgba() literal fail `eslint src` in both
-// `openstare` and `stareSDK` (#31: the design tokens live in stareSDK, so the gate does too), which
+// Convention alone does not hold, so this rule makes a new raw hex or rgb()/rgba() literal fail `eslint src` in both
+// `openstare` and `stareSDK` (the design tokens live in stareSDK, so the gate does too), which
 // `npm run check` and CI both already run as a blocking step.
 //
-// Four selectors, per 89-RESEARCH.md Q8/Pitfall 3 (a single selector under-catches). Split into
+// Four selectors, because a single selector under-catches. Split into
 // non-overlapping cases so one literal is never reported twice under two different selectors:
 //   1. a bare hex string literal ('#RGB' / '#RRGGBB' / '#RRGGBBAA', the ENTIRE literal value)
 //   2. a string literal containing an embedded hex that is NOT the entire value — catches the

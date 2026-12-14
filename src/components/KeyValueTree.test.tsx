@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * KeyValueTree.test.tsx — the read-only key/value tree (0.2.34) and its helpers.
+ * KeyValueTree.test.tsx — the read-only key/value tree and its helpers.
  *
  * React 19 createRoot + act + native DOM events (project convention — no @testing-library/react).
  * Every assertion targets a real DOM signal or a helper's return value.
@@ -90,9 +90,9 @@ describe('KeyValueTree', () => {
     expect(onToggle).toHaveBeenCalledWith(expect.objectContaining({ id: 'hdr' }), 0)
     expect(item(c, 'Header').getAttribute('aria-expanded')).toBe('true')
     expect(c.querySelector('[role="group"] [aria-label="Version"]')).not.toBeNull()
-    act(() => item(c, 'Header').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    act(() => { item(c, 'Header').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
     expect(item(c, 'Header').getAttribute('aria-expanded')).toBe('false')
-    act(() => item(c, 'Payload').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })))
+    act(() => { item(c, 'Payload').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })) })
     expect(c.textContent).toContain('0123456789abcdef')
   })
 

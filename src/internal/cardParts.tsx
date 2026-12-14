@@ -2,7 +2,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, SyntheticEven
 import { Badge } from '../components/Badge.js'
 
 /**
- * The card internals `ItemCard` and `PersonCard` share (0.2.29): one implementation of the
+ * The card internals `ItemCard` and `PersonCard` share: one implementation of the
  * click-isolated slot, the chip list with its "+N" overflow, the whole-card keyboard activation,
  * the glass card shell and the banner strip, so the two cards cannot drift apart.
  */

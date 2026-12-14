@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * FileDropZone.test.tsx — Phase 80.2 Plan 04, Task 3.
+ * FileDropZone tests.
  *
  * Tests use React 19 createRoot + act + native DOM event dispatch (matches the rest of the
  * codebase's component test convention — no @testing-library/react dependency, see

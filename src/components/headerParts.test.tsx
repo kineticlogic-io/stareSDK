@@ -31,7 +31,7 @@ function click(el: Element, init: MouseEventInit = {}): MouseEvent {
   return event
 }
 
-describe('AssistantButton (#31: props only)', () => {
+describe('AssistantButton (props only)', () => {
   it('reflects `open` as pressed and calls onToggle', () => {
     const onToggle = vi.fn()
     const el = mount(<AssistantButton open onToggle={onToggle} />)
@@ -42,7 +42,7 @@ describe('AssistantButton (#31: props only)', () => {
   })
 })
 
-describe('HomeButton (#31: router-free link)', () => {
+describe('HomeButton (router-free link)', () => {
   it('is a real link to / by default', () => {
     const el = mount(<HomeButton />)
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/')
@@ -68,7 +68,7 @@ describe('HomeButton (#31: router-free link)', () => {
   })
 })
 
-describe('AppCard (#31)', () => {
+describe('AppCard', () => {
   it('links to its route and routes a plain click through onNavigate', () => {
     const onNavigate = vi.fn()
     const el = mount(<AppCard label="Apex" icon={<i>icon</i>} href="/apex" description="Command map" onNavigate={onNavigate} />)
@@ -89,7 +89,7 @@ describe('AppCard (#31)', () => {
     expect(card.getAttribute('title')).toBeNull()
   })
 
-  it('a disabled card shows its reason in a Tooltip on hover and focus (0.2.23)', () => {
+  it('a disabled card shows its reason in a Tooltip on hover and focus', () => {
     const el = mount(<AppCard label="Vantage" icon={<i>icon</i>} href="/vantage" disabled disabledTooltip="No imagery server" />)
     const card = el.firstElementChild as HTMLElement
     const tooltip = () => document.body.querySelector('[role="tooltip"]')
@@ -113,7 +113,7 @@ describe('AppCard (#31)', () => {
   })
 })
 
-describe('ClassificationBanner (#31: props only)', () => {
+describe('ClassificationBanner (props only)', () => {
   it('renders the marking in fixed top and bottom strips', () => {
     const el = mount(<ClassificationBanner enabled text="UNCLASSIFIED" background="green" color="white" />)
     const strips = Array.from(el.children) as HTMLElement[]
@@ -131,7 +131,7 @@ describe('ClassificationBanner (#31: props only)', () => {
   })
 })
 
-describe('ClockBadges (#31: props only)', () => {
+describe('ClockBadges (props only)', () => {
   it('renders nothing while the configuration is unknown, or for a deliberate "no clocks"', () => {
     expect(mount(<ClockBadges clocks={null} />).children).toHaveLength(0)
     expect(mount(<ClockBadges clocks={[]} />).children).toHaveLength(0)

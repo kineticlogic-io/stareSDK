@@ -1,5 +1,4 @@
 import {
-  Fragment,
   memo,
   useEffect,
   useId,
@@ -30,6 +29,7 @@ import { Input } from './Input.js'
 import { Popover } from './Popover.js'
 import { Select } from './Select.js'
 import { UnitSelect } from './UnitSelect.js'
+import { useElementWidth } from '../internal/useElementWidth.js'
 import type { TimelineTone } from './Timeline.js'
 import {
   estimateTimelineLabelWidth,
@@ -55,8 +55,7 @@ import {
 import type { TimeUnit } from '../units/units.js'
 
 /**
- * PlaybackTimeline (0.2.46, operator-approved 2026-11-18, kineticlogic-io/OpenStare#532) — a time
- * axis for playing data back: one named **swim lane** per series showing when it has data, a
+ * PlaybackTimeline — a time axis for playing data back: one named **swim lane** per series showing when it has data, a
  * resizable **range window** that says what is shown, a **playhead** at the window's end, and
  * **playback controls** (step back, play/pause, step forward, step size).
  *
@@ -73,16 +72,16 @@ import type { TimeUnit } from '../units/units.js'
  *   (following the extent until the user zooms) or controlled (`view` + `onViewChange`).
  * - **Playback** is controlled and owns no timer: `playing` / `onPlayingChange`, `onStep(±1)`,
  *   `step` / `onStepChange` from `stepOptions` (default 1 s to 1 day) or **Custom…** (a value and a
- *   time unit). The caller's clock advances the window with `advanceSelection`; the operator's rule
- *   is one step per second while playing.
- * - **Live** (0.2.47): `live` shows a LIVE badge beside the readout (the caller decides: its range
+ *   time unit). The caller's clock advances the window with `advanceSelection`, one step per second
+ *   while playing.
+ * - **Live**: `live` shows a LIVE badge beside the readout (the caller decides: its range
  *   reaches now and live data is shown), announced politely to screen readers.
- * - **Resizable height** (0.2.48, operator 2026-11-18): `resizable` adds a drag handle on the top
+ * - **Resizable height**: `resizable` adds a drag handle on the top
  *   edge (the timeline sits at the bottom of a page, so dragging up makes it taller), also moved by
  *   Up/Down arrows. With `storageKey` the height persists in localStorage, the same opt-in-by-key
  *   rule as `SideNav`'s width. The drag is clamped to `minHeight`–`maxHeight` (default 600).
- * - **Toolbar** (0.2.49): the step size (with an InfoTip) directly left of the playback buttons,
- *   the two centred together; the readout, LIVE and zoom on the right.
+ * - **Toolbar**: three cells laid out by `toolbar`; by default the readout and LIVE on the left,
+ *   playback and the step size (with an InfoTip) centred, zoom on the right.
  * - **Keyboard**: the window body and its handles are focusable — Left/Right move or resize by one
  *   step (Shift: ten); Space plays/pauses from the plot, the window or a handle; `+`/`-` zoom.
  *
@@ -113,12 +112,12 @@ export interface PlaybackLane {
   error?: string | null
 }
 
-/** A toolbar control (0.2.51). `readout` is the range as text; `live` the LIVE badge (shown only while
+/** A toolbar control. `readout` is the range as text; `live` the LIVE badge (shown only while
  *  `live`); `playback` step back / play-pause / step forward; `step` the step-size select and its
  *  InfoTip; `zoom` zoom out / in / fit. */
 export type PlaybackToolbarItem = 'readout' | 'live' | 'playback' | 'step' | 'zoom'
 
-/** Where each toolbar control sits (0.2.51). The centre cell is centred on the toolbar; a control
+/** Where each toolbar control sits. The centre cell is centred on the toolbar; a control
  *  listed nowhere is not shown. Listing a control twice is not supported. */
 export interface PlaybackToolbarLayout {
   left?: readonly PlaybackToolbarItem[]
@@ -156,17 +155,17 @@ export interface PlaybackTimelineProps {
   stepOptions?: readonly number[]
   /** The narrowest window, ms (default one second). */
   minSelectionMs?: number
-  /** The range reaches now and live data is shown (0.2.47): a LIVE badge beside the readout,
+  /** The range reaches now and live data is shown: a LIVE badge beside the readout,
    *  announced politely to screen readers. */
   live?: boolean
-  /** Where each toolbar control sits (0.2.51; default `DEFAULT_PLAYBACK_TOOLBAR`). */
+  /** Where each toolbar control sits (default `DEFAULT_PLAYBACK_TOOLBAR`). */
   toolbar?: PlaybackToolbarLayout
-  /** The step size's InfoTip text (0.2.51); `null` hides the InfoTip. */
+  /** The step size's InfoTip text; `null` hides the InfoTip. */
   stepInfo?: ReactNode
   'aria-label': string
-  /** A drag handle on the top edge resizes the height (0.2.48); Up/Down arrows on it too. */
+  /** A drag handle on the top edge resizes the height; Up/Down arrows on it too. */
   resizable?: boolean
-  /** localStorage key for the user-resized height (0.2.48). Omit to keep it for the session only. */
+  /** localStorage key for the user-resized height. Omit to keep it for the session only. */
   storageKey?: string
   /** Total height in px. Without it the timeline is as tall as its lanes, between `minHeight` and
    *  `maxHeight`; more lanes scroll. */
@@ -246,47 +245,13 @@ type Drag =
   | { kind: 'move' | 'start' | 'end' | 'scrub'; x: number; sel: PlaybackSpan; msPerPx: number; moved: boolean; last: PlaybackSpan }
   | { kind: 'pan'; x: number; view: PlaybackSpan; msPerPx: number; moved: boolean }
 
-export function PlaybackTimeline({
-  extent: extentProp,
-  lanes,
-  selection,
-  onSelectionChange,
-  view: controlledView,
-  onViewChange,
-  playing,
-  onPlayingChange,
-  onStep,
-  step = DEFAULT_STEP_MS,
-  onStepChange,
-  stepOptions = STEP_PRESETS_MS,
-  minSelectionMs = PLAYBACK_MIN_SELECTION_MS,
-  live = false,
-  toolbar = DEFAULT_PLAYBACK_TOOLBAR,
-  stepInfo = DEFAULT_STEP_INFO,
-  'aria-label': ariaLabel,
-  resizable = false,
-  storageKey,
-  height,
-  minHeight,
-  maxHeight,
-  labelWidth = 150,
-  emptyTitle = 'No time range to show',
-  emptyDescription,
-  noLanesText = 'Nothing in time to show',
-  style,
-}: PlaybackTimelineProps) {
-  const uid = useId()
-  const extent = usableExtent(extentProp)
-  const plotRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
-  const lanesRef = useRef<HTMLDivElement>(null)
-  const stepRef = useRef<HTMLSpanElement>(null)
-  const drag = useRef<Drag | null>(null)
-  const [width, setWidth] = useState(FALLBACK_WIDTH)
-  const [dragging, setDragging] = useState<Drag['kind'] | null>(null)
-  const [customOpen, setCustomOpen] = useState(false)
-
-  // ---- the view: controlled, else the user's, else the whole extent
+/** The view: controlled, else the user's zoom, else the whole extent; always kept inside the extent. */
+function useTimelineView(
+  extent: PlaybackSpan | null,
+  controlledView: PlaybackSpan | undefined,
+  onViewChange: ((view: PlaybackSpan) => void) | undefined,
+  width: number,
+) {
   const [userView, setUserView] = useState<PlaybackSpan | null>(null)
   const rawView = controlledView ?? userView ?? extent
   const view = extent && rawView ? clampView(rawView, extent) : null
@@ -298,29 +263,27 @@ export function PlaybackTimeline({
     if (controlledView === undefined) setUserView(next ? target : null)
     onViewChange?.(target)
   }
+  return { view, msPerPx, commitView }
+}
 
-  const sel = extent ? clampSelection(selection, extent, minSelectionMs) : selection
+interface WheelZoomArgs {
+  plotRef: RefObject<HTMLDivElement | null>
+  trackRef: RefObject<HTMLDivElement | null>
+  lanesRef: RefObject<HTMLDivElement | null>
+  view: PlaybackSpan | null
+  msPerPx: number
+  commitView: (next: PlaybackSpan | null) => void
+  hasExtent: boolean
+}
 
-  // Handlers attached outside React (wheel) read the latest values through this ref.
+/** Wheel: zoom about the pointer (pinch arrives as ctrl+wheel); sideways or Shift pans. */
+function useWheelZoom({ plotRef, trackRef, lanesRef, view, msPerPx, commitView, hasExtent }: WheelZoomArgs) {
+  // The listener is attached outside React, so it reads the latest values through this ref.
   const latest = useRef({ view, msPerPx, commitView })
   useLayoutEffect(() => {
     latest.current = { view, msPerPx, commitView }
   })
 
-  // ---- measure the track (the plot without its gutter and scrollbar)
-  const hasExtent = extent !== null
-  useEffect(() => {
-    const el = trackRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.floor(entry.contentRect.width)
-      if (w > 0) setWidth(w)
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [hasExtent])
-
-  // ---- wheel: zoom about the pointer (pinch arrives as ctrl+wheel); sideways or Shift pans
   useEffect(() => {
     const el = plotRef.current
     if (!el) return
@@ -337,8 +300,8 @@ export function PlaybackTimeline({
       // a pinch (ctrl+wheel) still zooms.
       if (vertical && !e.ctrlKey) {
         const lanesEl = lanesRef.current
-        const overLanes = lanesEl?.contains(e.target as Node) ?? false
-        if (e.clientX < left || (overLanes && lanesEl!.scrollHeight > lanesEl!.clientHeight)) return
+        const overflows = lanesEl !== null && lanesEl.contains(e.target as Node) && lanesEl.scrollHeight > lanesEl.clientHeight
+        if (e.clientX < left || overflows) return
       }
       e.preventDefault()
       if (!vertical) {
@@ -350,79 +313,100 @@ export function PlaybackTimeline({
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [hasExtent])
+  }, [hasExtent, plotRef, trackRef, lanesRef])
+}
 
-  const viewStart = view?.start ?? null
-  const viewEnd = view?.end ?? null
-  const ticks = useMemo(
-    () =>
-      viewStart !== null && viewEnd !== null
-        ? timelineTicks({ start: viewStart, end: viewEnd }, width, 90, true)
-        : { ticks: [], unit: 'day' as const },
-    [viewStart, viewEnd, width],
-  )
+interface HeightResizer {
+  min: number
+  max: number
+  value: number
+  /** Show a height while dragging, without saving it. */
+  preview: (h: number) => void
+  /** Settle on a height and save it under the storage key. */
+  commit: (h: number) => void
+}
 
-  // ---- step options: the presets, the current step when it is not one, then Custom…
-  const stepSelectOptions = useMemo(() => {
-    const values = stepOptions.includes(step) ? [...stepOptions] : [...stepOptions, step].sort((a, b) => a - b)
-    return [...values.map((v) => ({ value: String(v), label: formatStep(v) })), { value: CUSTOM, label: 'Custom…' }]
-  }, [stepOptions, step])
+type HeightArgs = Pick<PlaybackTimelineProps, 'resizable' | 'storageKey' | 'height' | 'minHeight' | 'maxHeight'> & { laneCount: number }
 
-  // ---- the user-resized height (resizable only), read once from storage
+/** The timeline's height: fixed, else the user-resized one (read once from storage), else fit to the lanes. */
+function useTimelineHeight({ resizable = false, storageKey, height, minHeight, maxHeight, laneCount }: HeightArgs) {
   const autoMin = minHeight ?? TOOLBAR_H + AXIS_H + 2 * LANE_H + 2
   const resizeMax = Math.max(autoMin, maxHeight ?? RESIZE_MAX)
   const clampH = (h: number) => Math.round(Math.min(resizeMax, Math.max(autoMin, h)))
   const [userHeight, setUserHeight] = useState<number | null>(() => (resizable ? readTimelineHeight(storageKey) : null))
-  const [resizeHover, setResizeHover] = useState(false)
-  const resizeRef = useRef<{ y: number; h: number } | null>(null)
-  const rootRef = useRef<HTMLDivElement | null>(null)
-  const commitHeight = (h: number) => {
-    const next = clampH(h)
-    setUserHeight(next)
-    writeTimelineHeight(storageKey, next)
-  }
 
-  // ---- render
   const autoMax = Math.max(autoMin, maxHeight ?? AUTO_MAX)
-  const autoHeight = Math.min(autoMax, Math.max(autoMin, TOOLBAR_H + AXIS_H + Math.max(1, lanes.length) * LANE_H + 2))
+  const autoHeight = Math.min(autoMax, Math.max(autoMin, TOOLBAR_H + AXIS_H + Math.max(1, laneCount) * LANE_H + 2))
   const resolvedHeight = height ?? (resizable && userHeight !== null ? clampH(userHeight) : autoHeight)
-  const resizeHandle = resizable && height === undefined ? (
+  const resizer: HeightResizer | null =
+    resizable && height === undefined
+      ? {
+          min: autoMin,
+          max: resizeMax,
+          value: resolvedHeight,
+          preview: (h) => setUserHeight(clampH(h)),
+          commit: (h) => {
+            const next = clampH(h)
+            setUserHeight(next)
+            writeTimelineHeight(storageKey, next)
+          },
+        }
+      : null
+  return { resolvedHeight, resizer }
+}
+
+/** The drag handle on the top edge: dragging up makes the timeline taller; Up/Down arrows too. */
+function HeightHandle({ resizer, rootRef }: { resizer: HeightResizer; rootRef: RefObject<HTMLDivElement | null> }) {
+  const [hover, setHover] = useState(false)
+  const start = useRef<{ y: number; h: number } | null>(null)
+  const measured = () => rootRef.current?.getBoundingClientRect().height ?? resizer.value
+  return (
     <div
       role="separator"
       aria-orientation="horizontal"
       aria-label="Resize timeline"
-      aria-valuemin={autoMin}
-      aria-valuemax={resizeMax}
-      aria-valuenow={resolvedHeight}
+      aria-valuemin={resizer.min}
+      aria-valuemax={resizer.max}
+      aria-valuenow={resizer.value}
       tabIndex={0}
       data-pt-resize=""
       onPointerDown={(e) => {
-        resizeRef.current = { y: e.clientY, h: rootRef.current?.getBoundingClientRect().height ?? resolvedHeight }
-        try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* noop */ }
+        start.current = { y: e.clientY, h: measured() }
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch {
+          // Not capturable (a synthetic event, or the pointer is already gone); the drag still works.
+        }
         e.preventDefault()
         e.stopPropagation()
       }}
       onPointerMove={(e) => {
-        const r = resizeRef.current
-        if (r) setUserHeight(clampH(r.h + (r.y - e.clientY)))
+        const r = start.current
+        if (r) resizer.preview(r.h + (r.y - e.clientY))
       }}
       onPointerUp={(e) => {
-        if (!resizeRef.current) return
-        resizeRef.current = null
-        try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* noop */ }
-        commitHeight(rootRef.current?.getBoundingClientRect().height ?? resolvedHeight)
+        if (!start.current) return
+        start.current = null
+        try {
+          e.currentTarget.releasePointerCapture(e.pointerId)
+        } catch {
+          // The capture was never taken or is already released.
+        }
+        resizer.commit(measured())
       }}
-      onPointerCancel={() => { resizeRef.current = null }}
+      onPointerCancel={() => {
+        start.current = null
+      }}
       onKeyDown={(e) => {
         if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
         e.preventDefault()
         e.stopPropagation()
-        commitHeight(resolvedHeight + (e.key === 'ArrowUp' ? 1 : -1) * RESIZE_KEY_PX * (e.shiftKey ? 4 : 1))
+        resizer.commit(resizer.value + (e.key === 'ArrowUp' ? 1 : -1) * RESIZE_KEY_PX * (e.shiftKey ? 4 : 1))
       }}
-      onPointerEnter={() => setResizeHover(true)}
-      onPointerLeave={() => setResizeHover(false)}
-      onFocus={() => setResizeHover(true)}
-      onBlur={() => setResizeHover(false)}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={() => setHover(true)}
+      onBlur={() => setHover(false)}
       style={{
         position: 'absolute',
         top: 0,
@@ -433,11 +417,44 @@ export function PlaybackTimeline({
         cursor: 'ns-resize',
         touchAction: 'none',
         outline: 'none',
-        borderTop: `2px solid ${resizeHover ? 'var(--color-accent)' : 'transparent'}`,
+        borderTop: `2px solid ${hover ? 'var(--color-accent)' : 'transparent'}`,
         boxSizing: 'border-box',
       }}
     />
-  ) : null
+  )
+}
+
+/** What the toolbar and the plot share once there is an extent to show. */
+interface PlotState {
+  extent: PlaybackSpan
+  view: PlaybackSpan
+  /** The range window, clamped inside the extent. */
+  sel: PlaybackSpan
+  msPerPx: number
+  width: number
+  commitView: (next: PlaybackSpan | null) => void
+}
+
+/** Zoom by `factor` about the middle of the window. */
+const zoomBy = ({ view, sel, commitView }: PlotState, factor: number) =>
+  commitView(zoomTimelineSpan(view, factor, (sel.start + sel.end) / 2, MIN_VIEW_MS))
+
+export function PlaybackTimeline(props: PlaybackTimelineProps) {
+  const {
+    extent: extentProp, lanes, selection, view: controlledView, onViewChange, minSelectionMs = PLAYBACK_MIN_SELECTION_MS,
+    'aria-label': ariaLabel, labelWidth = 150, emptyTitle = 'No time range to show', emptyDescription, style,
+  } = props
+  const uid = useId()
+  const extent = usableExtent(extentProp)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const plotRef = useRef<HTMLDivElement>(null)
+  const lanesRef = useRef<HTMLDivElement>(null)
+  // The track is the plot without its gutter and scrollbar.
+  const [trackRef, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH, extent !== null)
+  const { view, msPerPx, commitView } = useTimelineView(extent, controlledView, onViewChange, width)
+  useWheelZoom({ plotRef, trackRef, lanesRef, view, msPerPx, commitView, hasExtent: extent !== null })
+  const { resolvedHeight, resizer } = useTimelineHeight({ ...props, laneCount: lanes.length })
+
   const rootStyle: CSSProperties = {
     position: 'relative',
     display: 'flex',
@@ -451,46 +468,232 @@ export function PlaybackTimeline({
     overflow: 'hidden',
     ...style,
   }
+  const heightHandle = resizer && <HeightHandle resizer={resizer} rootRef={rootRef} />
 
   if (!extent || !view) {
     return (
       <div ref={rootRef} role="region" aria-label={ariaLabel} className="ui-playback-timeline" style={{ ...rootStyle, justifyContent: 'center' }}>
-        {resizeHandle}
+        {heightHandle}
         <EmptyState size="sm" title={emptyTitle} description={emptyDescription} />
       </div>
     )
   }
 
-  const xOf = (t: number) => (t - view.start) / msPerPx
+  const state: PlotState = { extent, view, sel: clampSelection(selection, extent, minSelectionMs), msPerPx, width, commitView }
+  const helpId = `${uid}-help`
+  return (
+    <div ref={rootRef} role="region" aria-label={ariaLabel} aria-describedby={helpId} className="ui-playback-timeline" style={rootStyle}>
+      {heightHandle}
+      <div id={helpId} style={SR_ONLY}>
+        Space plays and pauses. On the time range or its handles, left and right arrow keys move or resize it by one step, ten
+        with Shift. Plus and minus zoom.
+      </div>
+      <PlaybackToolbar {...props} state={state} />
+      <PlaybackPlot {...props} state={state} labelWidth={labelWidth} minSelectionMs={minSelectionMs} plotRef={plotRef} trackRef={trackRef} lanesRef={lanesRef} />
+    </div>
+  )
+}
+
+type ToolbarProps = Pick<
+  PlaybackTimelineProps,
+  'playing' | 'onPlayingChange' | 'onStep' | 'step' | 'onStepChange' | 'stepOptions' | 'live' | 'toolbar' | 'stepInfo'
+> & { state: PlotState }
+
+function Readout({ sel }: { sel: PlaybackSpan }) {
+  return (
+    <span
+      data-pt-readout=""
+      style={{
+        minWidth: 0,
+        fontFamily: 'var(--font-mono)',
+        fontSize: 11,
+        color: 'var(--color-text-secondary)',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {formatTimelineInstant(sel.start)} – {formatTimelineInstant(sel.end)} UTC
+    </span>
+  )
+}
+
+function PlaybackButtons({ state: { sel, extent }, playing, onPlayingChange, onStep }: ToolbarProps) {
+  const atStart = sel.start <= extent.start
+  const atEnd = sel.end >= extent.end
+  return (
+    <span data-pt-playback="" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+      <Button size="xs" variant="ghost" icon={<TbPlayerTrackPrev />} aria-label="Step back" title="Step back" disabled={atStart} onClick={() => onStep(-1)} />
+      <Button
+        size="xs"
+        variant="ghost"
+        icon={playing ? <TbPlayerPause /> : <TbPlayerPlay />}
+        aria-label={playing ? 'Pause' : 'Play'}
+        title={playing ? 'Pause' : 'Play'}
+        disabled={!playing && atEnd}
+        onClick={() => onPlayingChange(!playing)}
+      />
+      <Button size="xs" variant="ghost" icon={<TbPlayerTrackNext />} aria-label="Step forward" title="Step forward" disabled={atEnd} onClick={() => onStep(1)} />
+    </span>
+  )
+}
+
+/** The step size: the presets, the current step when it is not one, then Custom… (a popover). */
+function StepControl({ state, step = DEFAULT_STEP_MS, stepOptions = STEP_PRESETS_MS, onStepChange, stepInfo = DEFAULT_STEP_INFO }: ToolbarProps) {
+  const anchorRef = useRef<HTMLSpanElement>(null)
+  const [customOpen, setCustomOpen] = useState(false)
+  const options = useMemo(() => {
+    const values = stepOptions.includes(step) ? [...stepOptions] : [...stepOptions, step].sort((a, b) => a - b)
+    return [...values.map((v) => ({ value: String(v), label: formatStep(v) })), { value: CUSTOM, label: 'Custom…' }]
+  }, [stepOptions, step])
+  return (
+    <span data-pt-step="" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-xs)', minWidth: 0 }}>
+      <span ref={anchorRef} style={{ flexShrink: 0, width: 104 }}>
+        <Select
+          options={options}
+          value={String(step)}
+          ariaLabel="Step size"
+          title="Step size"
+          disabled={!onStepChange}
+          onChange={(v) => {
+            if (v === CUSTOM) setCustomOpen(true)
+            else if (v !== null) onStepChange?.(Number(v))
+          }}
+        />
+      </span>
+      {stepInfo != null && stepInfo !== false && (
+        <InfoTip label="Step size" width={260}>
+          {stepInfo}
+        </InfoTip>
+      )}
+      <CustomStepPopover
+        open={customOpen}
+        anchorRef={anchorRef}
+        maxMs={state.extent.end - state.extent.start}
+        onClose={() => setCustomOpen(false)}
+        onApply={(ms) => {
+          setCustomOpen(false)
+          onStepChange?.(ms)
+        }}
+      />
+    </span>
+  )
+}
+
+function ZoomButtons({ state }: { state: PlotState }) {
+  return (
+    <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
+      <Button size="xs" variant="ghost" icon={<TbZoomOut />} aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(state, 1 / ZOOM_STEP)} />
+      <Button size="xs" variant="ghost" icon={<TbZoomIn />} aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(state, ZOOM_STEP)} />
+      <Button size="xs" variant="ghost" icon={<TbArrowAutofitWidth />} aria-label="Fit to extent" title="Fit to extent" onClick={() => state.commitView(null)} />
+    </span>
+  )
+}
+
+function ToolbarItem({ item, ...props }: ToolbarProps & { item: PlaybackToolbarItem }) {
+  switch (item) {
+    case 'readout':
+      return <Readout sel={props.state.sel} />
+    case 'live':
+      return props.live ? (
+        <span data-pt-live="" aria-hidden style={{ flexShrink: 0, display: 'inline-flex' }}>
+          <Badge color="brand" outline uppercase size="sm">Live</Badge>
+        </span>
+      ) : null
+    case 'playback':
+      return <PlaybackButtons {...props} />
+    case 'step':
+      return <StepControl {...props} />
+    case 'zoom':
+      return <ZoomButtons state={props.state} />
+  }
+}
+
+/** Three cells (left, centred, right), filled from the `toolbar` layout. */
+function PlaybackToolbar(props: ToolbarProps) {
+  const layout = props.toolbar ?? DEFAULT_PLAYBACK_TOOLBAR
+  return (
+    <div
+      data-pt-toolbar=""
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+        alignItems: 'center',
+        gap: 'var(--space-sm)',
+        height: TOOLBAR_H,
+        flexShrink: 0,
+        padding: '0 var(--space-xs)',
+        borderBottom: '1px solid var(--color-glass-border)',
+      }}
+    >
+      {(['left', 'center', 'right'] as const).map((cell) => (
+        <span
+          key={cell}
+          data-pt-cell={cell}
+          {...(cell === 'center' ? { 'data-pt-controls': '' } : {})}
+          style={{
+            display: cell === 'center' ? 'inline-flex' : 'flex',
+            alignItems: 'center',
+            justifyContent: cell === 'right' ? 'flex-end' : 'flex-start',
+            gap: 'var(--space-sm)',
+            minWidth: 0,
+          }}
+        >
+          {(layout[cell] ?? []).map((item) => (
+            <ToolbarItem key={item} item={item} {...props} />
+          ))}
+        </span>
+      ))}
+      <span role="status" aria-live="polite" style={SR_ONLY}>
+        {props.live ? 'Live' : ''}
+      </span>
+    </div>
+  )
+}
+
+interface PlotRefs {
+  plotRef: RefObject<HTMLDivElement | null>
+  trackRef: RefObject<HTMLDivElement | null>
+  lanesRef: RefObject<HTMLDivElement | null>
+}
+
+interface PlotArgs extends PlotRefs {
+  state: PlotState
+  labelWidth: number
+  minSelectionMs: number
+  onSelectionChange: PlaybackTimelineProps['onSelectionChange']
+}
+
+/** Pointer on the plot: the window's body moves it, its handles resize it, elsewhere scrubs; Shift pans. */
+function usePlotPointer({ state, plotRef, trackRef, labelWidth, minSelectionMs, onSelectionChange }: PlotArgs) {
+  const { extent, view, sel, msPerPx, width, commitView } = state
+  const drag = useRef<Drag | null>(null)
+  const [dragging, setDragging] = useState<Drag['kind'] | null>(null)
+
   const timeAtClient = (clientX: number) => {
     const left = trackRef.current?.getBoundingClientRect().left ?? labelWidth
     return Math.round(view.start + (clientX - left) * msPerPx)
   }
-  const atStart = sel.start <= extent.start
-  const atEnd = sel.end >= extent.end
-
-  const emit = (next: PlaybackSpan, final: boolean) => {
+  const emit = (next: PlaybackSpan) => {
     const d = drag.current
     if (d && d.kind !== 'pan') d.last = next
-    onSelectionChange(next, { final })
+    onSelectionChange(next, { final: false })
   }
-
-  // ---- pointer: the window's body moves it, its handles resize it, the plot scrubs; Shift pans
   const capture = (pointerId: number) => {
     try {
       plotRef.current?.setPointerCapture?.(pointerId)
     } catch {
-      /* not capturable (a synthetic event, or the pointer is already gone) */
+      // Not capturable (a synthetic event, or the pointer is already gone); the drag still works.
     }
   }
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     const target = e.target as Element | null
     const part = target?.closest?.('[data-pt-part]')?.getAttribute('data-pt-part') ?? null
     if (part !== 'body' && part !== 'start' && part !== 'end') {
       // The plot only: not the gutter, not the lanes' scrollbar.
-      const rect = trackRef.current?.getBoundingClientRect()
-      const left = rect?.left ?? labelWidth
+      const left = trackRef.current?.getBoundingClientRect().left ?? labelWidth
       if (e.clientX < left || e.clientX > left + width) return
     }
     if (e.shiftKey && part === null) {
@@ -502,7 +705,7 @@ export function PlaybackTimeline({
     if (kind === 'scrub') {
       capture(e.pointerId)
       setDragging('scrub')
-      emit(scrubSelection(sel, timeAtClient(e.clientX), extent), false)
+      emit(scrubSelection(sel, timeAtClient(e.clientX), extent))
     }
   }
 
@@ -521,10 +724,10 @@ export function PlaybackTimeline({
       return
     }
     const deltaMs = Math.round(dx * d.msPerPx)
-    if (d.kind === 'move') emit(moveSelection(d.sel, deltaMs, extent), false)
-    else if (d.kind === 'start') emit(resizeSelection(d.sel, 'start', d.sel.start + deltaMs, extent, minSelectionMs), false)
-    else if (d.kind === 'end') emit(resizeSelection(d.sel, 'end', d.sel.end + deltaMs, extent, minSelectionMs), false)
-    else emit(scrubSelection(d.sel, timeAtClient(e.clientX), extent), false)
+    if (d.kind === 'move') emit(moveSelection(d.sel, deltaMs, extent))
+    else if (d.kind === 'start') emit(resizeSelection(d.sel, 'start', d.sel.start + deltaMs, extent, minSelectionMs))
+    else if (d.kind === 'end') emit(resizeSelection(d.sel, 'end', d.sel.end + deltaMs, extent, minSelectionMs))
+    else emit(scrubSelection(d.sel, timeAtClient(e.clientX), extent))
   }
 
   const endPointer = () => {
@@ -534,27 +737,28 @@ export function PlaybackTimeline({
     if (d && d.kind !== 'pan' && d.moved) onSelectionChange(d.last, { final: true })
   }
 
-  // ---- keyboard
-  const zoomBy = (factor: number) => commitView(zoomTimelineSpan(view, factor, (sel.start + sel.end) / 2, MIN_VIEW_MS))
-  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+  return { dragging, onPointerDown, onPointerMove, onPointerUp: endPointer, onPointerCancel: endPointer }
+}
+
+type PlotKeyArgs = PlotArgs & Pick<PlaybackTimelineProps, 'playing' | 'onPlayingChange' | 'step'>
+
+/** Keys on the plot, the window or a handle: Space plays/pauses, +/- zoom, Left/Right move or resize by a step. */
+function usePlotKeys({ state, plotRef, minSelectionMs, onSelectionChange, playing, onPlayingChange, step = DEFAULT_STEP_MS }: PlotKeyArgs) {
+  const { extent, view, sel, commitView } = state
+  return (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.metaKey || e.ctrlKey) return
     const target = e.target as HTMLElement
     const part = target.dataset?.ptPart
-    const onPlot = part !== undefined || target === plotRef.current
-    if (!onPlot) return
+    if (part === undefined && target !== plotRef.current) return
     if (e.key === ' ' || e.key === 'Spacebar') {
       e.preventDefault()
-      if (playing || !atEnd) onPlayingChange(!playing)
+      if (playing || sel.end < extent.end) onPlayingChange(!playing)
       return
     }
-    if (e.key === '+' || e.key === '=' || e.key === 'Add') {
+    const zoom = e.key === '+' || e.key === '=' || e.key === 'Add' ? ZOOM_STEP : e.key === '-' || e.key === '_' || e.key === 'Subtract' ? 1 / ZOOM_STEP : null
+    if (zoom !== null) {
       e.preventDefault()
-      zoomBy(ZOOM_STEP)
-      return
-    }
-    if (e.key === '-' || e.key === '_' || e.key === 'Subtract') {
-      e.preventDefault()
-      zoomBy(1 / ZOOM_STEP)
+      zoomBy(state, zoom)
       return
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -565,282 +769,167 @@ export function PlaybackTimeline({
     else if (part === 'body') onSelectionChange(moveSelection(sel, deltaMs, extent), { final: true })
     else commitView(panTimelineSpan(view, deltaMs))
   }
+}
 
-  // ---- the axis labels, thinned where they would collide: a label that would run into the last
-  // one shown, or off the track, is left out
-  const hiddenTicks = new Set<number>()
+/** The axis labels, thinned where they would collide: one that would run into the last one shown, or off the track, is left out. */
+function TimeAxis({ view, msPerPx, width, labelWidth, trackRef }: { view: PlaybackSpan; msPerPx: number; width: number; labelWidth: number; trackRef: RefObject<HTMLDivElement | null> }) {
+  const { start, end } = view
+  const ticks = useMemo(() => timelineTicks({ start, end }, width, 90, true), [start, end, width])
+  const xOf = (t: number) => (t - view.start) / msPerPx
+  const shown: Array<{ t: number; label: string; x: number }> = []
   let shownRight = -Infinity
-  ticks.ticks.forEach((tk, i) => {
+  for (const tk of ticks.ticks) {
     const left = Math.round(xOf(tk.t)) + 4
     const right = left + estimateTimelineLabelWidth(tk.label, 11)
-    if (left < shownRight + 8 || right > width) hiddenTicks.add(i)
-    else shownRight = right
-  })
-
-  // ---- the window on screen, clipped to the track
-  const sx0 = xOf(sel.start)
-  const sx1 = xOf(sel.end)
-  const bodyLeft = Math.max(-HANDLE_HIT, Math.min(width + HANDLE_HIT, sx0))
-  const bodyRight = Math.max(-HANDLE_HIT, Math.min(width + HANDLE_HIT, sx1))
-  const startShown = sx0 >= 0 && sx0 <= width
-  const endShown = sx1 >= 0 && sx1 <= width
-  const helpId = `${uid}-help`
-  const extentLen = extent.end - extent.start
-
-  const toolbarItem: Record<PlaybackToolbarItem, ReactNode> = {
-    readout: (
-      <span
-        data-pt-readout=""
-        style={{
-          minWidth: 0,
-          fontFamily: 'var(--font-mono)',
-          fontSize: 11,
-          color: 'var(--color-text-secondary)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {formatTimelineInstant(sel.start)} – {formatTimelineInstant(sel.end)} UTC
-      </span>
-    ),
-    live: live ? (
-      <span data-pt-live="" aria-hidden style={{ flexShrink: 0, display: 'inline-flex' }}>
-        <Badge color="brand" outline uppercase size="sm">Live</Badge>
-      </span>
-    ) : null,
-    playback: (
-      <span data-pt-playback="" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-        <Button size="xs" variant="ghost" icon={<TbPlayerTrackPrev />} aria-label="Step back" title="Step back" disabled={atStart} onClick={() => onStep(-1)} />
-        <Button
-          size="xs"
-          variant="ghost"
-          icon={playing ? <TbPlayerPause /> : <TbPlayerPlay />}
-          aria-label={playing ? 'Pause' : 'Play'}
-          title={playing ? 'Pause' : 'Play'}
-          disabled={!playing && atEnd}
-          onClick={() => onPlayingChange(!playing)}
-        />
-        <Button size="xs" variant="ghost" icon={<TbPlayerTrackNext />} aria-label="Step forward" title="Step forward" disabled={atEnd} onClick={() => onStep(1)} />
-      </span>
-    ),
-    step: (
-      <span data-pt-step="" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-xs)', minWidth: 0 }}>
-        <span ref={stepRef} style={{ flexShrink: 0, width: 104 }}>
-          <Select
-            options={stepSelectOptions}
-            value={String(step)}
-            ariaLabel="Step size"
-            title="Step size"
-            disabled={!onStepChange}
-            onChange={(v) => {
-              if (v === CUSTOM) setCustomOpen(true)
-              else if (v !== null) onStepChange?.(Number(v))
-            }}
-          />
-        </span>
-        {stepInfo != null && stepInfo !== false && (
-          <InfoTip label="Step size" width={260}>
-            {stepInfo}
-          </InfoTip>
-        )}
-      </span>
-    ),
-    zoom: (
-      <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
-        <Button size="xs" variant="ghost" icon={<TbZoomOut />} aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)} />
-        <Button size="xs" variant="ghost" icon={<TbZoomIn />} aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(ZOOM_STEP)} />
-        <Button size="xs" variant="ghost" icon={<TbArrowAutofitWidth />} aria-label="Fit to extent" title="Fit to extent" onClick={() => commitView(null)} />
-      </span>
-    ),
+    if (left < shownRight + 8 || right > width) continue
+    shownRight = right
+    shown.push({ t: tk.t, label: tk.label, x: left })
   }
-
   return (
-    <div ref={rootRef} role="region" aria-label={ariaLabel} aria-describedby={helpId} className="ui-playback-timeline" style={rootStyle} onKeyDown={onKeyDown}>
-      {resizeHandle}
-      <div id={helpId} style={SR_ONLY}>
-        Space plays and pauses. On the time range or its handles, left and right arrow keys move or resize it by one step, ten
-        with Shift. Plus and minus zoom.
-      </div>
-
-      {/* ---- toolbar: three cells (left, centred, right), filled from the `toolbar` layout */}
-      <div
-        data-pt-toolbar=""
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
-          alignItems: 'center',
-          gap: 'var(--space-sm)',
-          height: TOOLBAR_H,
-          flexShrink: 0,
-          padding: '0 var(--space-xs)',
-          borderBottom: '1px solid var(--color-glass-border)',
-        }}
-      >
-        {(['left', 'center', 'right'] as const).map((cell) => (
+    <div style={{ display: 'flex', height: AXIS_H, flexShrink: 0, borderBottom: '1px solid var(--color-glass-border)', overflowY: 'hidden', scrollbarGutter: 'stable' }}>
+      <div style={{ width: labelWidth, flexShrink: 0, borderRight: '1px solid var(--color-glass-border)' }} />
+      <div ref={trackRef} data-pt-axis="" aria-hidden style={{ position: 'relative', flex: 1, minWidth: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        {shown.map((tk) => (
           <span
-            key={cell}
-            data-pt-cell={cell}
-            {...(cell === 'center' ? { 'data-pt-controls': '' } : {})}
+            key={tk.t}
+            data-tick=""
             style={{
-              display: cell === 'center' ? 'inline-flex' : 'flex',
-              alignItems: 'center',
-              justifyContent: cell === 'right' ? 'flex-end' : 'flex-start',
-              gap: 'var(--space-sm)',
-              minWidth: 0,
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              lineHeight: `${AXIS_H}px`,
+              fontSize: 11,
+              color: 'var(--color-text-secondary)',
+              whiteSpace: 'nowrap',
+              transform: `translateX(${tk.x}px)`,
             }}
           >
-            {(toolbar[cell] ?? []).map((item) => (
-              <Fragment key={item}>{toolbarItem[item]}</Fragment>
-            ))}
+            {tk.label}
           </span>
         ))}
-        <span role="status" aria-live="polite" style={SR_ONLY}>
-          {live ? 'Live' : ''}
-        </span>
       </div>
+    </div>
+  )
+}
 
-      <CustomStepPopover
-        open={customOpen}
-        anchorRef={stepRef}
-        maxMs={extentLen}
-        onClose={() => setCustomOpen(false)}
-        onApply={(ms) => {
-          setCustomOpen(false)
-          onStepChange?.(ms)
-        }}
-      />
+const GUTTER_STYLE: CSSProperties = { flexShrink: 0, borderRight: '1px solid var(--color-glass-border)' }
 
-      {/* ---- plot: axis, lanes, and the window over both */}
-      <div
-        ref={plotRef}
-        data-pt-plot=""
-        tabIndex={0}
-        role="group"
-        aria-label={`${ariaLabel}: time axis`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endPointer}
-        onPointerCancel={endPointer}
-        style={{
-          position: 'relative',
-          flex: 1,
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          userSelect: 'none',
-          touchAction: 'pan-y',
-          cursor: dragging === 'pan' ? 'grabbing' : 'ew-resize',
-          outline: 'none',
-        }}
-      >
-        <div style={{ display: 'flex', height: AXIS_H, flexShrink: 0, borderBottom: '1px solid var(--color-glass-border)', overflowY: 'hidden', scrollbarGutter: 'stable' }}>
-          <div style={{ width: labelWidth, flexShrink: 0, borderRight: '1px solid var(--color-glass-border)' }} />
-          <div ref={trackRef} data-pt-axis="" aria-hidden style={{ position: 'relative', flex: 1, minWidth: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-            {ticks.ticks.map((tk, i) =>
-              hiddenTicks.has(i) ? null : (
-                <span
-                  key={tk.t}
-                  data-tick=""
-                  style={{
-                    position: 'absolute',
-                    left: 0,
-                    top: 0,
-                    lineHeight: `${AXIS_H}px`,
-                    fontSize: 11,
-                    color: 'var(--color-text-secondary)',
-                    whiteSpace: 'nowrap',
-                    transform: `translateX(${Math.round(xOf(tk.t)) + 4}px)`,
-                  }}
-                >
-                  {tk.label}
-                </span>
-              ),
-            )}
+function LaneLabel({ lane, labelWidth }: { lane: PlaybackLane; labelWidth: number }) {
+  return (
+    <div
+      title={lane.error ? `${lane.label}: ${lane.error}` : lane.label}
+      style={{
+        width: labelWidth,
+        flexShrink: 0,
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '0 var(--space-sm)',
+        borderRight: '1px solid var(--color-glass-border)',
+        fontSize: 11,
+        color: 'var(--color-text-primary)',
+        cursor: 'default',
+      }}
+    >
+      <span aria-hidden style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 2, background: laneColor(lane) }} />
+      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lane.label}</span>
+    </div>
+  )
+}
+
+function LaneRows({ lanes, view, width, labelWidth, lanesRef, noLanesText = 'Nothing in time to show' }: { lanes: PlaybackLane[]; view: PlaybackSpan; width: number; labelWidth: number; lanesRef: RefObject<HTMLDivElement | null>; noLanesText?: string }) {
+  return (
+    <div ref={lanesRef} style={{ position: 'relative', flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarGutter: 'stable' }}>
+      {lanes.length === 0 ? (
+        <div style={{ display: 'flex', height: LANE_H }}>
+          <div style={{ ...GUTTER_STYLE, width: labelWidth }} />
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: 'var(--space-sm)', fontSize: 11, color: 'var(--text-muted)' }}>
+            {noLanesText}
           </div>
         </div>
+      ) : (
+        lanes.map((lane) => (
+          <div key={lane.id} data-pt-lane={lane.id} style={{ display: 'flex', height: LANE_H, borderBottom: '1px solid var(--color-glass-border)' }}>
+            <LaneLabel lane={lane} labelWidth={labelWidth} />
+            <LaneTrack lane={lane} viewStart={view.start} viewEnd={view.end} width={width} />
+          </div>
+        ))
+      )}
+    </div>
+  )
+}
 
-        <div ref={lanesRef} style={{ position: 'relative', flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarGutter: 'stable' }}>
-          {lanes.length === 0 ? (
-            <div style={{ display: 'flex', height: LANE_H }}>
-              <div style={{ width: labelWidth, flexShrink: 0, borderRight: '1px solid var(--color-glass-border)' }} />
-              <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: 'var(--space-sm)', fontSize: 11, color: 'var(--text-muted)' }}>
-                {noLanesText}
-              </div>
-            </div>
-          ) : (
-            lanes.map((lane) => (
-              <div key={lane.id} data-pt-lane={lane.id} style={{ display: 'flex', height: LANE_H, borderBottom: '1px solid var(--color-glass-border)' }}>
-                <div
-                  title={lane.error ? `${lane.label}: ${lane.error}` : lane.label}
-                  style={{
-                    width: labelWidth,
-                    flexShrink: 0,
-                    boxSizing: 'border-box',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '0 var(--space-sm)',
-                    borderRight: '1px solid var(--color-glass-border)',
-                    fontSize: 11,
-                    color: 'var(--color-text-primary)',
-                    cursor: 'default',
-                  }}
-                >
-                  <span aria-hidden style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 2, background: laneColor(lane) }} />
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lane.label}</span>
-                </div>
-                <LaneTrack lane={lane} viewStart={view.start} viewEnd={view.end} width={width} />
-              </div>
-            ))
-          )}
-        </div>
+/** The window, its handles and the playhead, over the axis and lanes, clipped to the track. */
+function SelectionOverlay({ state: { extent, view, sel, msPerPx, width }, labelWidth, dragging }: { state: PlotState; labelWidth: number; dragging: Drag['kind'] | null }) {
+  const sx0 = (sel.start - view.start) / msPerPx
+  const sx1 = (sel.end - view.start) / msPerPx
+  const bodyLeft = Math.max(-HANDLE_HIT, Math.min(width + HANDLE_HIT, sx0))
+  const bodyRight = Math.max(-HANDLE_HIT, Math.min(width + HANDLE_HIT, sx1))
+  return (
+    <div style={{ position: 'absolute', top: 0, bottom: 0, left: labelWidth, width, pointerEvents: 'none', overflow: 'hidden' }}>
+      {bodyRight > bodyLeft && (
+        <div
+          data-pt-part="body"
+          role="group"
+          tabIndex={0}
+          aria-label={`Time range, ${formatTimelineInstant(sel.start)} to ${formatTimelineInstant(sel.end)} UTC`}
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: Math.max(1, bodyRight - bodyLeft),
+            transform: `translateX(${Math.round(bodyLeft)}px)`,
+            background: 'color-mix(in srgb, var(--color-accent) 14%, transparent)',
+            borderTop: '2px solid var(--color-accent)',
+            boxSizing: 'border-box',
+            pointerEvents: 'auto',
+            cursor: dragging === 'move' ? 'grabbing' : 'grab',
+            outline: 'none',
+          }}
+        />
+      )}
+      {sx0 >= 0 && sx0 <= width && <Handle edge="start" x={sx0} value={sel.start} extent={extent} active={dragging === 'start'} />}
+      {sx1 >= 0 && sx1 <= width && (
+        <Handle edge="end" x={sx1} value={sel.end} extent={extent} active={dragging === 'end' || dragging === 'scrub'} />
+      )}
+    </div>
+  )
+}
 
-        {/* ---- the window, its handles and the playhead, over the axis and lanes */}
-        <div style={{ position: 'absolute', top: 0, bottom: 0, left: labelWidth, width, pointerEvents: 'none', overflow: 'hidden' }}>
-          {bodyRight > bodyLeft && (
-            <div
-              data-pt-part="body"
-              role="group"
-              tabIndex={0}
-              aria-label={`Time range, ${formatTimelineInstant(sel.start)} to ${formatTimelineInstant(sel.end)} UTC`}
-              style={{
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                left: 0,
-                width: Math.max(1, bodyRight - bodyLeft),
-                transform: `translateX(${Math.round(bodyLeft)}px)`,
-                background: 'color-mix(in srgb, var(--color-accent) 14%, transparent)',
-                borderTop: '2px solid var(--color-accent)',
-                boxSizing: 'border-box',
-                pointerEvents: 'auto',
-                cursor: dragging === 'move' ? 'grabbing' : 'grab',
-                outline: 'none',
-              }}
-            />
-          )}
-          {startShown && (
-            <Handle
-              edge="start"
-              x={sx0}
-              value={sel.start}
-              extent={extent}
-              active={dragging === 'start'}
-            />
-          )}
-          {endShown && (
-            <Handle
-              edge="end"
-              x={sx1}
-              value={sel.end}
-              extent={extent}
-              active={dragging === 'end' || dragging === 'scrub'}
-            />
-          )}
-        </div>
-      </div>
+type PlaybackPlotProps = PlotKeyArgs & Pick<PlaybackTimelineProps, 'lanes' | 'aria-label' | 'noLanesText'>
+
+/** The plot: axis, lanes, and the window over both. */
+function PlaybackPlot(props: PlaybackPlotProps) {
+  const { state, plotRef, trackRef, lanesRef, labelWidth, lanes, noLanesText, 'aria-label': ariaLabel } = props
+  const { dragging, ...pointer } = usePlotPointer(props)
+  const onKeyDown = usePlotKeys(props)
+  return (
+    <div
+      ref={plotRef}
+      data-pt-plot=""
+      tabIndex={0}
+      role="group"
+      aria-label={`${ariaLabel}: time axis`}
+      {...pointer}
+      onKeyDown={onKeyDown}
+      style={{
+        position: 'relative',
+        flex: 1,
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        userSelect: 'none',
+        touchAction: 'pan-y',
+        cursor: dragging === 'pan' ? 'grabbing' : 'ew-resize',
+        outline: 'none',
+      }}
+    >
+      <TimeAxis view={state.view} msPerPx={state.msPerPx} width={state.width} labelWidth={labelWidth} trackRef={trackRef} />
+      <LaneRows lanes={lanes} view={state.view} width={state.width} labelWidth={labelWidth} lanesRef={lanesRef} noLanesText={noLanesText} />
+      <SelectionOverlay state={state} labelWidth={labelWidth} dragging={dragging} />
     </div>
   )
 }
@@ -932,55 +1021,59 @@ function sameNumbers(a: readonly number[] | undefined, b: readonly number[] | un
   return true
 }
 
+const LANE_INNER_H = LANE_H - 1
+
+/** The density bars as one SVG path, normalised to the busiest bucket in view. */
+function densityPath(d: PlaybackLaneDensity | undefined, viewStart: number, viewEnd: number, width: number): string {
+  if (!d || !(d.end > d.start) || d.counts.length === 0) return ''
+  const xOf = (t: number) => ((t - viewStart) / (viewEnd - viewStart)) * width
+  const w = (d.end - d.start) / d.counts.length
+  const first = Math.max(0, Math.floor((viewStart - d.start) / w))
+  // The bucket holding the view's end (one that starts exactly there is out of view).
+  const last = Math.min(d.counts.length - 1, Math.ceil((viewEnd - d.start) / w) - 1)
+  const countAt = (i: number) => {
+    const c = d.counts[i]
+    return typeof c === 'number' && Number.isFinite(c) && c > 0 ? c : 0
+  }
+  let max = 0
+  for (let i = first; i <= last; i++) max = Math.max(max, countAt(i))
+  if (max <= 0) return ''
+  let p = ''
+  for (let i = first; i <= last; i++) {
+    const c = countAt(i)
+    if (c === 0) continue
+    const x0 = Math.max(0, xOf(d.start + i * w))
+    const x1 = Math.min(width, xOf(d.start + (i + 1) * w))
+    const bw = Math.max(1, x1 - x0 - (x1 - x0 > 3 ? 1 : 0))
+    const h = Math.max(1.5, (c / max) * (LANE_INNER_H - 4))
+    p += `M${x0.toFixed(1)} ${(LANE_INNER_H - h).toFixed(1)}h${bw.toFixed(1)}V${LANE_INNER_H}h${(-bw).toFixed(1)}Z`
+  }
+  return p
+}
+
+/** The event instants in view as one SVG path of diamonds. */
+function instantsPath(ts: readonly number[] | undefined, viewStart: number, viewEnd: number, width: number): string {
+  if (!ts || ts.length === 0) return ''
+  const cy = LANE_INNER_H / 2
+  const r = MARK / 2
+  let p = ''
+  let lastX = -Infinity
+  for (const t of ts) {
+    if (t < viewStart || t > viewEnd) continue
+    const x = ((t - viewStart) / (viewEnd - viewStart)) * width
+    // Marks closer than a pixel draw once: the lane looks the same, the path stays small.
+    if (Math.abs(x - lastX) < 1) continue
+    lastX = x
+    p += `M${x.toFixed(1)} ${cy - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z`
+  }
+  return p
+}
+
 function LaneTrackImpl({ lane, viewStart, viewEnd, width }: { lane: PlaybackLane; viewStart: number; viewEnd: number; width: number }) {
   const color = laneColor(lane)
-  const mpp = (viewEnd - viewStart) / width
-  const xOf = (t: number) => (t - viewStart) / mpp
-  const innerH = LANE_H - 1
-
-  const bars = useMemo(() => {
-    const d = lane.density
-    if (!d || !(d.end > d.start) || d.counts.length === 0) return ''
-    const w = (d.end - d.start) / d.counts.length
-    let first = Math.max(0, Math.floor((viewStart - d.start) / w))
-    // The bucket holding the view's end (one that starts exactly there is out of view).
-    const last = Math.min(d.counts.length - 1, Math.ceil((viewEnd - d.start) / w) - 1)
-    let max = 0
-    for (let i = first; i <= last; i++) {
-      const c = d.counts[i]
-      if (typeof c === 'number' && Number.isFinite(c) && c > max) max = c
-    }
-    if (max <= 0) return ''
-    let p = ''
-    for (; first <= last; first++) {
-      const c = d.counts[first]
-      if (!(typeof c === 'number' && Number.isFinite(c) && c > 0)) continue
-      const x0 = Math.max(0, xOf(d.start + first * w))
-      const x1 = Math.min(width, xOf(d.start + (first + 1) * w))
-      const bw = Math.max(1, x1 - x0 - (x1 - x0 > 3 ? 1 : 0))
-      const h = Math.max(1.5, (c / max) * (innerH - 4))
-      p += `M${x0.toFixed(1)} ${(innerH - h).toFixed(1)}h${bw.toFixed(1)}V${innerH}h${(-bw).toFixed(1)}Z`
-    }
-    return p
-  }, [lane.density, viewStart, viewEnd, width]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const marks = useMemo(() => {
-    const ts = lane.instants
-    if (!ts || ts.length === 0) return ''
-    const cy = innerH / 2
-    const r = MARK / 2
-    let p = ''
-    let lastX = -Infinity
-    for (const t of ts) {
-      if (t < viewStart || t > viewEnd) continue
-      const x = xOf(t)
-      // Marks closer than a pixel draw once: the lane looks the same, the path stays small.
-      if (Math.abs(x - lastX) < 1) continue
-      lastX = x
-      p += `M${x.toFixed(1)} ${cy - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z`
-    }
-    return p
-  }, [lane.instants, viewStart, viewEnd, width]) // eslint-disable-line react-hooks/exhaustive-deps
+  const innerH = LANE_INNER_H
+  const bars = useMemo(() => densityPath(lane.density, viewStart, viewEnd, width), [lane.density, viewStart, viewEnd, width])
+  const marks = useMemo(() => instantsPath(lane.instants, viewStart, viewEnd, width), [lane.instants, viewStart, viewEnd, width])
 
   const status = lane.error ? 'Unavailable' : lane.loading ? 'Loading…' : null
   return (

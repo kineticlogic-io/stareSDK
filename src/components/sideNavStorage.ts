@@ -1,16 +1,15 @@
 /**
  * sideNavStorage — pure-values helper for persisting a SideNav's open/closed state.
  *
- * Sibling pure-values module for `SideNav.tsx` (112-03 Rule per interfaces, same class of
- * deviation as `badgeTokens.ts` sitting beside `Badge.tsx`, 87-10 Rule 3): `SideNav.tsx` is a
+ * Sibling pure-values module for `SideNav.tsx` (as `badgeTokens.ts` sits beside `Badge.tsx`):
+ * `SideNav.tsx` is a
  * component module subject to the `react-refresh/only-export-components` lint rule, so a
  * non-component export (these three functions) cannot live inside it without tripping that rule.
  *
  * The `.open` suffix deliberately namespaces under each SideNav instance's EXISTING `storageKey`
- * (the same key already used to persist that instance's user-resized width) — no new key
- * vocabulary is introduced. This keeps open/closed persistence and width persistence as ONE
- * storage mechanism (D-17) keyed off the same identifier, rather than a second, parallel key
- * space (D-18).
+ * (the same key that persists that instance's user-resized width). This keeps open/closed persistence and width persistence as ONE
+ * storage mechanism keyed off the same identifier, rather than a second, parallel key
+ * space.
  */
 
 const OPEN_VALUE = '1'
@@ -51,6 +50,6 @@ export function writeSideNavOpen(storageKey: string | undefined, open: boolean):
   try {
     localStorage.setItem(sideNavOpenKey(storageKey), open ? OPEN_VALUE : CLOSED_VALUE)
   } catch {
-    /* ignore */
+    // Storage full or disabled: the open state still applies for this session.
   }
 }

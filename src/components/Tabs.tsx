@@ -2,21 +2,20 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { useId, useRef } from 'react'
 
 /**
- * Tabs — shared tab bar (stareSDK, operator-approved 2026-09-25).
+ * Tabs — the shared tab bar.
  *
  * Implements the WAI-ARIA tabs pattern with automatic activation: Left/Right (and Home/End)
  * move between enabled tabs and select them; the selected tab is the only one in the tab order.
  * The component renders the bar only; the caller renders the active panel inside `<TabPanel>`,
  * which carries the matching `role="tabpanel"` / `aria-labelledby` wiring.
  *
- * Typography follows OpenStare's tab convention (AdminPage, ArticleEditor): uppercase labels,
- * `0.08em` letter-spacing; the selected tab is `--color-accent` at weight 600 with a 2px accent
- * underline, the rest `--color-text-secondary` at weight 400. The underline is a `box-shadow`
- * inset (no layout shift, no animated geometry).
+ * Typography: uppercase labels, `0.08em` letter-spacing; the selected tab is `--color-accent` at
+ * weight 600 with a 2px accent underline, the rest `--color-text-secondary` at weight 400. The
+ * underline is a `box-shadow` inset (no layout shift, no animated geometry).
  *
  * Two variants:
- * - `bar` — a page's primary navigation directly under `PageHeader`: the AdminPage tab bar
- *   (40px, glass background, bottom border, `--space-lg` side padding, 12px labels).
+ * - `bar` — a page's primary navigation directly under `PageHeader` (40px, glass background,
+ *   bottom border, `--space-lg` side padding, 12px labels).
  * - `inline` (default) — tabs inside a panel or drawer: compact, no background.
  *
  * `count` is a quiet tally of what a view holds; `badge` is a notification bubble asking the
@@ -63,6 +62,47 @@ export function tabIds(prefix: string, id: string) {
   return { tab: `${prefix}-tab-${id}`, panel: `${prefix}-panel-${id}` }
 }
 
+/** The enabled tab an arrow, Home or End key moves to from `value`, wrapping at the ends. */
+function keyTarget(tabs: TabItem[], value: string, key: string): TabItem | undefined {
+  const enabled = tabs.filter((t) => !t.disabled)
+  const i = enabled.findIndex((t) => t.id === value)
+  if (key === 'ArrowRight') return enabled[(i + 1) % enabled.length]
+  if (key === 'ArrowLeft') return enabled[(i - 1 + enabled.length) % enabled.length]
+  if (key === 'Home') return enabled[0]
+  if (key === 'End') return enabled[enabled.length - 1]
+  return undefined
+}
+
+/** The notification bubble after a tab's label. */
+function TabBadge({ count, label }: { count: number; label?: string }) {
+  return (
+    <span
+      className="ui-tabs__badge"
+      aria-label={label ?? `${count} new`}
+      title={label ?? `${count} new`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxSizing: 'border-box',
+        minWidth: 16,
+        height: 16,
+        padding: '0 5px',
+        borderRadius: 8,
+        background: 'var(--color-accent)',
+        color: 'var(--color-bg-primary)',
+        fontSize: 10,
+        fontWeight: 700,
+        letterSpacing: 0,
+        lineHeight: 1,
+        fontVariantNumeric: 'tabular-nums',
+      }}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
 export function Tabs({
   tabs,
   value,
@@ -80,13 +120,7 @@ export function Tabs({
   const s = bar ? { height: 40, fontSize: 12, padX: 16, icon: 14 } : SIZE[size]
 
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
-    const enabled = tabs.filter((t) => !t.disabled)
-    const i = enabled.findIndex((t) => t.id === value)
-    let next: TabItem | undefined
-    if (e.key === 'ArrowRight') next = enabled[(i + 1) % enabled.length]
-    else if (e.key === 'ArrowLeft') next = enabled[(i - 1 + enabled.length) % enabled.length]
-    else if (e.key === 'Home') next = enabled[0]
-    else if (e.key === 'End') next = enabled[enabled.length - 1]
+    const next = keyTarget(tabs, value, e.key)
     if (!next) return
     e.preventDefault()
     onChange(next.id)
@@ -158,32 +192,7 @@ export function Tabs({
                 {t.count}
               </span>
             )}
-            {t.badge !== undefined && t.badge > 0 && (
-              <span
-                className="ui-tabs__badge"
-                aria-label={t.badgeLabel ?? `${t.badge} new`}
-                title={t.badgeLabel ?? `${t.badge} new`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxSizing: 'border-box',
-                  minWidth: 16,
-                  height: 16,
-                  padding: '0 5px',
-                  borderRadius: 8,
-                  background: 'var(--color-accent)',
-                  color: 'var(--color-bg-primary)',
-                  fontSize: 10,
-                  fontWeight: 700,
-                  letterSpacing: 0,
-                  lineHeight: 1,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                {t.badge > 99 ? '99+' : t.badge}
-              </span>
-            )}
+            {t.badge !== undefined && t.badge > 0 && <TabBadge count={t.badge} label={t.badgeLabel} />}
           </button>
         )
       })}
