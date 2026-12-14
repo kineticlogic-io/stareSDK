@@ -148,7 +148,7 @@ function usePlacement(
     const want = align === 'end' ? rect.right - width : placement.left
     const left = Math.max(MARGIN, Math.min(want, window.innerWidth - width - MARGIN))
     if (left !== placement.left) setPlacement({ ...placement, left })
-  }, [open, placement, align])
+  }, [open, placement, align, panelRef, anchorRectRef])
   return placement
 }
 
