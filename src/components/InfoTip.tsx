@@ -1,12 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TbInfoCircle } from 'react-icons/tb'
 
 /**
  * InfoTip — a small ⓘ beside a label that explains it, in a padded popover shown on hover or
- * keyboard focus (operator-approved 2026-09-29; extracted from OpenTrack, which used it for every
- * field hint).
+ * keyboard focus.
  *
  * The popover is portaled to `document.body`, `position: fixed`, beside the icon: to its right,
  * or to its left when there is no room. Its `zIndex` (default 5100) sits **above `ui/Modal`
@@ -20,7 +19,7 @@ import { TbInfoCircle } from 'react-icons/tb'
  *
  * Takes its content as `children` (text or inline markup), and no app wiring.
  *
- * `interactive` (0.2.19, kineticlogic-io/OpenStare landing page): for a bubble that holds links or
+ * `interactive`: for a bubble that holds links or
  * other controls. The bubble then takes pointer input and stays open while the pointer moves from
  * the icon into it; a click (or Enter/Space) on the icon pins it open, Escape or a press outside
  * closes it, and its links are focusable and clickable. The bubble is then a `role="dialog"` named
@@ -37,7 +36,7 @@ export interface InfoTipProps {
   zIndex?: number
   style?: CSSProperties
   /** The bubble holds links or controls: it takes pointer input, can be pinned open by a click,
-   *  and closes on Escape or a press outside. Default `false`. 0.2.19+ */
+   *  and closes on Escape or a press outside. Default `false`. */
   interactive?: boolean
 }
 
@@ -59,7 +58,8 @@ export function infoTipPosition(
   }
 }
 
-export function InfoTip({ label, children, width = 320, zIndex = 5100, style, interactive = false }: InfoTipProps) {
+/** The bubble's position, hover state and pinning, and the handlers that change them. */
+function useInfoTip(width: number, interactive: boolean) {
   const [at, setAt] = useState<{ left: number; top: number } | null>(null)
   const [hot, setHot] = useState(false)
   const [pinned, setPinned] = useState(false)
@@ -71,12 +71,12 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
   // bubble also reaches the icon's handlers: they act only on events from the icon itself.
   const fromIcon = (e: { target: EventTarget }) => iconRef.current?.contains(e.target as Node) ?? false
 
-  const cancelLeave = () => {
+  const cancelLeave = useCallback(() => {
     if (leaveTimer.current !== null) {
       clearTimeout(leaveTimer.current)
       leaveTimer.current = null
     }
-  }
+  }, [])
   const show = (el: HTMLElement) => {
     cancelLeave()
     setHot(true)
@@ -106,8 +106,13 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
       setPinned(true)
     }
   }
+  return { at, hot, pinned, iconRef, bubbleRef, refocusing, fromIcon, show, hide, close, togglePin, cancelLeave }
+}
 
-  // An open interactive bubble closes on Escape or a press outside both the icon and the bubble.
+type InfoTipState = ReturnType<typeof useInfoTip>
+
+/** An open interactive bubble closes on Escape or a press outside both the icon and the bubble. */
+function useInteractiveDismiss(interactive: boolean, { at, iconRef, bubbleRef, refocusing, close }: InfoTipState) {
   useEffect(() => {
     if (!interactive || !at) return
     const onKey = (e: KeyboardEvent) => {
@@ -133,24 +138,11 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
       document.removeEventListener('pointerdown', onDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- close only touches state setters and refs
-  }, [interactive, at])
+  }, [interactive, at, iconRef, bubbleRef, refocusing])
+}
 
-  useEffect(() => cancelLeave, [])
-
-  const icon: CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    verticalAlign: 'middle',
-    marginLeft: 4,
-    color: hot ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-    cursor: 'help',
-    fontSize: 14,
-    textTransform: 'none',
-    letterSpacing: 'normal',
-    outline: 'none',
-    ...style,
-  }
-  const pop: CSSProperties = {
+function bubbleStyle(at: { left: number; top: number } | null, width: number, zIndex: number, interactive: boolean): CSSProperties {
+  return {
     position: 'fixed',
     left: at?.left,
     top: at?.top,
@@ -170,6 +162,65 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
     textTransform: 'none',
     letterSpacing: 'normal',
   }
+}
+
+interface BubbleProps {
+  interactive: boolean
+  label: string
+  style: CSSProperties
+  tip: InfoTipState
+  children: ReactNode
+}
+
+/** The tooltip, or for `interactive` the dialog that takes pointer input and focus. */
+function Bubble({ interactive, label, style, tip, children }: BubbleProps) {
+  const { bubbleRef, iconRef, cancelLeave, hide } = tip
+  if (!interactive) {
+    return (
+      <div role="tooltip" style={style}>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <div
+      ref={bubbleRef}
+      role="dialog"
+      aria-label={label}
+      style={style}
+      onMouseEnter={cancelLeave}
+      onMouseLeave={hide}
+      onBlur={(e) => {
+        const next = e.relatedTarget as Node | null
+        if (next && (bubbleRef.current?.contains(next) || iconRef.current?.contains(next))) return
+        hide()
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function InfoTip({ label, children, width = 320, zIndex = 5100, style, interactive = false }: InfoTipProps) {
+  const tip = useInfoTip(width, interactive)
+  const { at, hot, iconRef, bubbleRef, refocusing, fromIcon, show, hide, togglePin, cancelLeave } = tip
+  useInteractiveDismiss(interactive, tip)
+  useEffect(() => cancelLeave, [cancelLeave])
+
+  const icon: CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    verticalAlign: 'middle',
+    marginLeft: 4,
+    color: hot ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+    cursor: 'help',
+    fontSize: 14,
+    textTransform: 'none',
+    letterSpacing: 'normal',
+    outline: 'none',
+    ...style,
+  }
+  const pop = bubbleStyle(at, width, zIndex, interactive)
 
   return (
     <span
@@ -207,27 +258,9 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
       <TbInfoCircle aria-hidden />
       {at &&
         createPortal(
-          interactive ? (
-            <div
-              ref={bubbleRef}
-              role="dialog"
-              aria-label={label}
-              style={pop}
-              onMouseEnter={cancelLeave}
-              onMouseLeave={hide}
-              onBlur={(e) => {
-                const next = e.relatedTarget as Node | null
-                if (next && (bubbleRef.current?.contains(next) || iconRef.current?.contains(next))) return
-                hide()
-              }}
-            >
-              {children}
-            </div>
-          ) : (
-            <div role="tooltip" style={pop}>
-              {children}
-            </div>
-          ),
+          <Bubble interactive={interactive} label={label} style={pop} tip={tip}>
+            {children}
+          </Bubble>,
           document.body,
         )}
     </span>
