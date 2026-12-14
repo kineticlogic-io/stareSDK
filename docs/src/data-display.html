@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Data display</title>
+</head>
+<body>
+<h1>Data display</h1>
+<p class="lede">Tables, cards, lists and trees for showing data.</p>
+
+<section class="component" data-component="ItemCard">
+<h2>ItemCard <span class="since">since 0.2.25</span></h2>
+<p class="summary">A catalog item, as a list row or a grid tile.</p>
+<div class="example" data-demo="itemcard"></div>
+<ul class="notes">
+  <li>Shows the type icon, title and sub-caption, status and sharing <code>badges</code>, an <code>actions</code> slot for a kebab menu, the description (three lines at most), the owner, up to <code>maxTags</code> tags and a caller-formatted <code>meta</code> line.</li>
+  <li><code>layout="row"</code> is a full-width list row; <code>layout="tile"</code> is a grid tile with the thumbnail on top, or the type icon in a neutral placeholder when there is none.</li>
+  <li>With <code>onClick</code> the card is one control (Enter or Space activates it); clicks in the actions slot, the <code>selectable</code> checkbox, the favorite star (shown when <code>onFavoriteChange</code> is passed) and the tags (buttons when <code>onTagClick</code> is passed) never reach it.</li>
+  <li><code>selected</code> marks the current item.</li>
+  <li>Every value is a prop.</li>
+  <li>From 0.2.26, <code>size="lg"</code> makes a larger tile for a grid of few columns: a taller 3:2 thumbnail, larger type and four lines of description.</li>
+  <li>From 0.2.29, <code>onOwnerClick</code> turns the owner into a <a href="#personchip"><code>PersonChip</code></a> button whose clicks never reach the card's <code>onClick</code>; without it the owner is plain text as before.</li>
+</ul>
+</section>
+
+<section class="component" data-component="PersonCard">
+<h2>PersonCard <span class="since">since 0.2.29</span></h2>
+<p class="summary">A person's directory entry, as a list row or a grid tile.</p>
+<div class="example" data-demo="personcard"></div>
+<ul class="notes">
+  <li>A person's directory entry, in the <code>ItemCard</code> family: a large avatar in place of the thumbnail, the name, <code>position</code>, <code>organization</code> · <code>site</code>, and up to <code>maxSkills</code> skills (then "+N", whose tooltip lists the rest).</li>
+  <li><code>layout="row"</code> is a list row with a 48&nbsp;px avatar; <code>layout="tile"</code> a grid tile with an 80&nbsp;px avatar over centred text.</li>
+  <li>It behaves as ItemCard does: with <code>onClick</code> the card is one control (Enter or Space activates it), skill buttons (when <code>onSkillClick</code> is passed) never reach it, <code>selected</code> marks the current entry and <code>banner</code> is a strip across the top edge.</li>
+</ul>
+</section>
+
+<section class="component" data-component="DataTable">
+<h2>DataTable <span class="since">since 0.2.0</span></h2>
+<p class="summary">A sortable, selectable table for tabular data.</p>
+<div class="example" data-demo="datatable"></div>
+<ul class="notes">
+  <li>Sortable columns (stable, nulls last), row selection with keyboard activation, and a sticky header with virtualisation when <code>maxHeight</code> is set.</li>
+  <li>The single highlighted row is <code>selectedKey</code>; <code>selection</code> adds a checkbox column for a caller-owned multi-row selection.</li>
+  <li>Header rows stay neutral: weight, uppercase and a bottom border, no fill and no accent.</li>
+</ul>
+<h4>Server-paged attribute table</h4>
+<div class="example" data-demo="attributetable"></div>
+<ul class="notes">
+  <li><code>manualSort</code> leaves row order to the caller: header clicks only report the next <code>sort</code>.</li>
+  <li>A column with <code>sortable: false</code> loses its sort affordance and shows <code>sortDisabledReason</code> as its tooltip.</li>
+  <li><code>pinFirstColumn</code> keeps the first column in place while the table scrolls sideways.</li>
+  <li><code>onColumnResize</code> adds a drag handle to each header edge, reported once on release; widths stay controlled through each column's <code>width</code>.</li>
+  <li><code>onColumnReorder</code> lets the reader drag headers into a new order, and <code>headerDividers</code> separates headings that run together.</li>
+  <li><code>onRowDoubleClick</code> opens a row, and <code>onRowContextMenu</code> opens a row menu (right-click, Shift+F10 or the ContextMenu key).</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>manualSort</code>, <code>pinFirstColumn</code>, <code>onColumnResize</code>, <code>onRowDoubleClick</code>: 0.2.5+ · <code>headerDividers</code>: 0.2.7+ · <code>onColumnReorder</code>: 0.2.8+ · <code>selection</code>: 0.2.9+ · <code>onRowContextMenu</code>: 0.2.11+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="Pagination">
+<h2>Pagination <span class="since">since 0.2.0</span></h2>
+<p class="summary">Offset/limit paging that matches <code>?offset=</code> and <code>?limit=</code>.</p>
+<div class="example" data-demo="pagination"></div>
+<ul class="notes">
+  <li>It handles an unknown total and a backend offset ceiling.</li>
+  <li>Optionally, <code>showEnds</code> adds First/Last buttons, <code>pageSizes</code> with <code>onLimitChange</code> adds a page-size select, and <code>label="page"</code> reads "Page X of Y · N features" (<code>noun</code> changes the last word).</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>showEnds</code>, <code>pageSizes</code>, <code>label="page"</code>: 0.2.5+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="Tree">
+<h2>Tree <span class="since">since 0.2.0</span></h2>
+<p class="summary">A hierarchical list with expand and collapse, in <code>none</code>, <code>single</code> or <code>multi</code> selection modes.</p>
+<div class="example" data-demo="tree"></div>
+<ul class="notes">
+  <li>A node's <code>description</code> shows in a tooltip while its row is hovered or focused.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>description</code>: 0.2.17+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="Facets">
+<h2>Facets <span class="since">since 0.2.0</span></h2>
+<p class="summary">A group of filter chips with counts, for narrowing a catalogue or search results.</p>
+<div class="example" data-demo="facets"></div>
+</section>
+
+<section class="component" data-component="SortableList">
+<h2>SortableList <span class="since">since 0.2.0</span></h2>
+<p class="summary">Drag-to-reorder by a grip handle (or the whole row with <code>dragMode="row"</code>), keyboard-accessible through dnd-kit.</p>
+<div class="example" data-demo="sortablelist"></div>
+</section>
+
+<section class="component" data-component="VirtualList">
+<h2>VirtualList <span class="since">since 0.2.0</span></h2>
+<p class="summary">A windowed list for long, fixed-height rows.</p>
+<div class="example" data-demo="virtuallist"></div>
+<ul class="notes">
+  <li>Only the visible window renders.</li>
+</ul>
+</section>
+
+<section class="component" data-component="MDText">
+<h2>MDText <span class="since">since 0.2.0</span></h2>
+<p class="summary">Rendered Markdown with GFM (tables, task lists, strikethrough), in the <code>wiki</code>, <code>chat</code> or <code>tool</code> style.</p>
+<div class="example" data-demo="mdtext"></div>
+<ul class="notes">
+  <li>Mermaid code blocks render as diagrams when <code>mermaid</code> is installed.</li>
+</ul>
+</section>
+</body>
+</html>

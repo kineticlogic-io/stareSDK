@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actions and controls · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.62</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html" aria-current="page">Actions and controls</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#button">Button</a><a class="toc-link toc-link--sub" href="#buttonpalette">ButtonPalette</a><a class="toc-link toc-link--sub" href="#buttonpalettepopover">ButtonPalettePopover</a><a class="toc-link toc-link--sub" href="#segmentedcontrol">SegmentedControl</a><a class="toc-link toc-link--sub" href="#savebutton">SaveButton</a><a class="toc-link toc-link--sub" href="#popovermenubutton">PopoverMenuButton</a></div><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Actions and controls</h1>
+<p class="lede">Buttons and the controls built from them.</p>
+
+<section class="component">
+<h2 id="button" class="guide-heading">Button <span class="since">since 0.2.0</span><a class="guide-anchor" href="#button" aria-label="Link to this section">#</a></h2>
+<p class="summary">The standard action button, in four variants and five sizes.</p>
+<div class="example" data-demo="button"></div>
+<ul class="notes">
+  <li>Variants <code>primary</code> (at most one per panel or drawer), <code>secondary</code>, <code>ghost</code> (icon-only) and <code>danger</code>; sizes <code>xs</code> (square, icon-only) to <code>xl</code>.</li>
+  <li>Use <code>size="sm"</code> in panel headers and drawers.</li>
+  <li>Icon-only buttons always carry <code>aria-label</code> and <code>title</code>.</li>
+  <li><code>floating</code> (0.2.61) is for a button over scrolling content or a map: a solid glass fill, border and shadow so it reads whatever is behind it.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td><code>'xs' | 'sm' | 'md' | 'lg' | 'xl'</code></td><td></td></tr><tr><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'ghost' | 'danger'</code></td><td></td></tr><tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>Left-side icon (for <code>xs</code> it is the only content). Pass a react-icons/tb glyph; size is applied automatically.</td></tr><tr><td><code>children</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>fullWidth</code></td><td><code>boolean</code></td><td>Stretch to the container width. Avoid stacking full-width buttons — prefer a ButtonPalette.</td></tr><tr><td><code>active</code></td><td><code>boolean</code></td><td>Selected/toggled state: renders a solid DARKER fill (never a transparent glass pane).</td></tr><tr><td><code>justify</code></td><td><code>'center' | 'flex-start'</code></td><td>Horizontal alignment of icon+label content within the button box. Defaults to <code>'center'</code> (standard CTA look). Popover/menu-item buttons (fullWidth, left-reading icon+label rows — e.g. kebab menu items) should pass <code>'flex-start'</code> so content hugs the left edge instead of floating centered in the wide popover box.</td></tr><tr><td><code>floating</code></td><td><code>boolean</code></td><td>Sits over scrolling content or a map (a &quot;Jump to latest&quot; pill, a map overlay action). A transparent variant (secondary, ghost) gets a solid glass fill and border; every variant gets the standard shadow. Hover turns the border to the accent, a press nudges the button down.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="buttonpalette" class="guide-heading">ButtonPalette <span class="since">since 0.2.0</span><a class="guide-anchor" href="#buttonpalette" aria-label="Link to this section">#</a></h2>
+<p class="summary">Groups related buttons with even spacing, horizontally or vertically, on an optional glass surface.</p>
+<div class="example" data-demo="buttonpalette"></div>
+<ul class="notes">
+  <li>For map tool palettes and layout switchers.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td></td></tr><tr><td><code>surface</code></td><td><code>boolean</code></td><td>Draw the grouped glass surface around the buttons.</td></tr><tr><td><code>gap</code></td><td><code>number</code></td><td>Even spacing between buttons (px).</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="buttonpalettepopover" class="guide-heading">ButtonPalettePopover <span class="since">since 0.2.15</span><a class="guide-anchor" href="#buttonpalettepopover" aria-label="Link to this section">#</a></h2>
+<p class="summary">The flyout a palette button opens, placed beside its trigger.</p>
+<div class="example" data-demo="buttonpalettepopover"></div>
+<ul class="notes">
+  <li>Opens to the <code>right</code> of a vertical palette by default, or <code>left</code>, <code>top</code> or <code>bottom</code>; it flips when there is no room.</li>
+  <li>Lines up with its trigger, or with the whole palette when <code>alignTo</code> says so.</li>
+  <li>Stays clear of the classification banners and inside any container that clips its overflow.</li>
+  <li>It wears the palette's glass surface and closes on Escape or a press outside.</li>
+  <li>A drawing tool passes <code>closeOnOutsideClick={false}</code> so it stays open while the user works on the map.</li>
+  <li><code>isolatePointer</code> stops pointer events at the flyout when it sits over a canvas that listens above it.</li>
+  <li>Use <code>Popover</code> for menus hung below a control.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">20</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td>Whether the flyout is shown.</td></tr><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td>Called when it should close (Escape, outside press).</td></tr><tr><td><code>trigger</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td>The palette button that opens it, rendered in place.</td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name of the flyout.</td></tr><tr><td><code>side</code></td><td><code>'right' | 'left' | 'top' | 'bottom'</code></td><td>Which side of the trigger it opens on. Default <code>right</code>.</td></tr><tr><td><code>align</code></td><td><code>'start' | 'center' | 'end'</code></td><td>How it lines up with the trigger along the other axis. Default <code>start</code>.</td></tr><tr><td><code>alignTo</code></td><td><code>RefObject&lt;HTMLElement | null&gt;</code></td><td>Line the flyout up with this element instead of the trigger (along the axis <code>align</code> works on) — e.g. the whole palette, so a flyout from a lower button still starts at the palette's top edge. The side it opens on is still decided from the trigger.</td></tr><tr><td><code>gap</code></td><td><code>number</code></td><td>Gap between the trigger and the flyout, in px. Default 8.</td></tr><tr><td><code>title</code></td><td><code>ReactNode</code></td><td>Optional heading at the top of the flyout (uppercase, accent — the map toolbars' flyout header).</td></tr><tr><td><code>width</code></td><td><code>number | string</code></td><td>Width of the flyout (px or CSS length). Default: fits its content.</td></tr><tr><td><code>surface</code></td><td><code>boolean</code></td><td>Draw the glass surface. Default true; false when the content is a surfaced palette.</td></tr><tr><td><code>closeOnOutsideClick</code></td><td><code>boolean</code></td><td>Close on a press outside the trigger and the flyout. Default true.</td></tr><tr><td><code>closeOnEscape</code></td><td><code>boolean</code></td><td>Close on Escape. Default true.</td></tr><tr><td><code>autoFocus</code></td><td><code>boolean</code></td><td>Move focus into the flyout when it opens. Default false (a tool flyout keeps focus where it is).</td></tr><tr><td><code>role</code></td><td><code>'dialog' | 'menu' | 'group'</code></td><td><code>dialog</code> (default) for a panel of controls, <code>menu</code> for a list of actions, <code>group</code> for a tool palette.</td></tr><tr><td><code>isolatePointer</code></td><td><code>boolean</code></td><td>Stop pointer events inside the flyout from reaching what is underneath. Default false.</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td>Default 4500 (above in-page controls, below the stareSDK Modal and the banners).</td></tr><tr><td><code>panelRef</code></td><td><code>Ref&lt;HTMLDivElement&gt;</code></td><td>The flyout panel's element, for a caller that measures it.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Extra style for the flyout panel (merged last).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="segmentedcontrol" class="guide-heading">SegmentedControl <span class="since">since 0.2.25</span><a class="guide-anchor" href="#segmentedcontrol" aria-label="Link to this section">#</a></h2>
+<p class="summary">One choice from a few views or modes, such as grid or table.</p>
+<div class="example" data-demo="segmentedcontrol"></div>
+<ul class="notes">
+  <li>It is the standard form of a <code>ButtonPalette</code> row of ghost <code>Button</code>s with the chosen one <code>active</code>, with radio semantics: a <code>radiogroup</code> with one tab stop, and arrow keys (or Home/End) that move to and choose an option.</li>
+  <li>Options take a <code>label</code>, an <code>icon</code>, or both; an icon-only option needs an <code>ariaLabel</code>, which is also its tooltip.</li>
+  <li><code>size</code> is <code>sm</code> (default) or <code>md</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>SegmentedOption&lt;T&gt;[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>T | null</code></td><td>The chosen option's value, or <code>null</code> when none is chosen.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: T) =&gt; void</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name of the group.</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>surface</code></td><td><code>boolean</code></td><td>Draw the <code>ButtonPalette</code> glass surface around the options (default true).</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="savebutton" class="guide-heading">SaveButton <span class="since">since 0.2.0</span><a class="guide-anchor" href="#savebutton" aria-label="Link to this section">#</a></h2>
+<p class="summary">A <code>Button</code> with built-in dirty, saving and saved states.</p>
+<div class="example" data-demo="savebutton"></div>
+<ul class="notes">
+  <li>It stays disabled until there is something to save.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>dirty</code> <span class="required">required</span></td><td><code>boolean</code></td><td>Whether the value differs from the last-saved baseline. The button is disabled until this is true.</td></tr><tr><td><code>saving</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>saved</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onSave</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'xs' | 'sm' | 'md' | 'lg' | 'xl'</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="popovermenubutton" class="guide-heading">PopoverMenuButton <span class="since">since 0.2.0</span><a class="guide-anchor" href="#popovermenubutton" aria-label="Link to this section">#</a></h2>
+<p class="summary">A full-width, left-aligned menu item for kebab and popover menus.</p>
+<div class="example" data-demo="popovermenubutton"></div>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>icon</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>onClick</code> <span class="required">required</span></td><td><code>MouseEventHandler&lt;HTMLButtonElement&gt;</code></td><td></td></tr><tr><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'ghost' | 'danger'</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>aria-label</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Optional style override merged onto the underlying Button — e.g. a &quot;text color only&quot; destructive tint (red icon/label, still ghost background) for a genuinely-destructive item that should NOT get <code>variant=&quot;danger&quot;</code>'s solid filled treatment (Phase 63 service group Delete kebab item, 63-UI-SPEC Copywriting Contract). Every other popover item in the app stays uniform ghost — use sparingly.</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td>NEW (Phase 117): native tooltip, forwarded to the underlying Button's <code>title</code> attribute. Used for the disabled-Filter-item explanatory tooltip (FILT-04/D-15) — the same <code>title</code> idiom already used throughout GisLayerRow.tsx's row-level controls (e.g. the read-only visibility toggle).</td></tr><tr><td><code>role</code></td><td><code>string</code></td><td>NEW (Phase 125): explicit ARIA role, e.g. <code>role=&quot;menuitem&quot;</code> inside a <code>role=&quot;menu&quot;</code> popover. PopoverMenuButtonProps does not extend ButtonHTMLAttributes, so without this a caller cannot label its items without dropping back to a raw &lt;button&gt; — which is the exact hand-rolling this component exists to prevent. Purely additive: omitted by every existing caller, so no rendered output changes.</td></tr></tbody></table></div></details>
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./foundations.html"><span>Previous</span><strong>Foundations</strong></a><a class="pager-link pager-next" href="./forms-and-input.html"><span>Next</span><strong>Forms and input</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

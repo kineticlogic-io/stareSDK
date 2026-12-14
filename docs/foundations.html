@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundations · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.62</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html" aria-current="page">Foundations</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#canonical-roles">Canonical roles</a><a class="toc-link toc-link--sub" href="#surfaces-text-and-brand">Surfaces, text and brand</a><a class="toc-link toc-link--sub" href="#status-and-links">Status and links</a><a class="toc-link toc-link--sub" href="#intelligence-layer">Intelligence layer</a><a class="toc-link toc-link--sub" href="#badge-fills">Badge fills</a><a class="toc-link toc-link--sub" href="#severity-ramp">Severity ramp</a><a class="toc-link toc-link--sub" href="#classification-markings">Classification markings</a><a class="toc-link toc-link--sub" href="#typography">Typography</a><a class="toc-link toc-link--sub" href="#spacing-radii-and-shadows">Spacing, radii and shadows</a><a class="toc-link toc-link--sub" href="#icons">Icons</a></div><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Foundations</h1>
+
+    <p>Chrome colours come from two places, matched to where they are read. In CSS and inline <code>style={{}}</code>,
+      use <code>var(--token-name)</code>, resolved from <code>:root</code> (dark) and <code>[data-theme="light"]</code>
+      in <code>styles.css</code>. On JS, Canvas and other non-DOM render paths, use <code>chromeTheme.ts</code>'s
+      <code>DARK_THEME</code> / <code>LIGHT_THEME</code>, or <code>themeFor(name)</code>. Never call
+      <code>getComputedStyle</code> from a render path. Each swatch below shows the live token in the current theme,
+      with its dark and light values. Click a token name to copy <code>var(--…)</code>.</p>
+
+    <h2 id="canonical-roles" class="guide-heading">Canonical roles<a class="guide-anchor" href="#canonical-roles" aria-label="Link to this section">#</a></h2>
+    <p>The eight canonical token roles. Every surface, text run and accent in the system is one of these.</p>
+    <div data-demo="swatches-canonical"></div>
+
+    <h2 id="surfaces-text-and-brand" class="guide-heading">Surfaces, text and brand<a class="guide-anchor" href="#surfaces-text-and-brand" aria-label="Link to this section">#</a></h2>
+    <div data-demo="swatches-extended"></div>
+
+    <h2 id="status-and-links" class="guide-heading">Status and links<a class="guide-anchor" href="#status-and-links" aria-label="Link to this section">#</a></h2>
+    <p>Status colours go through <code>Badge</code> colours <code>success</code>, <code>warning</code>, <code>blue</code>
+      and <code>danger</code>. Links are always <code>--color-link</code> and underlined; the accent green is never a link.</p>
+    <div data-demo="swatches-status"></div>
+
+    <h2 id="intelligence-layer" class="guide-heading">Intelligence layer<a class="guide-anchor" href="#intelligence-layer" aria-label="Link to this section">#</a></h2>
+    <p>For charts, maps and overlays only, never for buttons or chrome. These are theme-invariant.</p>
+    <div data-demo="swatches-intel"></div>
+
+    <h2 id="badge-fills" class="guide-heading">Badge fills<a class="guide-anchor" href="#badge-fills" aria-label="Link to this section">#</a></h2>
+    <p><code>BADGE_BG</code> is one of the two deliberate raw-hex exceptions: <code>Badge</code>'s
+      <code>contrastText()</code> parses these as WCAG luminance values, so a <code>var()</code> string would not work.</p>
+    <div data-demo="swatches-badge"></div>
+
+    <h2 id="severity-ramp" class="guide-heading">Severity ramp<a class="guide-anchor" href="#severity-ramp" aria-label="Link to this section">#</a></h2>
+    <p><code>chromeTheme.ts</code>'s <code>severityRamp</code>, for topology, map and HUD-style consumers, is the other raw-hex
+      exception. Its hues stay distinct from the <code>--status-*</code> set.</p>
+    <div data-demo="swatches-severity"></div>
+
+    <h2 id="classification-markings" class="guide-heading">Classification markings<a class="guide-anchor" href="#classification-markings" aria-label="Link to this section">#</a></h2>
+    <p>Domain colours, not chrome. They read the same in both themes, so a marking never changes with the reader's setting.</p>
+    <div data-demo="swatches-classification"></div>
+
+    <h2 id="typography" class="guide-heading">Typography<a class="guide-anchor" href="#typography" aria-label="Link to this section">#</a></h2>
+    <p>Montserrat (<code>--font-sans</code>) for all chrome, Oswald (<code>--font-header</code>) for wordmarks only, and
+      <code>--font-mono</code> for data values only.</p>
+    <div class="example" data-demo="typography"></div>
+
+    <h2 id="spacing-radii-and-shadows" class="guide-heading">Spacing, radii and shadows<a class="guide-anchor" href="#spacing-radii-and-shadows" aria-label="Link to this section">#</a></h2>
+    <p>Page padding <code>--space-lg</code>; gap between panels <code>--space-md</code>; between related controls
+      <code>--space-sm</code>. Panels use <code>--radius-lg</code>, inputs and buttons <code>--radius-sm</code>/<code>--radius-md</code>.</p>
+    <div class="example" data-demo="scales"></div>
+
+    <h2 id="icons" class="guide-heading">Icons<a class="guide-anchor" href="#icons" aria-label="Link to this section">#</a></h2>
+    <p>Every icon a stareSDK component renders comes from <code>react-icons/tb</code> (Tabler). Use the same set for
+      anything you build around them. No other icon set, and no emoji or Unicode glyphs as affordances.</p>
+    <div class="example" data-demo="icons"></div>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./getting-started.html"><span>Previous</span><strong>Getting started</strong></a><a class="pager-link pager-next" href="./actions-and-controls.html"><span>Next</span><strong>Actions and controls</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

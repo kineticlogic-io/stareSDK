@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps and charts · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.62</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Maps and charts</h1>
+<p class="lede">Maps, charts, timelines and graphs. Most load from their own entry point, with their own peer dependencies.</p>
+
+<section class="component">
+<h2 id="mapview" class="guide-heading">MapView <span class="since">since 0.2.0</span><a class="guide-anchor" href="#mapview" aria-label="Link to this section">#</a></h2>
+<p class="summary">A MapLibre GL map of points and polylines on the offline basemap style (theme-aware), with selection, fit-to-points and parent-driven <code>fitTo</code>.</p>
+<div class="example" data-demo="mapview"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/map-view</code>.</li>
+  <li>Point and line colours are data colours and stay the same in both themes.</li>
+  <li>The basemap follows the look (0.2.62): under <code>vaporwave</code> and <code>vice</code> it takes the look's map colours, its borders and selection ring glow, and it keeps vice's grain but not its scanlines.</li>
+  <li>Any other map container opts out of vice's scanlines with <code>useCrtOptOut(ref)</code>, or <code>optOutOfCrt(element)</code> outside React.</li>
+  <li>Set MapLibre's worker URL once in your app: <code>setWorkerUrl(maplibreWorkerUrl)</code> with <code>import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&amp;url'</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">13</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>points</code> <span class="required">required</span></td><td><code>MapPoint[]</code></td><td></td></tr><tr><td><code>lines</code></td><td><code>MapLine[]</code></td><td>Polylines drawn under the points.</td></tr><tr><td><code>areas</code></td><td><code>MapArea[]</code></td><td>Polygons drawn under the lines.</td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onSelect</code></td><td><code>(id: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>outlines</code></td><td><code>GeoJSON.FeatureCollection | string</code></td><td>Country outlines: a GeoJSON FeatureCollection or a URL to one.</td></tr><tr><td><code>tiles</code></td><td><code>MapTiles</code></td><td>A raster basemap drawn instead of the outlines.</td></tr><tr><td><code>basemap</code></td><td><code>StyleSpecification</code></td><td>The app's own basemap style, in place of the built-in one; read once at mount.</td></tr><tr><td><code>fitKey</code></td><td><code>string | number</code></td><td>Change to re-fit the view to the points.</td></tr><tr><td><code>fitTo</code></td><td><code>MapFitTo</code></td><td>Fit the view to given coordinates whenever its <code>key</code> changes.</td></tr><tr><td><code>height</code></td><td><code>number | string</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="notebookoutput" class="guide-heading">NotebookOutput <span class="since">since 0.2.58</span><a class="guide-anchor" href="#notebookoutput" aria-label="Link to this section">#</a></h2>
+<p class="summary">One Jupyter cell output (nbformat 4): stream text, an error, or the richest representation in a display's MIME bundle.</p>
+<div class="example" data-demo="notebookoutput"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/notebook-output</code>.</li>
+  <li>A Vega-Lite chart, GeoJSON on a map with its table under it, a table with how many rows of the total it shows, an image, sanitized HTML (no script, no inline style), Markdown, JSON, else plain text.</li>
+  <li>Charts load on demand and run under a strict content-security policy.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>output</code> <span class="required">required</span></td><td><code>NotebookOutputData</code></td><td></td></tr><tr><td><code>outlines</code></td><td><code>GeoJSON.FeatureCollection | string</code></td><td></td></tr><tr><td><code>tiles</code></td><td><code>MapTiles</code></td><td></td></tr><tr><td><code>basemap</code></td><td><code>StyleSpecification</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="timeserieschart" class="guide-heading">TimeSeriesChart <span class="since">since 0.2.0</span><a class="guide-anchor" href="#timeserieschart" aria-label="Link to this section">#</a></h2>
+<p class="summary">A compact uPlot line chart over time.</p>
+<div class="example" data-demo="timeserieschart"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/chart</code>.</li>
+  <li>Colours come from tokens and update when the theme changes.</li>
+  <li>Each series picks a <code>tone</code>, never a colour, and the legend shows values under the cursor.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>times</code> <span class="required">required</span></td><td><code>number[]</code></td><td>Unix seconds, ascending.</td></tr><tr><td><code>series</code> <span class="required">required</span></td><td><code>ChartSeries[]</code></td><td></td></tr><tr><td><code>unit</code></td><td><code>string</code></td><td>Appended to values in the legend, e.g. <code>/min</code> or <code> MB</code>.</td></tr><tr><td><code>height</code></td><td><code>number</code></td><td>Plot height in pixels (the legend adds one line). Default 140.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="profilechart" class="guide-heading">ProfileChart <span class="since">since 0.2.0</span><a class="guide-anchor" href="#profilechart" aria-label="Link to this section">#</a></h2>
+<p class="summary">Height against distance along a path, in plain SVG with token colours.</p>
+<div class="example" data-demo="profilechart"></div>
+<ul class="notes">
+  <li><code>null</code> heights break the line; an optional dashed sight line and obstruction marker show line of sight.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>samples</code> <span class="required">required</span></td><td><code>readonly ProfileChartSample[]</code></td><td></td></tr><tr><td><code>sightLine</code></td><td><code>readonly ProfileChartPoint[]</code></td><td>The observer→target sight line, drawn dashed over the terrain.</td></tr><tr><td><code>obstruction</code></td><td><code>ProfileChartPoint | null</code></td><td>Where terrain first rises through the sight line.</td></tr><tr><td><code>distanceUnit</code></td><td><code>'m' | 'km' | 'nm'</code></td><td>The distance axis unit (values stay metres). Default: kilometres when the path is at least 1 km long, else metres.</td></tr><tr><td><code>heightUnit</code></td><td><code>'m' | 'ft'</code></td><td>The height axis unit (values stay metres). Default metres.</td></tr><tr><td><code>height</code></td><td><code>number</code></td><td>Plot height in pixels. Default 160.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="timeline" class="guide-heading">Timeline <span class="since">since 0.2.30</span><a class="guide-anchor" href="#timeline" aria-label="Link to this section">#</a></h2>
+<p class="summary">Dated entries on a horizontal time axis, in lanes that never overlap: an entry with an <code>end</code> is a bar, one without is a point.</p>
+<div class="example" data-demo="timeline"></div>
+<ul class="notes">
+  <li>The axis adapts from centuries down to days, a dashed line marks today, and each entry's <code>tone</code> picks a token colour.</li>
+  <li>Drag to pan, wheel or pinch to zoom, or use the buttons; entries are buttons in time order (arrow keys move, Enter selects, <code>+</code>/<code>-</code> zoom).</li>
+  <li>The window is uncontrolled (<code>initialRange</code>, else fitted to the entries) or controlled (<code>range</code> + <code>onRangeChange</code>).</li>
+  <li>Only entries near the view are rendered, so hundreds stay smooth.</li>
+  <li>A label beside a point or a short bar reserves its width when lanes are packed, so labels show in full.</li>
+  <li>Without <code>height</code> the timeline is as tall as its lanes, between <code>minHeight</code> and <code>maxHeight</code> (default 320), and scrolls past that.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">19</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>entries</code> <span class="required">required</span></td><td><code>TimelineEntry[]</code></td><td></td></tr><tr><td><code>onSelect</code></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>height</code></td><td><code>number</code></td><td>Total height in px, toolbar and axis included. More lanes than fit scroll. Without it the timeline sizes to its lanes, between <code>minHeight</code> and <code>maxHeight</code> (0.2.31; 0.2.30 defaulted to 260).</td></tr><tr><td><code>minHeight</code></td><td><code>number</code></td><td>Least auto height in px (default: room for two lanes). Ignored when <code>height</code> is set.</td></tr><tr><td><code>maxHeight</code></td><td><code>number</code></td><td>Greatest auto height in px (default 320); more lanes scroll. Ignored when <code>height</code> is set.</td></tr><tr><td><code>initialRange</code></td><td><code>TimelineRange</code></td><td>Uncontrolled starting window. Without it the window fits the entries.</td></tr><tr><td><code>range</code></td><td><code>TimelineRange</code></td><td>Controlled window; pair with <code>onRangeChange</code>.</td></tr><tr><td><code>onRangeChange</code></td><td><code>(range: { start: Date; end: Date }) =&gt; void</code></td><td>Every pan, zoom and fit reports the new window.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>now</code></td><td><code>string | Date | null</code></td><td>Where the &quot;today&quot; line sits (default the current date); <code>null</code> hides it.</td></tr><tr><td><code>nowLabel</code></td><td><code>string | null</code></td><td>The <code>now</code> line's label (0.2.36; default &quot;Today&quot;, shown upper-case); <code>null</code> draws the line without a label.</td></tr><tr><td><code>minSpanMs</code></td><td><code>number</code></td><td>The narrowest span the view zooms in to, in ms (0.2.36; default three days, at least one second). Below three days the axis gains hour, minute, second and sub-second ticks.</td></tr><tr><td><code>onTimePick</code></td><td><code>(ms: number) =&gt; void</code></td><td>A time picked on the plot, in epoch ms (0.2.36): a click outside an entry; with <code>interaction: 'scrub'</code>, also a press-and-drag and the arrow keys on the focused plot.</td></tr><tr><td><code>interaction</code></td><td><code>'pan' | 'scrub'</code></td><td>What dragging the plot does (0.2.36): <code>'pan'</code> (default) moves the view; <code>'scrub'</code> picks times through <code>onTimePick</code>, and Shift+drag moves the view.</td></tr><tr><td><code>density</code></td><td><code>TimelineDensity</code></td><td>A density histogram between the toolbar and the axis (0.2.37). With it, an empty <code>entries</code> still renders the plot and its controls.</td></tr><tr><td><code>emptyTitle</code></td><td><code>ReactNode</code></td><td>Empty-state title (default &quot;No entries to show&quot;).</td></tr><tr><td><code>emptyDescription</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="playbacktimeline" class="guide-heading">PlaybackTimeline <span class="since">since 0.2.46</span><a class="guide-anchor" href="#playbacktimeline" aria-label="Link to this section">#</a></h2>
+<p class="summary">A time axis for playing data back.</p>
+<div class="example" data-demo="playbacktimeline"></div>
+<ul class="notes">
+  <li>Each series gets a named <strong>swim lane</strong> showing when it has data: bars of its counts in equal buckets (<code>density</code>), marks for individual events (<code>instants</code>), or both.</li>
+  <li>A resizable <strong>time range</strong> says what is shown; its end is the <strong>playhead</strong>.</li>
+  <li>Drag the range to move it, drag a handle to resize it, press anywhere else on the plot to scrub (the range keeps its width and its end follows the pointer).</li>
+  <li>Every change is reported as it happens, then once more with <code>final: true</code> on release.</li>
+  <li>The toolbar has three cells, left, centred and right, and <code>toolbar</code> lists which controls go in each: <code>readout</code> (the range as text), <code>live</code>, <code>playback</code> (step back, play/pause, step forward), <code>step</code> (presets from one second to a day, or <em>Custom…</em>: a value and a time unit, with an InfoTip whose text is <code>stepInfo</code>) and <code>zoom</code>.</li>
+  <li>A control listed nowhere is hidden.</li>
+  <li>By default (<code>DEFAULT_PLAYBACK_TOOLBAR</code>) the readout and LIVE are on the left, playback then the step size are centred, and zoom is on the right.</li>
+  <li>Playback is controlled and the component owns no timer: the caller's clock advances the range with <code>advanceSelection(selection, step, dir, extent)</code>, which stops at the edge of the extent.</li>
+  <li>Wheel or pinch zooms the view about the pointer, a sideways wheel or Shift+drag pans it, and the view never leaves <code>extent</code>.</li>
+  <li>Times are epoch milliseconds, shown in UTC.</li>
+  <li>Since 0.2.47, <code>live</code> shows a LIVE badge beside the readout (the caller decides: its range reaches now and live data is shown).</li>
+  <li>Since 0.2.48, <code>resizable</code> adds a drag handle on the top edge (Up/Down arrows on it too) that sets the height between <code>minHeight</code> and <code>maxHeight</code>; with <code>storageKey</code> the height persists, like <code>SideNav</code>'s width.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">27</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>extent</code> <span class="required">required</span></td><td><code>PlaybackSpan | null</code></td><td>The outer bounds, epoch ms. The view and the window stay inside them. <code>null</code>: the empty state.</td></tr><tr><td><code>lanes</code> <span class="required">required</span></td><td><code>PlaybackLane[]</code></td><td></td></tr><tr><td><code>selection</code> <span class="required">required</span></td><td><code>PlaybackSpan</code></td><td>The range window, epoch ms; its end is the playhead.</td></tr><tr><td><code>onSelectionChange</code> <span class="required">required</span></td><td><code>(selection: PlaybackSpan, info: { final: boolean }) =&gt; void</code></td><td></td></tr><tr><td><code>view</code></td><td><code>PlaybackSpan</code></td><td>Controlled view; pair with <code>onViewChange</code>. Without it the view follows the extent until zoomed.</td></tr><tr><td><code>onViewChange</code></td><td><code>(view: PlaybackSpan) =&gt; void</code></td><td></td></tr><tr><td><code>playing</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onPlayingChange</code> <span class="required">required</span></td><td><code>(playing: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>onStep</code> <span class="required">required</span></td><td><code>(dir: 1 | -1) =&gt; void</code></td><td>Step back (-1) or forward (1) by <code>step</code>.</td></tr><tr><td><code>step</code></td><td><code>number</code></td><td>The step, ms.</td></tr><tr><td><code>onStepChange</code></td><td><code>(stepMs: number) =&gt; void</code></td><td></td></tr><tr><td><code>stepOptions</code></td><td><code>readonly number[]</code></td><td>The step presets, ms (default 1 s, 10 s, 1 min, 5 min, 15 min, 1 h, 6 h, 1 day).</td></tr><tr><td><code>minSelectionMs</code></td><td><code>number</code></td><td>The narrowest window, ms (default one second).</td></tr><tr><td><code>live</code></td><td><code>boolean</code></td><td>The range reaches now and live data is shown (0.2.47): a LIVE badge beside the readout, announced politely to screen readers.</td></tr><tr><td><code>toolbar</code></td><td><code>PlaybackToolbarLayout</code></td><td>Where each toolbar control sits (0.2.51; default <code>DEFAULT_PLAYBACK_TOOLBAR</code>).</td></tr><tr><td><code>stepInfo</code></td><td><code>ReactNode</code></td><td>The step size's InfoTip text (0.2.51); <code>null</code> hides the InfoTip.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>resizable</code></td><td><code>boolean</code></td><td>A drag handle on the top edge resizes the height (0.2.48); Up/Down arrows on it too.</td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td>localStorage key for the user-resized height (0.2.48). Omit to keep it for the session only.</td></tr><tr><td><code>height</code></td><td><code>number</code></td><td>Total height in px. Without it the timeline is as tall as its lanes, between <code>minHeight</code> and <code>maxHeight</code>; more lanes scroll.</td></tr><tr><td><code>minHeight</code></td><td><code>number</code></td><td></td></tr><tr><td><code>maxHeight</code></td><td><code>number</code></td><td></td></tr><tr><td><code>labelWidth</code></td><td><code>number</code></td><td>Width of the lane-label gutter in px (default 150).</td></tr><tr><td><code>emptyTitle</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>emptyDescription</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>noLanesText</code></td><td><code>string</code></td><td>Shown in the plot when there is an extent but no lanes.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="recordtable" class="guide-heading">RecordTable <span class="since">since 0.2.32</span><a class="guide-anchor" href="#recordtable" aria-label="Link to this section">#</a></h2>
+<p class="summary">Records (JSON objects) side by side: one row each, one column per field, nested fields as dotted paths.</p>
+<div class="example" data-demo="recordtable"></div>
+<ul class="notes">
+  <li>Give a row its <code>before</code> and the table shows what changed: added and changed fields are tinted, removed ones struck through.</li>
+  <li>A row with <code>dropped</code> shows the reason instead of its fields.</li>
+  <li>The header and the first column stay in view as it scrolls; <code>onRowClick</code> and <code>selectedId</code> pick a row.</li>
+  <li>The helpers (<code>flattenRecord</code>, <code>recordColumns</code>, <code>cellChange</code>, <code>formatCell</code>) are exported.</li>
+  <li>From 0.2.33, <code>draggableColumns</code> lets a column's header be dragged out, carrying its field path as <code>RECORD_FIELD_MIME</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">10</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>rows</code> <span class="required">required</span></td><td><code>RecordRow[]</code></td><td></td></tr><tr><td><code>showChanges</code></td><td><code>boolean</code></td><td>Tint what changed from each row's <code>before</code> (default true).</td></tr><tr><td><code>pinned</code></td><td><code>string[]</code></td><td>Paths shown first, in this order, when the records have them.</td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onRowClick</code></td><td><code>(id: string) =&gt; void</code></td><td>A row was clicked, or chosen with Enter or Space.</td></tr><tr><td><code>maxCellWidth</code></td><td><code>number</code></td><td>Widest a cell gets before its value is cut, in px (default 240).</td></tr><tr><td><code>empty</code></td><td><code>ReactNode</code></td><td>Shown when there are no rows.</td></tr><tr><td><code>draggableColumns</code></td><td><code>boolean</code></td><td>Column headers can be dragged out, carrying their field path (<code>RECORD_FIELD_MIME</code>).</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="tray" class="guide-heading">Tray <span class="since">since 0.2.32</span><a class="guide-anchor" href="#tray" aria-label="Link to this section">#</a></h2>
+<p class="summary">A panel docked to the bottom of its container, like a browser's developer tools.</p>
+<div class="example" data-demo="tray"></div>
+<ul class="notes">
+  <li>Its header bar (title, <code>actions</code>, chevron) is always there; open, its body scrolls on its own and is resized by dragging its top edge or with the arrow keys there.</li>
+  <li><code>storageKey</code> keeps the height.</li>
+  <li>Place it last in a flex column.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onOpenChange</code> <span class="required">required</span></td><td><code>(open: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>title</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>actions</code></td><td><code>ReactNode</code></td><td>Controls in the header bar, before the chevron (a view toggle, a count). Clicks stay inside.</td></tr><tr><td><code>height</code></td><td><code>number</code></td><td>Body height in px when open (default 260); the user's resize wins when <code>storageKey</code> is set.</td></tr><tr><td><code>minHeight</code></td><td><code>number</code></td><td></td></tr><tr><td><code>maxHeight</code></td><td><code>number</code></td><td></td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td>localStorage key for the user-resized height. Omit to keep it for the session only.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td>The tray's accessible name.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="graphview" class="guide-heading">GraphView <span class="since">since 0.2.0</span><a class="guide-anchor" href="#graphview" aria-label="Link to this section">#</a></h2>
+<p class="summary">A directed graph for lineage, provenance and pipelines: React Flow rendering, dagre layout and token-styled nodes.</p>
+<div class="example" data-demo="graphview"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/graph-view</code>.</li>
+  <li><code>ended</code> edges are dashed, and <code>animated</code> edges move to show data flowing (drawn still under reduced motion).</li>
+</ul>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>GraphViewNode[]</code></td><td></td></tr><tr><td><code>edges</code> <span class="required">required</span></td><td><code>GraphViewEdge[]</code></td><td></td></tr><tr><td><code>direction</code></td><td><code>'LR' | 'TB'</code></td><td>Layout direction: left to right (default) or top to bottom.</td></tr><tr><td><code>height</code></td><td><code>number | string</code></td><td>Height of the view (it fills its container's width). Default 280.</td></tr><tr><td><code>layerGap</code></td><td><code>number</code></td><td>Minimum gap between layers in pixels (default 72); edge labels widen it to fit.</td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onNodeClick</code></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="flowcanvas" class="guide-heading">FlowCanvas <span class="since">since 0.2.22</span><a class="guide-anchor" href="#flowcanvas" aria-label="Link to this section">#</a></h2>
+<p class="summary">An editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour on tokens.</p>
+<div class="example" data-demo="flowcanvas"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/flow-canvas</code>.</li>
+  <li>You own the graph and your node renderers; FlowCanvas adds a palette (drag a step on, or focus it and press Enter; give items a <code>group</code> to list them under section headings, 0.2.24+), a connection rule (<code>isValidConnection</code>), zoom and fit controls, an optional minimap, Delete to remove the selection, and <code>readOnly</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">17</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>FlowCanvasNode[]</code></td><td></td></tr><tr><td><code>edges</code> <span class="required">required</span></td><td><code>FlowCanvasEdge[]</code></td><td></td></tr><tr><td><code>nodeTypes</code></td><td><code>NodeTypes</code></td><td>The consumer's node renderers, keyed by node <code>type</code>.</td></tr><tr><td><code>onNodesChange</code></td><td><code>OnNodesChange</code></td><td></td></tr><tr><td><code>onEdgesChange</code></td><td><code>OnEdgesChange</code></td><td></td></tr><tr><td><code>onConnect</code></td><td><code>OnConnect</code></td><td></td></tr><tr><td><code>isValidConnection</code></td><td><code>(connection: Connection | Edge) =&gt; boolean</code></td><td>Which connections may be made. Refused ones never reach <code>onConnect</code>.</td></tr><tr><td><code>onNodeClick</code></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>onSelectionChange</code></td><td><code>(selection: { nodes: string[]; edges: string[] }) =&gt; void</code></td><td>The selected steps and connections, whenever the selection changes.</td></tr><tr><td><code>palette</code></td><td><code>FlowPaletteItem[]</code></td><td>Steps that can be added. Listed beside the canvas unless <code>readOnly</code>.</td></tr><tr><td><code>onDropNode</code></td><td><code>(type: string, position: XYPosition) =&gt; void</code></td><td>A palette item was dropped (or chosen with the keyboard) at <code>position</code>, in flow coordinates.</td></tr><tr><td><code>readOnly</code></td><td><code>boolean</code></td><td>Show the flow only: no dragging, connecting, deleting or palette.</td></tr><tr><td><code>fitView</code></td><td><code>boolean</code></td><td>Fit the flow in view on load (default true).</td></tr><tr><td><code>minimap</code></td><td><code>boolean</code></td><td>Show a minimap in the corner (default false).</td></tr><tr><td><code>height</code></td><td><code>number | string</code></td><td>Height of the canvas (it fills its container's width). Default 420.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./status-and-feedback.html"><span>Previous</span><strong>Status and feedback</strong></a><a class="pager-link pager-next" href="./reference.html"><span>Next</span><strong>Reference</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

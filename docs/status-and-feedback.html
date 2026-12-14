@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status and feedback · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.62</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html" aria-current="page">Status and feedback</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#badge">Badge</a><a class="toc-link toc-link--sub" href="#avatar">Avatar</a><a class="toc-link toc-link--sub" href="#personchip">PersonChip</a><a class="toc-link toc-link--sub" href="#emptystate">EmptyState</a><a class="toc-link toc-link--sub" href="#tooltip">Tooltip</a><a class="toc-link toc-link--sub" href="#infotip">InfoTip</a><a class="toc-link toc-link--sub" href="#itemclassificationbar">ItemClassificationBar</a><a class="toc-link toc-link--sub" href="#classificationbanner">ClassificationBanner</a><a class="toc-link toc-link--sub" href="#toast">Toast</a></div><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Status and feedback</h1>
+<p class="lede">Badges, avatars, tips, classification markings and toasts.</p>
+
+<section class="component">
+<h2 id="badge" class="guide-heading">Badge <span class="since">since 0.2.0</span><a class="guide-anchor" href="#badge" aria-label="Link to this section">#</a></h2>
+<p class="summary">Status, count or category.</p>
+<div class="example" data-demo="badge"></div>
+<ul class="notes">
+  <li><code>grey</code> is the neutral default; <code>brand</code> is for brand affordances, not status.</li>
+  <li>Use <code>size="sm"</code> and <code>uppercase</code> for states.</li>
+  <li>Status badges always carry text.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>color</code></td><td><code>'grey' | 'brand' | 'blue' | 'success' | 'warning' | 'danger'</code></td><td></td></tr><tr><td><code>fill</code></td><td><code>string</code></td><td>A fill of the caller's own, as hex (0.2.38); overrides <code>color</code>. Not hex: <code>color</code> is used.</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td></td></tr><tr><td><code>uppercase</code></td><td><code>boolean</code></td><td>Uppercase the label (typical for role/status pills).</td></tr><tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>Optional icon rendered on the left side of the badge (e.g. a react-icons/tb glyph or status dot).</td></tr><tr><td><code>outline</code></td><td><code>boolean</code></td><td>Hollow style: transparent fill with a colored outline + colored text (instead of a solid fill).</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td></td></tr><tr><td><code>onRemove</code></td><td><code>() =&gt; void</code></td><td>Adds a trailing × button that calls this (a removable chip).</td></tr><tr><td><code>removeLabel</code></td><td><code>string</code></td><td>The × button's accessible name (default &quot;Remove&quot;).</td></tr><tr><td><code>removeDisabled</code></td><td><code>boolean</code></td><td>Disables the × button.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="avatar" class="guide-heading">Avatar <span class="since">since 0.2.0</span><a class="guide-anchor" href="#avatar" aria-label="Link to this section">#</a></h2>
+<p class="summary">A circular avatar.</p>
+<div class="example" data-demo="avatar"></div>
+<ul class="notes">
+  <li>Missing or failing images fall back to an initials circle.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code> <span class="required">required</span></td><td><code>number</code></td><td>Square bounding box in px; always rendered circular.</td></tr><tr><td><code>src</code></td><td><code>string | null</code></td><td>Image URL, resolved by the host app (#31). Absent, empty, or failing to load → initials.</td></tr><tr><td><code>firstName</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>lastName</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>username</code> <span class="required">required</span></td><td><code>string</code></td><td>Always available — the final link in the initials chain.</td></tr><tr><td><code>alt</code></td><td><code>string</code></td><td>Defaults to <code>${displayName} avatar</code>.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="personchip" class="guide-heading">PersonChip <span class="since">since 0.2.29</span><a class="guide-anchor" href="#personchip" aria-label="Link to this section">#</a></h2>
+<p class="summary">A person's avatar and name as one button that opens their profile.</p>
+<div class="example" data-demo="personchip"></div>
+<ul class="notes">
+  <li>The one clickable way to show a person anywhere: the <code>Avatar</code> and display name as one button, named "Show &lt;name&gt;'s profile" (or <code>ariaLabel</code>), that reads as a link (accent on hover, accent focus ring).</li>
+  <li>Without <code>onClick</code> it is plain text.</li>
+  <li>It inherits the surrounding font and colour, so it sits inline in a sentence.</li>
+  <li><code>size="sm"</code> (default) is a 16&nbsp;px avatar, <code>"md"</code> 20&nbsp;px; <code>subtitle</code> adds a small second line such as a position.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code> <span class="required">required</span></td><td><code>string</code></td><td>The person's display name.</td></tr><tr><td><code>avatarSrc</code></td><td><code>string | null</code></td><td>Resolved avatar URL; missing or failing falls back to <code>Avatar</code>'s initials.</td></tr><tr><td><code>username</code></td><td><code>string</code></td><td>Passed to <code>Avatar</code>'s initials fallback (defaults to <code>name</code>).</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td><code>sm</code> a 16 px avatar (default), <code>md</code> 20 px.</td></tr><tr><td><code>onClick</code></td><td><code>() =&gt; void</code></td><td>Makes the chip a button, e.g. to open the person's profile.</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>Accessible name of the button (default <code>Show &lt;name&gt;'s profile</code>).</td></tr><tr><td><code>subtitle</code></td><td><code>string</code></td><td>A small second line under the name, e.g. a position.</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="emptystate" class="guide-heading">EmptyState <span class="since">since 0.2.25</span><a class="guide-anchor" href="#emptystate" aria-label="Link to this section">#</a></h2>
+<p class="summary">What a list, grid or panel shows when it has nothing to show.</p>
+<div class="example" data-demo="emptystate"></div>
+<ul class="notes">
+  <li>What a list, grid or panel shows when it has nothing to show: an optional muted icon, a title saying what is missing, an optional <code>description</code> and an optional <code>action</code> (pass a <code>Button</code>).</li>
+  <li>Quiet: no fill, no border, no illustration.</li>
+  <li><code>size="sm"</code> fits a panel or drawer.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>Optional leading glyph (a react-icons/tb icon); sized and muted by the component.</td></tr><tr><td><code>title</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>description</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>action</code></td><td><code>ReactNode</code></td><td>The next step, e.g. <code>&lt;Button variant=&quot;secondary&quot;&gt;Upload&lt;/Button&gt;</code>.</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="tooltip" class="guide-heading">Tooltip <span class="since">since 0.2.0</span><a class="guide-anchor" href="#tooltip" aria-label="Link to this section">#</a></h2>
+<p class="summary">The hover label for a map feature, anchored to viewport coordinates.</p>
+<div class="example" data-demo="tooltip"></div>
+<ul class="notes">
+  <li>It sits below a <code>Modal</code>.</li>
+  <li>Move the pointer over the frame.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>x</code> <span class="required">required</span></td><td><code>number</code></td><td>Viewport x coordinate the tooltip is anchored to (e.g. a pointer event's clientX).</td></tr><tr><td><code>y</code> <span class="required">required</span></td><td><code>number</code></td><td>Viewport y coordinate the tooltip is anchored to (e.g. a pointer event's clientY).</td></tr><tr><td><code>content</code> <span class="required">required</span></td><td><code>string</code></td><td>Raw text content — rendered verbatim as a plain React text child (React escapes it; this component never uses an unsafe raw-HTML rendering path).</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td>Stacking order. Default 4200 — above a DraggablePopup (4000), below ui/Modal (5000).</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>Element id, so the element it describes can point at it with <code>aria-describedby</code> (0.2.17).</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>id</code>: 0.2.17+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="infotip" class="guide-heading">InfoTip <span class="since">since 0.2.0</span><a class="guide-anchor" href="#infotip" aria-label="Link to this section">#</a></h2>
+<p class="summary">An ⓘ beside a label that explains a field, setting or heading.</p>
+<div class="example" data-demo="infotip"></div>
+<ul class="notes">
+  <li>It shows above a <code>Modal</code>.</li>
+  <li>With <code>interactive</code>, the bubble can hold links: it stays open while the pointer moves into it, a click pins it open, and Escape or a press outside closes it.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="required">required</span></td><td><code>string</code></td><td>What it explains, for the accessible name: &quot;About &lt;label&gt;&quot;.</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>The popover's greatest width in pixels (default 320).</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td>Stacking order of the popover. Default 5100 — above ui/Modal (5000), below toasts (5500).</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>interactive</code></td><td><code>boolean</code></td><td>The bubble holds links or controls: it takes pointer input, can be pinned open by a click, and closes on Escape or a press outside. Default <code>false</code>. 0.2.19+</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>interactive</code>: 0.2.19+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="itemclassificationbar" class="guide-heading">ItemClassificationBar <span class="since">since 0.2.0</span><a class="guide-anchor" href="#itemclassificationbar" aria-label="Link to this section">#</a></h2>
+<p class="summary">The per-item classification strip, coloured by level.</p>
+<div class="example" data-demo="itemclassificationbar"></div>
+<ul class="notes">
+  <li><code>null</code> renders CLASSIFICATION NOT SET.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>banner</code> <span class="required">required</span></td><td><code>string | null</code></td><td>The marking text; <code>null</code> = the item carries no classification (CLASSIFICATION NOT SET).</td></tr><tr><td><code>level</code></td><td><code>string | null</code></td><td>The bare classification word that picks the colour.</td></tr><tr><td><code>hasCaveats</code></td><td><code>boolean</code></td><td>SCI/control-system caveats present (purple above UNCLASSIFIED).</td></tr><tr><td><code>renderText</code></td><td><code>(text: string, textColor: string) =&gt; ReactNode</code></td><td>Custom content for a marked item, given the resolved text colour.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="classificationbanner" class="guide-heading">ClassificationBanner <span class="since">since 0.2.0</span><a class="guide-anchor" href="#classificationbanner" aria-label="Link to this section">#</a></h2>
+<p class="summary">Fixed top and bottom strips above everything.</p>
+<div class="example" data-demo="classificationbanner"></div>
+<ul class="notes">
+  <li>Reserve <code>BANNER_HEIGHT_PX</code> through <code>--banner-height</code>.</li>
+  <li>Shown here inside a frame.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>enabled</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>text</code> <span class="required">required</span></td><td><code>string</code></td><td>The marking, e.g. <code>UNCLASSIFIED</code>.</td></tr><tr><td><code>background</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>color</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="toast" class="guide-heading">Toast <span class="since">since 0.2.0</span><a class="guide-anchor" href="#toast" aria-label="Link to this section">#</a></h2>
+<p class="summary">Short-lived results and confirmations, raised from anywhere with <code>useToast()</code>.</p>
+<div class="example" data-demo="toast"></div>
+<ul class="notes">
+  <li><code>useToast().toast()</code> raises a transient result.</li>
+  <li>Errors never auto-dismiss.</li>
+  <li><code>useToast().confirm()</code> replaces <code>window.confirm</code> and always names the object.</li>
+  <li>Needs a <code>ToastProvider</code>.</li>
+</ul>
+
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./data-display.html"><span>Previous</span><strong>Data display</strong></a><a class="pager-link pager-next" href="./maps-and-charts.html"><span>Next</span><strong>Maps and charts</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

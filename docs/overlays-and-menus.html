@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlays and menus · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.62</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html" aria-current="page">Overlays and menus</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#modal">Modal</a><a class="toc-link toc-link--sub" href="#classifymodal">ClassifyModal</a><a class="toc-link toc-link--sub" href="#draggablepopup">DraggablePopup</a><a class="toc-link toc-link--sub" href="#popover">Popover</a><a class="toc-link toc-link--sub" href="#contextmenu">ContextMenu</a><a class="toc-link toc-link--sub" href="#flyout">Flyout</a></div><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Overlays and menus</h1>
+<p class="lede">Modals, popovers and menus that open over the page.</p>
+
+<section class="component">
+<h2 id="modal" class="guide-heading">Modal <span class="since">since 0.2.0</span><a class="guide-anchor" href="#modal" aria-label="Link to this section">#</a></h2>
+<p class="summary">For decisions, not browsing: confirmations and short create or edit forms.</p>
+<div class="example" data-demo="modal"></div>
+<ul class="notes">
+  <li><code>AdminModal</code> is the same dialog for admin-only forms.</li>
+  <li>Esc and the backdrop close it.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>title</code> <span class="required">required</span></td><td><code>string</code></td><td>Title bar text (rendered uppercased by the design system).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>width</code></td><td><code>number | string</code></td><td>Content width — px number (default 520) or any CSS width string (e.g. '70vw'). Caps at the viewport width via maxWidth.</td></tr><tr><td><code>titleActions</code></td><td><code>ReactNode</code></td><td>Optional controls rendered in the title bar, left of the close button.</td></tr><tr><td><code>resizable</code></td><td><code>boolean</code></td><td>Corner resize grip (default true). Set false for small fixed dialogs.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="classifymodal" class="guide-heading">ClassifyModal <span class="since">since 0.2.0</span><a class="guide-anchor" href="#classifymodal" aria-label="Link to this section">#</a></h2>
+<p class="summary">Picks a full classification marking (level, controls, releasability, NOFORN) with favourites and a live banner preview.</p>
+<div class="example" data-demo="classifymodal"></div>
+<ul class="notes">
+  <li>The host supplies the options and the banner text.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>ClassifyOptions</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>ClassificationMarking</code></td><td></td></tr><tr><td><code>favorites</code></td><td><code>ClassificationMarking[]</code></td><td>The user's favorite markings; omit to show no favorites.</td></tr><tr><td><code>onToggleFavorite</code></td><td><code>(marking: ClassificationMarking, add: boolean) =&gt; void</code></td><td>Add (<code>add: true</code>) or remove the given marking from the user's favorites.</td></tr><tr><td><code>favoritesError</code></td><td><code>string | null</code></td><td>A failed favorites save, shown in the modal.</td></tr><tr><td><code>bannerFor</code> <span class="required">required</span></td><td><code>(marking: ClassificationMarking) =&gt; { banner: string | null; level: string | null }</code></td><td>The banner line and level word for a marking (the preview).</td></tr><tr><td><code>onConfirm</code> <span class="required">required</span></td><td><code>(marking: ClassificationMarking) =&gt; void</code></td><td></td></tr><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="draggablepopup" class="guide-heading">DraggablePopup <span class="since">since 0.2.0</span><a class="guide-anchor" href="#draggablepopup" aria-label="Link to this section">#</a></h2>
+<p class="summary">A floating, draggable and resizable glass popup whose position is remembered under <code>storageKey</code>.</p>
+<div class="example" data-demo="draggablepopup"></div>
+<details class="props"><summary>Props <span class="count">15</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>storageKey</code> <span class="required">required</span></td><td><code>string</code></td><td>localStorage key — passed straight to useDraggable.</td></tr><tr><td><code>getDefaultPos</code> <span class="required">required</span></td><td><code>() =&gt; DragPos</code></td><td>Default position, used only when no valid localStorage value exists.</td></tr><tr><td><code>title</code></td><td><code>React.ReactNode</code></td><td>Title rendered next to the grip (omit when caller renders its own title node).</td></tr><tr><td><code>headerLeft</code></td><td><code>React.ReactNode</code></td><td>Content rendered BETWEEN the grip and the title region (e.g. a back button).</td></tr><tr><td><code>headerRight</code></td><td><code>React.ReactNode</code></td><td>Right-aligned controls/close; wrapped so a click never starts a drag.</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>React.ReactNode</code></td><td>Body content.</td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>Container width. Default 320.</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td>Stacking order. Default 4000.</td></tr><tr><td><code>containerStyle</code></td><td><code>React.CSSProperties</code></td><td>Merged LAST onto the container (background/backdropFilter/maxHeight/boxShadow/overflow).</td></tr><tr><td><code>headerStyle</code></td><td><code>React.CSSProperties</code></td><td>Merged onto the header (e.g. padding overrides).</td></tr><tr><td><code>bodyStyle</code></td><td><code>React.CSSProperties</code></td><td>Optional wrapper style for children.</td></tr><tr><td><code>footer</code></td><td><code>React.ReactNode</code></td><td>Content pinned below the (scrolling) body — use for a control that must stay visible regardless of body scroll (e.g. a multi-hit candidate stepper). Omitted → the rendered output is byte-identical to today (no empty wrapper div).</td></tr><tr><td><code>footerStyle</code></td><td><code>React.CSSProperties</code></td><td>Merged onto the footer wrapper div. Ignored when <code>footer</code> is omitted.</td></tr><tr><td><code>containerRef</code></td><td><code>React.Ref&lt;HTMLDivElement&gt;</code></td><td>Forwarded to the container div.</td></tr><tr><td><code>resizable</code></td><td><code>boolean</code></td><td>Corner resize grip (default true). Set false for fixed-size popups.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="popover" class="guide-heading">Popover <span class="since">since 0.2.12</span><a class="guide-anchor" href="#popover" aria-label="Link to this section">#</a></h2>
+<p class="summary">A panel hung from a button or a point.</p>
+<div class="example" data-demo="popover"></div>
+<ul class="notes">
+  <li>A panel hung from a button (or a point): portaled, flipped and clamped to the viewport, kept clear of the classification banners, closed by Escape, an outside press or the anchor scrolling away.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">18</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td>Whether the popover is shown.</td></tr><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td>Called when it should close (Escape, outside press, anchor scroll).</td></tr><tr><td><code>anchorRef</code></td><td><code>RefObject&lt;HTMLElement | null&gt;</code></td><td>The element it hangs from. Exactly one of <code>anchorRef</code> / <code>point</code> is used.</td></tr><tr><td><code>point</code></td><td><code>{ x: number; y: number }</code></td><td>A viewport point to hang it from instead of an element (e.g. a map click).</td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name.</td></tr><tr><td><code>role</code></td><td><code>'menu' | 'dialog'</code></td><td><code>menu</code> for a list of actions, <code>dialog</code> (default) for a panel of controls.</td></tr><tr><td><code>align</code></td><td><code>'start' | 'end'</code></td><td>Which anchor edge it lines up with horizontally. Default <code>start</code> (left edges).</td></tr><tr><td><code>gap</code></td><td><code>number</code></td><td>Gap between the anchor and the popover, in px. Default 2.</td></tr><tr><td><code>minWidth</code></td><td><code>number</code></td><td>Minimum width in px (also used for the horizontal clamp). Default 168.</td></tr><tr><td><code>maxWidth</code></td><td><code>number</code></td><td>Maximum width in px.</td></tr><tr><td><code>maxHeight</code></td><td><code>number</code></td><td>A height cap in px (since 0.2.13). The popover is never taller than the room to the banner either way; this only lowers that limit.</td></tr><tr><td><code>estimatedHeight</code></td><td><code>number</code></td><td>Estimated height in px — used only to decide whether to open above. Default 240.</td></tr><tr><td><code>closeOnScroll</code></td><td><code>boolean</code></td><td>Close when something the anchor sits in scrolls. Default true.</td></tr><tr><td><code>autoFocus</code></td><td><code>boolean</code></td><td>Move focus into the popover when it opens. Default true.</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td>Default 4500 (above in-page controls, below Modal).</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Extra panel style (merged last — padding, width…).</td></tr><tr><td><code>className</code></td><td><code>string</code></td><td></td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>maxHeight</code>: 0.2.13+ · Placement by rendered width: 0.2.14+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="contextmenu" class="guide-heading">ContextMenu <span class="since">since 0.2.0</span><a class="guide-anchor" href="#contextmenu" aria-label="Link to this section">#</a></h2>
+<p class="summary">A right-click menu at the pointer, flipped to stay inside the viewport.</p>
+<div class="example" data-demo="contextmenu"></div>
+<ul class="notes">
+  <li>Right-click the frame.</li>
+  <li>The first item takes focus; the arrow keys, Home and End move between enabled items, Enter or Space runs one, and Escape or Tab closes the menu and returns focus to where it was.</li>
+  <li><code>size="sm"</code> is the compact menu — small text, tight rows, as wide as its content — for a map's short menus.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>x</code> <span class="required">required</span></td><td><code>number</code></td><td>Viewport-relative click x (e.g. <code>MouseEvent.clientX</code>).</td></tr><tr><td><code>y</code> <span class="required">required</span></td><td><code>number</code></td><td>Viewport-relative click y (e.g. <code>MouseEvent.clientY</code>).</td></tr><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name for the <code>role=&quot;menu&quot;</code> container.</td></tr><tr><td><code>header</code></td><td><code>ReactNode</code></td><td>Optional uppercase section header rendered above the items.</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>Estimated menu width, used only for the viewport edge-flip math. Default 240.</td></tr><tr><td><code>estimatedHeight</code></td><td><code>number</code></td><td>Estimated menu height, used only for the viewport edge-flip math. Default 300.</td></tr><tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td><code>sm</code> is the compact menu (10px text, tight rows, as wide as its content). Default <code>md</code>. 0.2.16+</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li>Keyboard navigation: 0.2.11+ · <code>size="sm"</code>: 0.2.16+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="flyout" class="guide-heading">Flyout <span class="since">since 0.2.0</span><a class="guide-anchor" href="#flyout" aria-label="Link to this section">#</a></h2>
+<p class="summary">A tool menu anchored to a trigger, with an optional filter box, shortcuts, hints, disabled reasons and favourites.</p>
+<div class="example" data-demo="flyout"></div>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>anchorRef</code> <span class="required">required</span></td><td><code>RefObject&lt;HTMLElement | null&gt;</code></td><td>The trigger element this flyout is anchored to and returns focus to on close.</td></tr><tr><td><code>items</code> <span class="required">required</span></td><td><code>FlyoutItem[]</code></td><td></td></tr><tr><td><code>onSelect</code> <span class="required">required</span></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>filterable</code></td><td><code>boolean</code></td><td>Renders a debounced filter box, focused on open. Default false.</td></tr><tr><td><code>filterPlaceholder</code></td><td><code>string</code></td><td></td></tr><tr><td><code>footer</code></td><td><code>ReactNode</code></td><td>Always rendered, regardless of the filtered item list's state — matches TypeaheadPicker's documented <code>footer</code> contract. The natural home for D-28's &quot;Add … tool…&quot; extension seam.</td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>onToggleFavourite</code></td><td><code>(id: string) =&gt; void</code></td><td>Present (and non-undefined) to render a bookmark-pin affordance on every row; omit to hide favourites entirely. Called with the item's id when its pin is clicked.</td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>Estimated panel width/height for the viewport edge-flip math (mirrors <code>ContextMenu</code>'s own <code>width</code>/<code>estimatedHeight</code> props).</td></tr><tr><td><code>estimatedHeight</code></td><td><code>number</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./forms-and-input.html"><span>Previous</span><strong>Forms and input</strong></a><a class="pager-link pager-next" href="./navigation-and-layout.html"><span>Next</span><strong>Navigation and layout</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

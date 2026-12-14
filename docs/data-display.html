@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data display · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-XT9Zymm3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.62</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html" aria-current="page">Data display</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#itemcard">ItemCard</a><a class="toc-link toc-link--sub" href="#personcard">PersonCard</a><a class="toc-link toc-link--sub" href="#datatable">DataTable</a><a class="toc-link toc-link--sub" href="#pagination">Pagination</a><a class="toc-link toc-link--sub" href="#tree">Tree</a><a class="toc-link toc-link--sub" href="#facets">Facets</a><a class="toc-link toc-link--sub" href="#sortablelist">SortableList</a><a class="toc-link toc-link--sub" href="#virtuallist">VirtualList</a><a class="toc-link toc-link--sub" href="#mdtext">MDText</a></div><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Data display</h1>
+<p class="lede">Tables, cards, lists and trees for showing data.</p>
+
+<section class="component">
+<h2 id="itemcard" class="guide-heading">ItemCard <span class="since">since 0.2.25</span><a class="guide-anchor" href="#itemcard" aria-label="Link to this section">#</a></h2>
+<p class="summary">A catalog item, as a list row or a grid tile.</p>
+<div class="example" data-demo="itemcard"></div>
+<ul class="notes">
+  <li>Shows the type icon, title and sub-caption, status and sharing <code>badges</code>, an <code>actions</code> slot for a kebab menu, the description (three lines at most), the owner, up to <code>maxTags</code> tags and a caller-formatted <code>meta</code> line.</li>
+  <li><code>layout="row"</code> is a full-width list row; <code>layout="tile"</code> is a grid tile with the thumbnail on top, or the type icon in a neutral placeholder when there is none.</li>
+  <li>With <code>onClick</code> the card is one control (Enter or Space activates it); clicks in the actions slot, the <code>selectable</code> checkbox, the favorite star (shown when <code>onFavoriteChange</code> is passed) and the tags (buttons when <code>onTagClick</code> is passed) never reach it.</li>
+  <li><code>selected</code> marks the current item.</li>
+  <li>Every value is a prop.</li>
+  <li>From 0.2.26, <code>size="lg"</code> makes a larger tile for a grid of few columns: a taller 3:2 thumbnail, larger type and four lines of description.</li>
+  <li>From 0.2.29, <code>onOwnerClick</code> turns the owner into a <a href="./status-and-feedback.html#personchip"><code>PersonChip</code></a> button whose clicks never reach the card's <code>onClick</code>; without it the owner is plain text as before.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">30</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>typeIcon</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td>The item type's glyph (a react-icons/tb icon).</td></tr><tr><td><code>typeLabel</code></td><td><code>string</code></td><td>The item type's name, used as the icon's tooltip and accessible label (e.g. &quot;Layer&quot;).</td></tr><tr><td><code>title</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>subtitle</code></td><td><code>ReactNode</code></td><td>The sub-caption under the title (e.g. &quot;Vector layer · 1,204 features&quot;).</td></tr><tr><td><code>description</code></td><td><code>ReactNode</code></td><td>Clamped to three lines.</td></tr><tr><td><code>thumbnailSrc</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>thumbnailAlt</code></td><td><code>string</code></td><td></td></tr><tr><td><code>badges</code></td><td><code>ReactNode</code></td><td>Status and sharing badges, shown beside the title (row) or under it (tile).</td></tr><tr><td><code>owner</code></td><td><code>ItemCardOwner</code></td><td></td></tr><tr><td><code>onOwnerClick</code></td><td><code>() =&gt; void</code></td><td>Makes the owner a <code>PersonChip</code> button (e.g. open their profile); never triggers <code>onClick</code>.</td></tr><tr><td><code>tags</code></td><td><code>string[]</code></td><td></td></tr><tr><td><code>maxTags</code></td><td><code>number</code></td><td>How many tags show before a &quot;+N&quot; badge (default 4).</td></tr><tr><td><code>onTagClick</code></td><td><code>(tag: string) =&gt; void</code></td><td></td></tr><tr><td><code>meta</code></td><td><code>ReactNode</code></td><td>Footer meta text, formatted by the caller (e.g. &quot;Updated 5m ago&quot;).</td></tr><tr><td><code>actions</code></td><td><code>ReactNode</code></td><td>Trailing header slot, e.g. a kebab menu. Its clicks never trigger <code>onClick</code>.</td></tr><tr><td><code>onClick</code></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>Accessible name of the card when it is clickable (defaults to <code>title</code>).</td></tr><tr><td><code>selected</code></td><td><code>boolean</code></td><td>Marks the card as the current item.</td></tr><tr><td><code>selectable</code></td><td><code>boolean</code></td><td>Show a selection checkbox in the corner.</td></tr><tr><td><code>checked</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onCheckedChange</code></td><td><code>(checked: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>selectLabel</code></td><td><code>string</code></td><td>Accessible name of the selection checkbox (defaults to <code>Select &lt;title&gt;</code>).</td></tr><tr><td><code>favorite</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onFavoriteChange</code></td><td><code>(favorite: boolean) =&gt; void</code></td><td>Shows the favorite star when provided.</td></tr><tr><td><code>favoriteLabel</code></td><td><code>string</code></td><td>Accessible name of the star toggle (default &quot;Favorite&quot;); its state is <code>aria-pressed</code>.</td></tr><tr><td><code>layout</code></td><td><code>'row' | 'tile'</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'md' | 'lg'</code></td><td>A tile's scale (default <code>md</code>); a row ignores it.</td></tr><tr><td><code>banner</code></td><td><code>ReactNode</code></td><td>A strip across the card's top edge in both layouts (0.2.28), e.g. an <code>ItemClassificationBar</code>.</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="personcard" class="guide-heading">PersonCard <span class="since">since 0.2.29</span><a class="guide-anchor" href="#personcard" aria-label="Link to this section">#</a></h2>
+<p class="summary">A person's directory entry, as a list row or a grid tile.</p>
+<div class="example" data-demo="personcard"></div>
+<ul class="notes">
+  <li>A person's directory entry, in the <code>ItemCard</code> family: a large avatar in place of the thumbnail, the name, <code>position</code>, <code>organization</code> · <code>site</code>, and up to <code>maxSkills</code> skills (then "+N", whose tooltip lists the rest).</li>
+  <li><code>layout="row"</code> is a list row with a 48&nbsp;px avatar; <code>layout="tile"</code> a grid tile with an 80&nbsp;px avatar over centred text.</li>
+  <li>It behaves as ItemCard does: with <code>onClick</code> the card is one control (Enter or Space activates it), skill buttons (when <code>onSkillClick</code> is passed) never reach it, <code>selected</code> marks the current entry and <code>banner</code> is a strip across the top edge.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">16</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code> <span class="required">required</span></td><td><code>string</code></td><td>The person's display name.</td></tr><tr><td><code>avatarSrc</code></td><td><code>string | null</code></td><td>Resolved avatar URL; missing or failing falls back to <code>Avatar</code>'s initials.</td></tr><tr><td><code>username</code></td><td><code>string</code></td><td>Passed to <code>Avatar</code>'s initials fallback (defaults to <code>name</code>).</td></tr><tr><td><code>position</code></td><td><code>string</code></td><td>Position or role, e.g. &quot;Senior Analyst&quot;.</td></tr><tr><td><code>organization</code></td><td><code>string</code></td><td></td></tr><tr><td><code>site</code></td><td><code>string</code></td><td></td></tr><tr><td><code>skills</code></td><td><code>string[]</code></td><td></td></tr><tr><td><code>maxSkills</code></td><td><code>number</code></td><td>How many skills show before a &quot;+N&quot; badge (default 4).</td></tr><tr><td><code>onSkillClick</code></td><td><code>(skill: string) =&gt; void</code></td><td></td></tr><tr><td><code>onClick</code></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>layout</code></td><td><code>'row' | 'tile'</code></td><td></td></tr><tr><td><code>selected</code></td><td><code>boolean</code></td><td>Marks the card as the current entry.</td></tr><tr><td><code>banner</code></td><td><code>ReactNode</code></td><td>A strip across the card's top edge in both layouts, e.g. an <code>ItemClassificationBar</code>.</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>Accessible name of the card when it is clickable (defaults to <code>name</code>).</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="datatable" class="guide-heading">DataTable <span class="since">since 0.2.0</span><a class="guide-anchor" href="#datatable" aria-label="Link to this section">#</a></h2>
+<p class="summary">A sortable, selectable table for tabular data.</p>
+<div class="example" data-demo="datatable"></div>
+<ul class="notes">
+  <li>Sortable columns (stable, nulls last), row selection with keyboard activation, and a sticky header with virtualisation when <code>maxHeight</code> is set.</li>
+  <li>The single highlighted row is <code>selectedKey</code>; <code>selection</code> adds a checkbox column for a caller-owned multi-row selection.</li>
+  <li>Header rows stay neutral: weight, uppercase and a bottom border, no fill and no accent.</li>
+</ul>
+<h4>Server-paged attribute table</h4>
+<div class="example" data-demo="attributetable"></div>
+<ul class="notes">
+  <li><code>manualSort</code> leaves row order to the caller: header clicks only report the next <code>sort</code>.</li>
+  <li>A column with <code>sortable: false</code> loses its sort affordance and shows <code>sortDisabledReason</code> as its tooltip.</li>
+  <li><code>pinFirstColumn</code> keeps the first column in place while the table scrolls sideways.</li>
+  <li><code>onColumnResize</code> adds a drag handle to each header edge, reported once on release; widths stay controlled through each column's <code>width</code>.</li>
+  <li><code>onColumnReorder</code> lets the reader drag headers into a new order, and <code>headerDividers</code> separates headings that run together.</li>
+  <li><code>onRowDoubleClick</code> opens a row, and <code>onRowContextMenu</code> opens a row menu (right-click, Shift+F10 or the ContextMenu key).</li>
+</ul>
+<details class="props"><summary>Props <span class="count">22</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>columns</code> <span class="required">required</span></td><td><code>DataTableColumn&lt;T&gt;[]</code></td><td></td></tr><tr><td><code>rows</code> <span class="required">required</span></td><td><code>T[]</code></td><td></td></tr><tr><td><code>rowKey</code> <span class="required">required</span></td><td><code>(row: T) =&gt; string</code></td><td></td></tr><tr><td><code>onRowClick</code></td><td><code>(row: T, modifiers: DataTableClickModifiers) =&gt; void</code></td><td>Makes rows interactive; receives the modifier keys held (Shift / Ctrl / Meta).</td></tr><tr><td><code>selectedKey</code></td><td><code>string | null</code></td><td>Key of the selected row (highlighted).</td></tr><tr><td><code>sort</code></td><td><code>DataTableSort | null</code></td><td>Controlled sort; pair with <code>onSortChange</code>.</td></tr><tr><td><code>onSortChange</code></td><td><code>(sort: DataTableSort | null) =&gt; void</code></td><td></td></tr><tr><td><code>defaultSort</code></td><td><code>DataTableSort | null</code></td><td>Initial sort when uncontrolled.</td></tr><tr><td><code>empty</code></td><td><code>ReactNode</code></td><td>Shown instead of rows when <code>rows</code> is empty.</td></tr><tr><td><code>maxHeight</code></td><td><code>number | string</code></td><td>Scroll container height; enables the sticky header and virtualisation.</td></tr><tr><td><code>density</code></td><td><code>'compact' | 'comfortable'</code></td><td></td></tr><tr><td><code>virtualizeAbove</code></td><td><code>number</code></td><td>Row count above which rendering is virtualised (needs <code>maxHeight</code>).</td></tr><tr><td><code>manualSort</code></td><td><code>boolean</code></td><td>Rows are already in display order (e.g. sorted server-side); header clicks only report.</td></tr><tr><td><code>pinFirstColumn</code></td><td><code>boolean</code></td><td>Keep the first column fixed while the table scrolls horizontally.</td></tr><tr><td><code>onColumnResize</code></td><td><code>(key: string, width: number) =&gt; void</code></td><td>Enables column resize handles; called with the final px width on pointer-up.</td></tr><tr><td><code>onRowDoubleClick</code></td><td><code>(row: T) =&gt; void</code></td><td>Called when a row is double-clicked.</td></tr><tr><td><code>onRowContextMenu</code></td><td><code>(row: T, event: DataTableRowContextMenuEvent) =&gt; void</code></td><td>A row's context menu was asked for (right-click, Shift+F10 or the ContextMenu key).</td></tr><tr><td><code>headerDividers</code></td><td><code>boolean</code></td><td>A faint line between header cells (headers only), for wide tables whose headings run together.</td></tr><tr><td><code>onColumnReorder</code></td><td><code>(key: string, toIndex: number) =&gt; void</code></td><td>Enables moving columns by dragging headers; called with the column and its new index.</td></tr><tr><td><code>selection</code></td><td><code>DataTableRowSelection&lt;T&gt;</code></td><td>A caller-owned row selection, shown as a fixed checkbox column at the far left.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>manualSort</code>, <code>pinFirstColumn</code>, <code>onColumnResize</code>, <code>onRowDoubleClick</code>: 0.2.5+ · <code>headerDividers</code>: 0.2.7+ · <code>onColumnReorder</code>: 0.2.8+ · <code>selection</code>: 0.2.9+ · <code>onRowContextMenu</code>: 0.2.11+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="pagination" class="guide-heading">Pagination <span class="since">since 0.2.0</span><a class="guide-anchor" href="#pagination" aria-label="Link to this section">#</a></h2>
+<p class="summary">Offset/limit paging that matches <code>?offset=</code> and <code>?limit=</code>.</p>
+<div class="example" data-demo="pagination"></div>
+<ul class="notes">
+  <li>It handles an unknown total and a backend offset ceiling.</li>
+  <li>Optionally, <code>showEnds</code> adds First/Last buttons, <code>pageSizes</code> with <code>onLimitChange</code> adds a page-size select, and <code>label="page"</code> reads "Page X of Y · N features" (<code>noun</code> changes the last word).</li>
+</ul>
+<details class="props"><summary>Props <span class="count">15</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="required">required</span></td><td><code>number</code></td><td>Zero-based row offset of the current page (matches the <code>?offset=</code> query param).</td></tr><tr><td><code>limit</code> <span class="required">required</span></td><td><code>number</code></td><td>Requested page size (matches the <code>?limit=</code> query param).</td></tr><tr><td><code>total</code> <span class="required">required</span></td><td><code>number | null</code></td><td>Exact total row count, or <code>null</code> if the caller cannot cheaply compute one.</td></tr><tr><td><code>itemCount</code> <span class="required">required</span></td><td><code>number</code></td><td>Row count actually returned for the current page (may be &lt; <code>limit</code> on the last page).</td></tr><tr><td><code>onOffsetChange</code> <span class="required">required</span></td><td><code>(nextOffset: number) =&gt; void</code></td><td>Called with the next offset to fetch. Never called past a disabled boundary.</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td></td></tr><tr><td><code>maxOffset</code></td><td><code>number</code></td><td>Hard backend offset ceiling (e.g. <code>MAX_OFFSET</code>). <code>next</code> disables before exceeding it.</td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td>Disables both buttons while a fetch is in flight (does not affect the label).</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>showEnds</code></td><td><code>boolean</code></td><td>Adds First / Last page buttons around prev/next. Last needs a known <code>total</code>.</td></tr><tr><td><code>pageSizes</code></td><td><code>number[]</code></td><td>Page sizes offered by the page-size select; rendered only together with <code>onLimitChange</code>.</td></tr><tr><td><code>onLimitChange</code></td><td><code>(limit: number) =&gt; void</code></td><td>Called with the page size picked in the page-size select. The caller owns <code>limit</code>.</td></tr><tr><td><code>label</code></td><td><code>'range' | 'page'</code></td><td><code>'range'</code> (default) shows &quot;X-Y of Z&quot;; <code>'page'</code> shows &quot;Page X of Y · N &lt;noun&gt;&quot;.</td></tr><tr><td><code>noun</code></td><td><code>string</code></td><td>Plural noun counted by the <code>'page'</code> label (default &quot;features&quot;). Ignored by <code>'range'</code>.</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>showEnds</code>, <code>pageSizes</code>, <code>label="page"</code>: 0.2.5+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="tree" class="guide-heading">Tree <span class="since">since 0.2.0</span><a class="guide-anchor" href="#tree" aria-label="Link to this section">#</a></h2>
+<p class="summary">A hierarchical list with expand and collapse, in <code>none</code>, <code>single</code> or <code>multi</code> selection modes.</p>
+<div class="example" data-demo="tree"></div>
+<ul class="notes">
+  <li>A node's <code>description</code> shows in a tooltip while its row is hovered or focused.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>TreeNode[]</code></td><td></td></tr><tr><td><code>selectable</code> <span class="required">required</span></td><td><code>'none' | 'single' | 'multi'</code></td><td></td></tr><tr><td><code>checkedIds</code> <span class="required">required</span></td><td><code>Set&lt;string&gt;</code></td><td></td></tr><tr><td><code>onCheckedChange</code> <span class="required">required</span></td><td><code>(id: string, checked: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>expandedIds</code> <span class="required">required</span></td><td><code>Set&lt;string&gt;</code></td><td></td></tr><tr><td><code>onExpandedChange</code> <span class="required">required</span></td><td><code>(id: string, expanded: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td>The currently active node id (Phase 81 D-30). Read only when <code>selectable === 'single'</code>; ignored for <code>'multi'</code>/<code>'none'</code>. Optional so existing multi-select consumers compile and behave unchanged with zero code changes.</td></tr><tr><td><code>onSelect</code></td><td><code>(id: string) =&gt; void</code></td><td>Called with a node's id when its row is clicked, or Enter/Space is pressed while it is focused (Phase 81 D-30). Read only when <code>selectable === 'single'</code> — never invoked for <code>'multi'</code>/<code>'none'</code>, and never invoked for a <code>disabled</code> node. Optional so existing multi-select consumers compile and behave unchanged with zero code changes.</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>description</code>: 0.2.17+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="facets" class="guide-heading">Facets <span class="since">since 0.2.0</span><a class="guide-anchor" href="#facets" aria-label="Link to this section">#</a></h2>
+<p class="summary">A group of filter chips with counts, for narrowing a catalogue or search results.</p>
+<div class="example" data-demo="facets"></div>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>Optional leading glyph next to the group label (CatalogModal's <code>TbTag</code>).</td></tr><tr><td><code>options</code></td><td><code>FacetOption[]</code></td><td>The values to toggle; unused (and optional) when <code>children</code> is given.</td></tr><tr><td><code>selected</code> <span class="required">required</span></td><td><code>string[]</code></td><td></td></tr><tr><td><code>onToggle</code></td><td><code>(value: string) =&gt; void</code></td><td>Unused (and optional) when <code>children</code> is given.</td></tr><tr><td><code>subSelected</code></td><td><code>string[]</code></td><td>The selected sub-option values (0.2.27).</td></tr><tr><td><code>onToggleSub</code></td><td><code>(value: string) =&gt; void</code></td><td>Toggles a sub-option value (0.2.27).</td></tr><tr><td><code>onClear</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>children</code></td><td><code>ReactNode</code></td><td>The group's own body in place of the option list (e.g. a search field and chips).</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td></td></tr><tr><td><code>emptyCopy</code></td><td><code>string</code></td><td>Copy shown when <code>options</code> is empty. Defaults to 'None'.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="sortablelist" class="guide-heading">SortableList <span class="since">since 0.2.0</span><a class="guide-anchor" href="#sortablelist" aria-label="Link to this section">#</a></h2>
+<p class="summary">Drag-to-reorder by a grip handle (or the whole row with <code>dragMode="row"</code>), keyboard-accessible through dnd-kit.</p>
+<div class="example" data-demo="sortablelist"></div>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code> <span class="required">required</span></td><td><code>T[]</code></td><td></td></tr><tr><td><code>getId</code> <span class="required">required</span></td><td><code>(item: T) =&gt; string</code></td><td></td></tr><tr><td><code>onReorder</code> <span class="required">required</span></td><td><code>(next: T[]) =&gt; void</code></td><td></td></tr><tr><td><code>renderItem</code> <span class="required">required</span></td><td><code>(item: T, index: number) =&gt; ReactNode</code></td><td></td></tr><tr><td><code>itemLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>gap</code></td><td><code>number</code></td><td></td></tr><tr><td><code>dragMode</code></td><td><code>'handle' | 'row'</code></td><td><code>'handle'</code> (default) spreads drag activation onto a dedicated grip button only — unchanged behavior for existing consumers. <code>'row'</code> spreads it onto the whole row container instead and renders NO grip button, for rows whose interactive children are protected by the 8px pointer activation-distance threshold instead of a separate handle element (Phase 118 P-E).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="virtuallist" class="guide-heading">VirtualList <span class="since">since 0.2.0</span><a class="guide-anchor" href="#virtuallist" aria-label="Link to this section">#</a></h2>
+<p class="summary">A windowed list for long, fixed-height rows.</p>
+<div class="example" data-demo="virtuallist"></div>
+<ul class="notes">
+  <li>Only the visible window renders.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code> <span class="required">required</span></td><td><code>T[]</code></td><td></td></tr><tr><td><code>rowHeight</code> <span class="required">required</span></td><td><code>number</code></td><td>Fixed row height in px.</td></tr><tr><td><code>maxHeight</code> <span class="required">required</span></td><td><code>number</code></td><td>The scroll region's height cap in px.</td></tr><tr><td><code>overscan</code></td><td><code>number</code></td><td>Rows rendered beyond the visible window, each side. Default 6.</td></tr><tr><td><code>renderRow</code> <span class="required">required</span></td><td><code>(item: T, index: number) =&gt; ReactNode</code></td><td></td></tr><tr><td><code>getKey</code> <span class="required">required</span></td><td><code>(item: T, index: number) =&gt; string</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name for the list region (e.g. &quot;sub-images for {item name}&quot;).</td></tr><tr><td><code>emptyState</code></td><td><code>ReactNode</code></td><td>Rendered instead of the list when <code>items.length === 0</code>.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="mdtext" class="guide-heading">MDText <span class="since">since 0.2.0</span><a class="guide-anchor" href="#mdtext" aria-label="Link to this section">#</a></h2>
+<p class="summary">Rendered Markdown with GFM (tables, task lists, strikethrough), in the <code>wiki</code>, <code>chat</code> or <code>tool</code> style.</p>
+<div class="example" data-demo="mdtext"></div>
+<ul class="notes">
+  <li>Mermaid code blocks render as diagrams when <code>mermaid</code> is installed.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>markdown</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>variant</code></td><td><code>'wiki' | 'chat' | 'tool'</code></td><td>Defaults to <code>'wiki'</code>.</td></tr><tr><td><code>remarkPlugins</code></td><td><code>PluggableList</code></td><td>Applied IN ADDITION to <code>remarkGfm</code>, which is always first and non-negotiable.</td></tr><tr><td><code>components</code></td><td><code>Components</code></td><td>Merged UNDER MDText's own defaults — a caller can override <code>table</code> but never disable the mermaid <code>pre</code> dispatcher.</td></tr><tr><td><code>streaming</code></td><td><code>boolean</code></td><td>True while <code>markdown</code> is still arriving: remend closes its unfinished bold, italics, inline code and links so they render styled instead of as raw markers. An unfinished link shows as its text until its URL arrives.</td></tr></tbody></table></div></details>
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./navigation-and-layout.html"><span>Previous</span><strong>Navigation and layout</strong></a><a class="pager-link pager-next" href="./status-and-feedback.html"><span>Next</span><strong>Status and feedback</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.62 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

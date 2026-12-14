@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Status and feedback</title>
+</head>
+<body>
+<h1>Status and feedback</h1>
+<p class="lede">Badges, avatars, tips, classification markings and toasts.</p>
+
+<section class="component" data-component="Badge">
+<h2>Badge <span class="since">since 0.2.0</span></h2>
+<p class="summary">Status, count or category.</p>
+<div class="example" data-demo="badge"></div>
+<ul class="notes">
+  <li><code>grey</code> is the neutral default; <code>brand</code> is for brand affordances, not status.</li>
+  <li>Use <code>size="sm"</code> and <code>uppercase</code> for states.</li>
+  <li>Status badges always carry text.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Avatar">
+<h2>Avatar <span class="since">since 0.2.0</span></h2>
+<p class="summary">A circular avatar.</p>
+<div class="example" data-demo="avatar"></div>
+<ul class="notes">
+  <li>Missing or failing images fall back to an initials circle.</li>
+</ul>
+</section>
+
+<section class="component" data-component="PersonChip">
+<h2>PersonChip <span class="since">since 0.2.29</span></h2>
+<p class="summary">A person's avatar and name as one button that opens their profile.</p>
+<div class="example" data-demo="personchip"></div>
+<ul class="notes">
+  <li>The one clickable way to show a person anywhere: the <code>Avatar</code> and display name as one button, named "Show &lt;name&gt;'s profile" (or <code>ariaLabel</code>), that reads as a link (accent on hover, accent focus ring).</li>
+  <li>Without <code>onClick</code> it is plain text.</li>
+  <li>It inherits the surrounding font and colour, so it sits inline in a sentence.</li>
+  <li><code>size="sm"</code> (default) is a 16&nbsp;px avatar, <code>"md"</code> 20&nbsp;px; <code>subtitle</code> adds a small second line such as a position.</li>
+</ul>
+</section>
+
+<section class="component" data-component="EmptyState">
+<h2>EmptyState <span class="since">since 0.2.25</span></h2>
+<p class="summary">What a list, grid or panel shows when it has nothing to show.</p>
+<div class="example" data-demo="emptystate"></div>
+<ul class="notes">
+  <li>What a list, grid or panel shows when it has nothing to show: an optional muted icon, a title saying what is missing, an optional <code>description</code> and an optional <code>action</code> (pass a <code>Button</code>).</li>
+  <li>Quiet: no fill, no border, no illustration.</li>
+  <li><code>size="sm"</code> fits a panel or drawer.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Tooltip">
+<h2>Tooltip <span class="since">since 0.2.0</span></h2>
+<p class="summary">The hover label for a map feature, anchored to viewport coordinates.</p>
+<div class="example" data-demo="tooltip"></div>
+<ul class="notes">
+  <li>It sits below a <code>Modal</code>.</li>
+  <li>Move the pointer over the frame.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>id</code>: 0.2.17+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="InfoTip">
+<h2>InfoTip <span class="since">since 0.2.0</span></h2>
+<p class="summary">An ⓘ beside a label that explains a field, setting or heading.</p>
+<div class="example" data-demo="infotip"></div>
+<ul class="notes">
+  <li>It shows above a <code>Modal</code>.</li>
+  <li>With <code>interactive</code>, the bubble can hold links: it stays open while the pointer moves into it, a click pins it open, and Escape or a press outside closes it.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>interactive</code>: 0.2.19+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="ItemClassificationBar">
+<h2>ItemClassificationBar <span class="since">since 0.2.0</span></h2>
+<p class="summary">The per-item classification strip, coloured by level.</p>
+<div class="example" data-demo="itemclassificationbar"></div>
+<ul class="notes">
+  <li><code>null</code> renders CLASSIFICATION NOT SET.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ClassificationBanner">
+<h2>ClassificationBanner <span class="since">since 0.2.0</span></h2>
+<p class="summary">Fixed top and bottom strips above everything.</p>
+<div class="example" data-demo="classificationbanner"></div>
+<ul class="notes">
+  <li>Reserve <code>BANNER_HEIGHT_PX</code> through <code>--banner-height</code>.</li>
+  <li>Shown here inside a frame.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Toast">
+<h2>Toast <span class="since">since 0.2.0</span></h2>
+<p class="summary">Short-lived results and confirmations, raised from anywhere with <code>useToast()</code>.</p>
+<div class="example" data-demo="toast"></div>
+<ul class="notes">
+  <li><code>useToast().toast()</code> raises a transient result.</li>
+  <li>Errors never auto-dismiss.</li>
+  <li><code>useToast().confirm()</code> replaces <code>window.confirm</code> and always names the object.</li>
+  <li>Needs a <code>ToastProvider</code>.</li>
+</ul>
+</section>
+</body>
+</html>

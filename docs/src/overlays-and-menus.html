@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Overlays and menus</title>
+</head>
+<body>
+<h1>Overlays and menus</h1>
+<p class="lede">Modals, popovers and menus that open over the page.</p>
+
+<section class="component" data-component="Modal">
+<h2>Modal <span class="since">since 0.2.0</span></h2>
+<p class="summary">For decisions, not browsing: confirmations and short create or edit forms.</p>
+<div class="example" data-demo="modal"></div>
+<ul class="notes">
+  <li><code>AdminModal</code> is the same dialog for admin-only forms.</li>
+  <li>Esc and the backdrop close it.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ClassifyModal">
+<h2>ClassifyModal <span class="since">since 0.2.0</span></h2>
+<p class="summary">Picks a full classification marking (level, controls, releasability, NOFORN) with favourites and a live banner preview.</p>
+<div class="example" data-demo="classifymodal"></div>
+<ul class="notes">
+  <li>The host supplies the options and the banner text.</li>
+</ul>
+</section>
+
+<section class="component" data-component="DraggablePopup">
+<h2>DraggablePopup <span class="since">since 0.2.0</span></h2>
+<p class="summary">A floating, draggable and resizable glass popup whose position is remembered under <code>storageKey</code>.</p>
+<div class="example" data-demo="draggablepopup"></div>
+</section>
+
+<section class="component" data-component="Popover">
+<h2>Popover <span class="since">since 0.2.12</span></h2>
+<p class="summary">A panel hung from a button or a point.</p>
+<div class="example" data-demo="popover"></div>
+<ul class="notes">
+  <li>A panel hung from a button (or a point): portaled, flipped and clamped to the viewport, kept clear of the classification banners, closed by Escape, an outside press or the anchor scrolling away.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>maxHeight</code>: 0.2.13+ · Placement by rendered width: 0.2.14+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="ContextMenu">
+<h2>ContextMenu <span class="since">since 0.2.0</span></h2>
+<p class="summary">A right-click menu at the pointer, flipped to stay inside the viewport.</p>
+<div class="example" data-demo="contextmenu"></div>
+<ul class="notes">
+  <li>Right-click the frame.</li>
+  <li>The first item takes focus; the arrow keys, Home and End move between enabled items, Enter or Space runs one, and Escape or Tab closes the menu and returns focus to where it was.</li>
+  <li><code>size="sm"</code> is the compact menu — small text, tight rows, as wide as its content — for a map's short menus.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li>Keyboard navigation: 0.2.11+ · <code>size="sm"</code>: 0.2.16+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="Flyout">
+<h2>Flyout <span class="since">since 0.2.0</span></h2>
+<p class="summary">A tool menu anchored to a trigger, with an optional filter box, shortcuts, hints, disabled reasons and favourites.</p>
+<div class="example" data-demo="flyout"></div>
+</section>
+</body>
+</html>
