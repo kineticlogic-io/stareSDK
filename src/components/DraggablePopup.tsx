@@ -12,7 +12,7 @@
 
 import React, { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { TbChevronDownRight } from 'react-icons/tb'
+import { CornerGrip } from '../internal/CornerGrip.js'
 import { useDraggable, type DragPos } from '../internal/useDraggable.js'
 
 export interface DraggablePopupProps {
@@ -196,32 +196,6 @@ function PopupHeader({ dragHandleProps, headerStyle, title, headerLeft, headerRi
   )
 }
 
-function ResizeGrip({ onPointerDown }: { onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void }) {
-  return (
-    <div
-      role="separator"
-      aria-label="Resize popup"
-      onPointerDown={onPointerDown}
-      style={{
-        position: 'absolute',
-        right: 1,
-        bottom: 1,
-        width: 16,
-        height: 16,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        cursor: 'nwse-resize',
-        color: 'var(--color-text-secondary)',
-        opacity: 0.7,
-        touchAction: 'none',
-        userSelect: 'none',
-      }}
-    >
-      <TbChevronDownRight size={12} />
-    </div>
-  )
-}
 
 export function DraggablePopup({
   storageKey,
@@ -279,7 +253,7 @@ export function DraggablePopup({
           {footer}
         </div>
       )}
-      {resizable && <ResizeGrip onPointerDown={onGripPointerDown} />}
+      {resizable && <CornerGrip label="Resize popup" inset={1} size={16} iconSize={12} onPointerDown={onGripPointerDown} />}
     </div>,
     document.body,
   )
