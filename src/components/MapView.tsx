@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AttributionControl, type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, Popup, type StyleSpecification } from 'maplibre-gl'
 import { type ChromeTheme, themeFor } from '../styles/chromeTheme.js'
 import { useTheme } from '../theme/useTheme.js'
@@ -290,42 +290,27 @@ function addDataLayers(m: MapLibreMap, b: BasemapColours) {
   })
 }
 
-export function MapView({
-  points,
-  selectedId,
-  onSelect,
-  outlines,
-  tiles,
-  basemap,
-  lines,
-  areas,
-  fitKey,
-  fitTo,
-  height = 240,
-  'aria-label': ariaLabel,
-  style,
-}: MapViewProps) {
-  const { theme, look } = useTheme()
-  const palette = themeFor(theme, look)
-  const host = useRef<HTMLDivElement>(null)
+type MapRef = RefObject<MapLibreMap | null>
+
+/**
+ * Creates the map once, on the basemap given then, with the data layers, the click-to-select
+ * handler and the hover popup. The map's own handlers outlive any one render, so they read the
+ * latest `onSelect` and palette through refs.
+ */
+function useMapInstance(host: RefObject<HTMLDivElement | null>, onSelect: MapViewProps['onSelect'], palette: ChromeTheme, basemap: MapViewProps['basemap']) {
   const map = useRef<MapLibreMap | null>(null)
   const [ready, setReady] = useState(false)
   const onSelectRef = useRef(onSelect)
-  const fitted = useRef<string | number | undefined | null>(null)
-  const fittedTo = useRef<string | number | null>(null)
   const paletteRef = useRef(palette)
-  // Latest callback/palette for the map's own event handlers (load, click), which outlive any one
-  // render. Synced after commit, before paint and before any event can fire.
+  // Synced after commit, before paint and before any event can fire.
   useLayoutEffect(() => {
     onSelectRef.current = onSelect
     paletteRef.current = palette
   })
-
-  // Mount once, on the basemap given then.
-  const basemapAtMount = useRef(basemap)
+  const [basemapAtMount] = useState(basemap)
   useEffect(() => {
     if (!host.current) return
-    const ownBasemap = basemapAtMount.current
+    const ownBasemap = basemapAtMount
     const m = new MapLibreMap({
       container: host.current,
       style: ownBasemap ?? { version: 8, sources: {}, layers: [] },
@@ -347,31 +332,40 @@ export function MapView({
       const hit = m.queryRenderedFeatures(e.point, { layers: ['points'] })[0]
       onSelectRef.current?.(hit ? String(hit.properties?.id) : null)
     })
-    const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 8, className: 'ui-map-view__popup' })
-    m.on('mousemove', 'points', (e) => {
-      const f = e.features?.[0]
-      if (!f) return
-      m.getCanvas().style.cursor = 'pointer'
-      popup.setLngLat(e.lngLat).setText(String(f.properties?.label ?? '')).addTo(m)
-    })
-    m.on('mouseleave', 'points', () => {
-      m.getCanvas().style.cursor = ''
-      popup.remove()
-    })
+    const popup = addHoverPopup(m)
     map.current = m
     return () => {
       popup.remove()
       m.remove()
       map.current = null
     }
-  }, [])
+  }, [host, basemapAtMount])
+  return { map, ready, ownBasemap: basemapAtMount != null }
+}
 
-  // Theme: basemap palette and selection ring.
+/** The points layer's hover label and pointer cursor. */
+function addHoverPopup(m: MapLibreMap): Popup {
+  const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 8, className: 'ui-map-view__popup' })
+  m.on('mousemove', 'points', (e) => {
+    const f = e.features?.[0]
+    if (!f) return
+    m.getCanvas().style.cursor = 'pointer'
+    popup.setLngLat(e.lngLat).setText(String(f.properties?.label ?? '')).addTo(m)
+  })
+  m.on('mouseleave', 'points', () => {
+    m.getCanvas().style.cursor = ''
+    popup.remove()
+  })
+  return popup
+}
+
+/** Theme: the built-in basemap's palette and the selection ring. */
+function useBasemapTheme(map: MapRef, ready: boolean, ownBasemap: boolean, palette: ChromeTheme) {
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return
     const b = palette.offlineBasemap
-    if (!basemapAtMount.current) {
+    if (!ownBasemap) {
       m.setPaintProperty('background', 'background-color', b.ocean)
       m.setPaintProperty('land', 'fill-color', b.landFill)
       m.setPaintProperty('land', 'fill-opacity', b.landFillOpacity)
@@ -383,22 +377,18 @@ export function MapView({
       palette.colorTextPrimary,
       b.ocean,
     ])
-  }, [ready, palette])
+  }, [map, ready, ownBasemap, palette])
+}
 
-  useEffect(() => {
-    const m = map.current
-    if (!m || !ready || basemapAtMount.current) return
-    ;(m.getSource('outlines') as GeoJSONSource).setData(outlines ?? EMPTY).catch((e: unknown) => log.error('MapView: updating outlines failed', e))
-  }, [ready, outlines])
-
-  // Basemap tiles: a raster layer just above the ocean, in place of the land and borders.
+/** Basemap tiles: a raster layer just above the ocean, in place of the land and borders. */
+function useBasemapTiles(map: MapRef, ready: boolean, ownBasemap: boolean, tiles: MapViewProps['tiles']) {
   const tileUrl = tiles?.url.trim() || ''
   const tileAttribution = tiles?.attribution?.trim() || ''
   const tileSize = tiles?.tileSize ?? 256
   const tileMaxZoom = tiles?.maxZoom ?? 19
   useEffect(() => {
     const m = map.current
-    if (!m || !ready || !tileUrl || basemapAtMount.current) return
+    if (!m || !ready || !tileUrl || ownBasemap) return
     m.addSource('basemap', { type: 'raster', tiles: [tileUrl], tileSize, maxzoom: tileMaxZoom, attribution: tileAttribution || undefined })
     m.addLayer({ id: 'basemap', type: 'raster', source: 'basemap' }, 'land')
     m.setLayoutProperty('land', 'visibility', 'none')
@@ -406,7 +396,8 @@ export function MapView({
     const credit = tileAttribution ? new AttributionControl({ compact: true }) : null
     if (credit) m.addControl(credit, 'bottom-right')
     return () => {
-      // The map may already be gone (unmounted first).
+      // The map may already be gone (unmounted first), so this reads the ref at cleanup time.
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- the current map is what the check needs
       if (map.current !== m) return
       if (credit) m.removeControl(credit)
       m.removeLayer('basemap')
@@ -414,12 +405,25 @@ export function MapView({
       m.setLayoutProperty('land', 'visibility', 'visible')
       m.setLayoutProperty('borders', 'visibility', 'visible')
     }
-  }, [ready, tileUrl, tileAttribution, tileSize, tileMaxZoom])
+  }, [map, ready, ownBasemap, tileUrl, tileAttribution, tileSize, tileMaxZoom])
+}
 
+/** Keeps one GeoJSON source's data in step with `data`. */
+function useSourceData(map: MapRef, ready: boolean, source: string, data: GeoJSON.GeoJSON | string | null) {
+  useEffect(() => {
+    const m = map.current
+    if (!m || !ready || !data) return
+    ;(m.getSource(source) as GeoJSONSource).setData(data).catch((e: unknown) => log.error(`MapView: updating ${source} failed`, e))
+  }, [map, ready, source, data])
+}
+
+/** Fits the camera to the points once per `fitKey`, and to each `fitTo` request once per key. */
+function useCamera(map: MapRef, ready: boolean, points: MapViewProps['points'], fitKey: MapViewProps['fitKey'], fitTo: MapViewProps['fitTo']) {
+  const fitted = useRef<string | number | undefined | null>(null)
+  const fittedTo = useRef<string | number | null>(null)
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return
-    ;(m.getSource('points') as GeoJSONSource).setData(pointsToGeoJSON(points, selectedId, palette.statusInfo)).catch((e: unknown) => log.error('MapView: updating points failed', e))
     if (fitted.current !== fitKey || fitted.current === null) {
       const bounds = pointBounds(points)
       if (bounds) {
@@ -427,21 +431,7 @@ export function MapView({
         fitted.current = fitKey
       }
     }
-  }, [ready, points, selectedId, fitKey, palette.statusInfo])
-
-  useEffect(() => {
-    const m = map.current
-    if (!m || !ready) return
-    ;(m.getSource('lines') as GeoJSONSource).setData(linesToGeoJSON(lines ?? [], palette.statusInfo)).catch((e: unknown) => log.error('MapView: updating lines failed', e))
-  }, [ready, lines, palette.statusInfo])
-
-  useEffect(() => {
-    const m = map.current
-    if (!m || !ready) return
-    ;(m.getSource('areas') as GeoJSONSource).setData(areasToGeoJSON(areas ?? [], palette.statusInfo)).catch((e: unknown) => log.error('MapView: updating areas failed', e))
-  }, [ready, areas, palette.statusInfo])
-
-  // Camera requests: once per key.
+  }, [map, ready, points, fitKey])
   useEffect(() => {
     const m = map.current
     if (!m || !ready || !fitTo || fittedTo.current === fitTo.key) return
@@ -449,7 +439,40 @@ export function MapView({
     if (!bounds) return
     fittedTo.current = fitTo.key
     m.fitBounds(bounds, { padding: fitTo.padding ?? 32, maxZoom: fitTo.maxZoom ?? 12, duration: 600 })
-  }, [ready, fitTo])
+  }, [map, ready, fitTo])
+}
+
+export function MapView({
+  points,
+  selectedId,
+  onSelect,
+  outlines,
+  tiles,
+  basemap,
+  lines,
+  areas,
+  fitKey,
+  fitTo,
+  height = 240,
+  'aria-label': ariaLabel,
+  style,
+}: MapViewProps) {
+  const { theme, look } = useTheme()
+  const palette = themeFor(theme, look)
+  const host = useRef<HTMLDivElement>(null)
+  const { map, ready, ownBasemap } = useMapInstance(host, onSelect, palette, basemap)
+  useBasemapTheme(map, ready, ownBasemap, palette)
+  useBasemapTiles(map, ready, ownBasemap, tiles)
+
+  const info = palette.statusInfo
+  const pointData = useMemo(() => pointsToGeoJSON(points, selectedId, info), [points, selectedId, info])
+  const lineData = useMemo(() => linesToGeoJSON(lines ?? [], info), [lines, info])
+  const areaData = useMemo(() => areasToGeoJSON(areas ?? [], info), [areas, info])
+  useSourceData(map, ready, 'outlines', ownBasemap ? null : outlines ?? EMPTY)
+  useSourceData(map, ready, 'points', pointData)
+  useSourceData(map, ready, 'lines', lineData)
+  useSourceData(map, ready, 'areas', areaData)
+  useCamera(map, ready, points, fitKey, fitTo)
 
   return (
     <div
