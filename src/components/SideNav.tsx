@@ -1,36 +1,18 @@
 /**
- * SideNav — reusable slide-in side panel that docks to either the LEFT or RIGHT edge.
+ * SideNav — a slide-in side panel that docks to the right (default) or left edge.
  *
- * Default: right-dock (backward-compatible — omitting `side` preserves today's exact
- * right-dock behavior for every existing consumer).
- *
- * With `side="left"` the panel:
- *   - is anchored at left:0 and slides in from the left,
- *   - has its resize handle on its RIGHT (inner) edge,
- *   - uses borderRight + positive-x box-shadow,
- *   - stacks inward with other left-side panels via DockContext.
- *
- * Features common to both sides:
- *   - Portaled to <body> (escapes any transform stacking context in App).
- *   - Spans from just below the page header to the bottom.
- *   - Slides in/out via translateX (compositor-safe; no width/left/right animation).
- *   - Registers with DockContext so panels STACK side-by-side without overlap.
- *   - Drag-to-resize from the inner edge; width persisted to localStorage.
- *
- * `dockRegister` (Phase 123, UI-SPEC §0b, D-26): default `true` preserves today's exact
- * behavior — every open panel registers with `DockContext` and therefore contributes to
- * `--dock-left-width`/`--dock-right-width`, which `App.tsx`'s global collapse container reads to
- * shrink the routed content area. Passing `dockRegister={false}` skips registration entirely
- * (the effect calls `setPanel(id, null)` unconditionally, regardless of `open`), so the panel
- * becomes a visually-open, non-layout-affecting OVERLAY — `open` still drives its own
- * `translateX`/`pointer-events` exactly as today, it just never reserves page width. This is what
- * lets ORACLE's sidebar re-open as a floating overlay below D-26's breakpoint instead of squeezing
- * an already-narrow message column. `ChatPanel`, `GisLayerSideNav`, `ToolsPanel`, `StyleEditor`,
- * `TacticalSymbolBuilder`, `ImageryPanel`, and `LedgerPage`'s detail panel all pass nothing and are
- * fully unaffected.
+ * - Portaled to <body>, so no transformed ancestor traps it.
+ * - Spans from just below the page header to the bottom, above the classification banner and an
+ *   optional `--sidenav-bottom-offset`.
+ * - Slides in and out with translateX (compositor-safe).
+ * - Registers with `DockContext` while open, so panels on the same side stack without overlap and
+ *   the page reserves their width through `--dock-left-width`/`--dock-right-width`.
+ *   `dockRegister={false}` makes it an overlay that reserves no width.
+ * - Resized by dragging its inner edge (left edge for a right panel, right edge for a left one);
+ *   with `storageKey`, its width and open state persist in localStorage.
  */
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useDock } from '../context/useDock.js'
 import { useTheme } from '../theme/useTheme.js'
@@ -82,6 +64,126 @@ function shadowTintFrom(shadow: string): string {
   return match ? match[0] : shadow
 }
 
+interface ResizableWidthInput {
+  storageKey?: string
+  width: number
+  minWidth: number
+  maxWidth: number
+  isLeft: boolean
+  offset: number
+}
+
+/**
+ * The drawer's width, resized by dragging its inner edge and persisted under `storageKey`. A right
+ * panel's handle is on its left edge and its right edge stays fixed; a left panel's handle is on
+ * its right edge and its left edge stays fixed at `offset`.
+ */
+function useResizableWidth({ storageKey, width, minWidth, maxWidth, isLeft, offset }: ResizableWidthInput) {
+  const [w, setW] = useState<number>(() => {
+    if (storageKey) {
+      try {
+        const raw = localStorage.getItem(storageKey)
+        const n = raw ? parseInt(raw, 10) : NaN
+        if (!Number.isNaN(n)) return clamp(n, minWidth, maxWidth)
+      } catch { /* ignore */ }
+    }
+    return clamp(width, minWidth, maxWidth)
+  })
+
+  // Right panel: resize handle on LEFT (inner) edge; right edge stays fixed.
+  // Left panel:  resize handle on RIGHT (inner) edge; left edge stays fixed at offset.
+  const draggingRef = useRef(false)
+  const rightEdgeRef = useRef(0) // right panel only: viewport px of the panel's right edge
+
+  const onHandleDown = useCallback((e: React.PointerEvent) => {
+    draggingRef.current = true
+    if (!isLeft) {
+      // The panel's right edge in viewport px stays fixed while resizing.
+      rightEdgeRef.current = window.innerWidth - offset
+    }
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* no active pointer: the drag still works without capture */ }
+    e.preventDefault()
+  }, [isLeft, offset])
+
+  const onHandleMove = useCallback((e: React.PointerEvent) => {
+    if (!draggingRef.current) return
+    if (isLeft) {
+      // Left panel: left edge is fixed at `offset` px from left of viewport.
+      setW(clamp(e.clientX - offset, minWidth, maxWidth))
+    } else {
+      // Right panel: right edge is fixed; width = rightEdge - pointerX.
+      setW(clamp(rightEdgeRef.current - e.clientX, minWidth, maxWidth))
+    }
+  }, [isLeft, offset, minWidth, maxWidth])
+
+  const onHandleUp = useCallback((e: React.PointerEvent) => {
+    if (!draggingRef.current) return
+    draggingRef.current = false
+    try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* capture already released */ }
+    setW(cur => {
+      if (storageKey) { try { localStorage.setItem(storageKey, String(cur)) } catch { /* storage full or disabled: the width holds for this session */ } }
+      return cur
+    })
+  }, [storageKey])
+
+  return { w, dragging: draggingRef, onHandleDown, onHandleMove, onHandleUp }
+}
+
+interface ResizeHandleProps {
+  isLeft: boolean
+  dragging: RefObject<boolean>
+  onPointerDown: (e: React.PointerEvent) => void
+  onPointerMove: (e: React.PointerEvent) => void
+  onPointerUp: (e: React.PointerEvent) => void
+}
+
+/** The resize handle on the drawer's inner edge (right for a left panel, left for a right one). */
+function ResizeHandle({ isLeft, dragging, onPointerDown, onPointerMove, onPointerUp }: ResizeHandleProps) {
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize panel"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      style={{
+        position: 'absolute',
+        // Place handle on the inner edge.
+        ...(isLeft ? { right: 0 } : { left: 0 }),
+        top: 0,
+        bottom: 0,
+        width: 6,
+        cursor: 'ew-resize',
+        touchAction: 'none',
+        zIndex: 1,
+        // faint accent on hover; transparent otherwise
+        ...(isLeft
+          ? { borderRight: '2px solid transparent' }
+          : { borderLeft: '2px solid transparent' }),
+      }}
+      onMouseEnter={e => {
+        const el = e.currentTarget
+        if (isLeft) {
+          el.style.borderRight = '2px solid var(--color-accent)'
+        } else {
+          el.style.borderLeft = '2px solid var(--color-accent)'
+        }
+      }}
+      onMouseLeave={e => {
+        const el = e.currentTarget
+        if (!dragging.current) {
+          if (isLeft) {
+            el.style.borderRight = '2px solid transparent'
+          } else {
+            el.style.borderLeft = '2px solid transparent'
+          }
+        }
+      }}
+    />
+  )
+}
+
 export function SideNav({
   open,
   side = 'right',
@@ -101,18 +203,9 @@ export function SideNav({
   const shadowTint = shadowTintFrom(themeFor(theme, look).shadowDeep)
 
   const isLeft = side === 'left'
+  const offset = offsetFor(id)
 
-  // Persisted, user-resizable width.
-  const [w, setW] = useState<number>(() => {
-    if (storageKey) {
-      try {
-        const raw = localStorage.getItem(storageKey)
-        const n = raw ? parseInt(raw, 10) : NaN
-        if (!Number.isNaN(n)) return clamp(n, minWidth, maxWidth)
-      } catch { /* ignore */ }
-    }
-    return clamp(width, minWidth, maxWidth)
-  })
+  const { w, dragging, onHandleDown, onHandleMove, onHandleUp } = useResizableWidth({ storageKey, width, minWidth, maxWidth, isLeft, offset })
 
   // Register while open so the dock can size the page-collapse vars + stack offsets.
   // Re-registers on resize so the page reflows live as the user drags.
@@ -129,45 +222,6 @@ export function SideNav({
   useEffect(() => {
     writeSideNavOpen(storageKey, open)
   }, [open, storageKey])
-
-  const offset = offsetFor(id)
-
-  // --- Drag-to-resize ---
-  // Right panel: resize handle on LEFT (inner) edge; right edge stays fixed.
-  // Left panel:  resize handle on RIGHT (inner) edge; left edge stays fixed at offset.
-  const draggingRef = useRef(false)
-  const rightEdgeRef = useRef(0) // right panel only: viewport px of the panel's right edge
-
-  const onHandleDown = useCallback((e: React.PointerEvent) => {
-    draggingRef.current = true
-    if (!isLeft) {
-      // The panel's right edge in viewport px stays fixed while resizing.
-      rightEdgeRef.current = window.innerWidth - offset
-    }
-    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* noop */ }
-    e.preventDefault()
-  }, [isLeft, offset])
-
-  const onHandleMove = useCallback((e: React.PointerEvent) => {
-    if (!draggingRef.current) return
-    if (isLeft) {
-      // Left panel: left edge is fixed at `offset` px from left of viewport.
-      setW(clamp(e.clientX - offset, minWidth, maxWidth))
-    } else {
-      // Right panel: right edge is fixed; width = rightEdge - pointerX.
-      setW(clamp(rightEdgeRef.current - e.clientX, minWidth, maxWidth))
-    }
-  }, [isLeft, offset, minWidth, maxWidth])
-
-  const onHandleUp = useCallback((e: React.PointerEvent) => {
-    if (!draggingRef.current) return
-    draggingRef.current = false
-    try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* noop */ }
-    setW(cur => {
-      if (storageKey) { try { localStorage.setItem(storageKey, String(cur)) } catch { /* ignore */ } }
-      return cur
-    })
-  }, [storageKey])
 
   // Left panel: open = translateX(+offset) to shift inward past other left panels;
   //             closed = translateX(-100%) to hide off the left edge.
@@ -211,48 +265,7 @@ export function SideNav({
         fontFamily: 'var(--font-mono)',
       }}
     >
-      {/* Resize handle — inner edge (right for left panel; left for right panel). */}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize panel"
-        onPointerDown={onHandleDown}
-        onPointerMove={onHandleMove}
-        onPointerUp={onHandleUp}
-        style={{
-          position: 'absolute',
-          // Place handle on the inner edge.
-          ...(isLeft ? { right: 0 } : { left: 0 }),
-          top: 0,
-          bottom: 0,
-          width: 6,
-          cursor: 'ew-resize',
-          touchAction: 'none',
-          zIndex: 1,
-          // faint accent on hover; transparent otherwise
-          ...(isLeft
-            ? { borderRight: '2px solid transparent' }
-            : { borderLeft: '2px solid transparent' }),
-        }}
-        onMouseEnter={e => {
-          const el = e.currentTarget as HTMLElement
-          if (isLeft) {
-            el.style.borderRight = '2px solid var(--color-accent)'
-          } else {
-            el.style.borderLeft = '2px solid var(--color-accent)'
-          }
-        }}
-        onMouseLeave={e => {
-          const el = e.currentTarget as HTMLElement
-          if (!draggingRef.current) {
-            if (isLeft) {
-              el.style.borderRight = '2px solid transparent'
-            } else {
-              el.style.borderLeft = '2px solid transparent'
-            }
-          }
-        }}
-      />
+      <ResizeHandle isLeft={isLeft} dragging={dragging} onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} />
       {children}
     </aside>,
     document.body,
