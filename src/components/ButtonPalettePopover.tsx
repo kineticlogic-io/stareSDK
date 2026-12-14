@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, Ref, RefObject, SyntheticEvent } from 'react'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
+import { assignRef } from '../internal/assignRef.js'
 
 /**
- * ButtonPalettePopover — the flyout a `ButtonPalette` button opens beside its toolbar (0.2.15, for
- * OpenStare's map and VANTAGE toolbars, kineticlogic-io/OpenStare#340). Separate from `Popover`
+ * ButtonPalettePopover — the flyout a `ButtonPalette` button opens beside its toolbar. Separate
+ * from `Popover`
  * (menus and pickers hung below a control) on purpose: a toolbar flyout opens to the SIDE of a
  * vertical palette (or above/below a horizontal one), may stay open while the user works on the
  * map, and lives inside the toolbar rather than in a portal.
@@ -179,46 +180,27 @@ const FOCUSABLE =
 
 const stop = (e: SyntheticEvent) => e.stopPropagation()
 
-export function ButtonPalettePopover({
-  open,
-  onClose,
-  trigger,
-  ariaLabel,
-  side = 'right',
-  align = 'start',
-  alignTo,
-  gap = 8,
-  title,
-  width,
-  surface = true,
-  closeOnOutsideClick = true,
-  closeOnEscape = true,
-  autoFocus = false,
-  role = 'dialog',
-  isolatePointer = false,
-  zIndex = 4500,
-  panelRef: panelRefProp,
-  style,
-  children,
-}: ButtonPalettePopoverProps) {
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+type DivRef = RefObject<HTMLDivElement | null>
+
+interface PlaceOptions {
+  side: PaletteSide
+  align: 'start' | 'center' | 'end'
+  gap: number
+  alignTo?: RefObject<HTMLElement | null>
+}
+
+/**
+ * Measures and places the panel (again on viewport resize; the first pass renders it invisible),
+ * then runs its entrance. Only a panel larger than its room scrolls: an overflow on every flyout
+ * would clip anything its content positions outside it.
+ */
+function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, align, gap, alignTo }: PlaceOptions) {
   const [placement, setPlacement] = useState<PalettePlacement | null>(null)
   const [entered, setEntered] = useState(false)
-  // Only a flyout taller (wider) than its room scrolls — an overflow on every flyout would clip
-  // anything its content positions outside it.
   const [scrolls, setScrolls] = useState(false)
-  const pressInsideRef = useRef(false)
-  // Whether focus is inside the flyout — read when it closes, to give focus back to the trigger.
-  const focusInsideRef = useRef(false)
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
-
-  // Measure and place (again on viewport resize). The first pass renders it invisible.
   useLayoutEffect(() => {
     if (!open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a closed flyout drops its placement before paint, so it reopens measured afresh
       setPlacement(null)
       setEntered(false)
       return
@@ -245,7 +227,7 @@ export function ButtonPalettePopover({
     place()
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
-  }, [open, side, align, gap, alignTo])
+  }, [open, side, align, gap, alignTo, wrapRef, panelRef])
 
   // Entrance once placed (opacity + transform only).
   useEffect(() => {
@@ -253,8 +235,19 @@ export function ButtonPalettePopover({
     const raf = requestAnimationFrame(() => setEntered(true))
     return () => cancelAnimationFrame(raf)
   }, [open, placement, entered])
+  return { placement, scrolls, entered }
+}
 
-  // Escape and outside press.
+/**
+ * Escape and a press outside the trigger and panel close it. Returns the flag the panel's own
+ * mousedown handler sets, which also sees presses inside portals its children open.
+ */
+function useDismiss(open: boolean, onClose: () => void, wrapRef: DivRef, closeOnEscape: boolean, closeOnOutsideClick: boolean) {
+  const pressInsideRef = useRef(false)
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
   useEffect(() => {
     if (!open) return
     function onKeyDown(e: KeyboardEvent) {
@@ -277,8 +270,16 @@ export function ButtonPalettePopover({
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('mousedown', onMouseDown)
     }
-  }, [open, closeOnEscape, closeOnOutsideClick])
+  }, [open, closeOnEscape, closeOnOutsideClick, wrapRef])
+  return pressInsideRef
+}
 
+/**
+ * Focus moves in once placed (with `autoFocus`), and back to the trigger when the panel closes
+ * with focus inside. Returns the flag the panel's focus handlers keep.
+ */
+function useFocusReturn(open: boolean, unplaced: boolean, autoFocus: boolean, wrapRef: DivRef, panelRef: DivRef) {
+  const focusInsideRef = useRef(false)
   // Focus back to the trigger when it closes with focus inside (the panel is gone by now, so
   // focus would otherwise fall to the page).
   const wasOpenRef = useRef(open)
@@ -288,46 +289,98 @@ export function ButtonPalettePopover({
       wrapRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
     }
     wasOpenRef.current = open
-  }, [open])
+  }, [open, wrapRef])
 
   // Focus in once placed, when asked.
   useEffect(() => {
-    if (open && placement && autoFocus) panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
-    // Only when it first becomes visible.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, placement === null])
+    if (open && !unplaced && autoFocus) panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+  }, [open, unplaced, autoFocus, panelRef])
+  return focusInsideRef
+}
 
-  const vertical = (placement?.side ?? side) === 'right' || (placement?.side ?? side) === 'left'
-  const currentSide = placement?.side ?? side
+const SURFACE: CSSProperties = {
+  background: 'var(--color-glass-bg)',
+  border: '1px solid var(--color-glass-border)',
+  borderRadius: 6,
+  padding: 'var(--space-xs)',
+}
+
+/** Position, size cap, overflow and entrance state of the panel on `side`. */
+function panelPlacementStyle(side: PaletteSide, placement: PalettePlacement | null, gap: number, scrolls: boolean, entered: boolean): CSSProperties {
+  const vertical = side === 'right' || side === 'left'
   const away = `calc(100% + ${gap}px)`
   const offsetPx = placement?.offset ?? 0
   // A short slide from the trigger's side (compositor-safe).
-  const slide = currentSide === 'right' ? 'translateX(-4px)' : currentSide === 'left' ? 'translateX(4px)' : currentSide === 'bottom' ? 'translateY(-4px)' : 'translateY(4px)'
-
-  const panelStyle: CSSProperties = {
+  const slide = side === 'right' ? 'translateX(-4px)' : side === 'left' ? 'translateX(4px)' : side === 'bottom' ? 'translateY(-4px)' : 'translateY(4px)'
+  return {
     position: 'absolute',
-    ...(currentSide === 'right' ? { left: away } : currentSide === 'left' ? { right: away } : currentSide === 'bottom' ? { top: away } : { bottom: away }),
+    ...(side === 'right' ? { left: away } : side === 'left' ? { right: away } : side === 'bottom' ? { top: away } : { bottom: away }),
     ...(vertical ? { top: offsetPx } : { left: offsetPx }),
     ...(vertical ? { maxHeight: placement?.max } : { maxWidth: placement?.max }),
     overflowY: scrolls && vertical ? 'auto' : undefined,
     overflowX: scrolls && !vertical ? 'auto' : undefined,
-    width,
-    zIndex,
     pointerEvents: 'auto',
     boxSizing: 'border-box',
     fontFamily: 'var(--font-sans)',
-    ...(surface
-      ? {
-          background: 'var(--color-glass-bg)',
-          border: '1px solid var(--color-glass-border)',
-          borderRadius: 6,
-          padding: 'var(--space-xs)',
-        }
-      : null),
     visibility: placement ? 'visible' : 'hidden',
     opacity: entered ? 1 : 0,
     transform: entered ? 'none' : slide,
     transition: 'opacity 150ms ease-out, transform 150ms ease-out',
+  }
+}
+
+function PaletteTitle({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{
+        padding: 'var(--space-xs) var(--space-sm)',
+        marginBottom: 'var(--space-xs)',
+        borderBottom: '1px solid var(--color-glass-border)',
+        color: 'var(--color-accent)',
+        fontSize: 12,
+        fontWeight: 600,
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function ButtonPalettePopover({
+  open,
+  onClose,
+  trigger,
+  ariaLabel,
+  side = 'right',
+  align = 'start',
+  alignTo,
+  gap = 8,
+  title,
+  width,
+  surface = true,
+  closeOnOutsideClick = true,
+  closeOnEscape = true,
+  autoFocus = false,
+  role = 'dialog',
+  isolatePointer = false,
+  zIndex = 4500,
+  panelRef: panelRefProp,
+  style,
+  children,
+}: ButtonPalettePopoverProps) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const { placement, scrolls, entered } = usePlacement(open, wrapRef, panelRef, { side, align, gap, alignTo })
+  const pressInsideRef = useDismiss(open, onClose, wrapRef, closeOnEscape, closeOnOutsideClick)
+  const focusInsideRef = useFocusReturn(open, placement === null, autoFocus, wrapRef, panelRef)
+  const currentSide = placement?.side ?? side
+  const panelStyle: CSSProperties = {
+    ...panelPlacementStyle(currentSide, placement, gap, scrolls, entered),
+    width,
+    zIndex,
+    ...(surface ? SURFACE : null),
     ...style,
   }
 
@@ -338,8 +391,7 @@ export function ButtonPalettePopover({
         <div
           ref={el => {
             panelRef.current = el
-            if (typeof panelRefProp === 'function') panelRefProp(el)
-            else if (panelRefProp) panelRefProp.current = el
+            assignRef(panelRefProp, el)
           }}
           role={role}
           aria-label={ariaLabel}
@@ -364,22 +416,7 @@ export function ButtonPalettePopover({
           onWheel={isolatePointer ? stop : undefined}
           style={panelStyle}
         >
-          {title != null && (
-            <div
-              style={{
-                padding: 'var(--space-xs) var(--space-sm)',
-                marginBottom: 'var(--space-xs)',
-                borderBottom: '1px solid var(--color-glass-border)',
-                color: 'var(--color-accent)',
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {title}
-            </div>
-          )}
+          {title != null && <PaletteTitle>{title}</PaletteTitle>}
           {children}
         </div>
       )}

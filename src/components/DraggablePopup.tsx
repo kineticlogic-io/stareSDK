@@ -13,6 +13,7 @@
 import React, { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { CornerGrip } from '../internal/CornerGrip.js'
+import { assignRef } from '../internal/assignRef.js'
 import { useDraggable, type DragPos } from '../internal/useDraggable.js'
 
 export interface DraggablePopupProps {
@@ -54,17 +55,6 @@ export interface DraggablePopupProps {
 const MIN_W = 240
 const MIN_H = 140
 const VIEWPORT_MARGIN = 12
-
-/**
- * Apply a caller-forwarded `containerRef` (function or object ref) to the portaled container. At
- * module level, so writing `.current` is not mutating a component prop.
- */
-function applyContainerRef(containerRef: DraggablePopupProps['containerRef'], el: HTMLDivElement | null) {
-  if (typeof containerRef === 'function') containerRef(el)
-  else if (containerRef && typeof containerRef === 'object') {
-    containerRef.current = el
-  }
-}
 
 /** Read a persisted resize size for `storageKey`, clamped to sane bounds. */
 function loadPersistedSize(storageKey: string): { w: number; h: number } | null {
@@ -218,7 +208,7 @@ export function DraggablePopup({
   const localRef = useRef<HTMLDivElement | null>(null)
   const setRefs = (el: HTMLDivElement | null) => {
     localRef.current = el
-    applyContainerRef(containerRef, el)
+    assignRef(containerRef, el)
   }
 
   const { size, onGripPointerDown } = useResize(storageKey, localRef)

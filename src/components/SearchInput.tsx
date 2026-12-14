@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent, Ref } from 'react'
 import { TbSearch, TbX } from 'react-icons/tb'
 import { Input } from './Input.js'
+import { assignRef } from '../internal/assignRef.js'
 
 /**
  * SearchInput — the shared search field.
@@ -165,8 +166,7 @@ export function SearchInput({
       <Input
         ref={(el) => {
           inputRef.current = el
-          if (typeof ref === 'function') ref(el)
-          else if (ref) ref.current = el
+          assignRef(ref, el)
         }}
         type="search"
         id={id}
