@@ -1,11 +1,10 @@
-import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
+import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TbArrowDown, TbArrowUp, TbSelector } from 'react-icons/tb'
 import { cellText } from '../internal/cellText.js'
 
 /**
- * DataTable — shared, compact data table (stareSDK, requested for OpenTrack's source, field,
- * schema, registry and track lists; operator-approved 2026-09-25).
+ * DataTable — shared, compact data table.
  *
  * Table chrome follows the neutral-table HARD RULE (CLAUDE.md "Tables — neutral, not branded"):
  * the header row is distinguished by weight, uppercase + `letter-spacing: 0.08em` and a bottom
@@ -14,7 +13,7 @@ import { cellText } from '../internal/cellText.js'
  * interactive affordances it is reserved for: the selected row's `--brand-subtle` wash and the
  * keyboard focus ring.
  *
- * Dense by default (operator direction: "tight, no oversized components"): 28px rows, 12px text,
+ * Dense by default: 28px rows, 12px text,
  * `sm` spacing. `density="comfortable"` gives 34px rows for the few read-mostly lists that want
  * air.
  *
@@ -262,37 +261,142 @@ interface ResizeDrag {
   width: number
 }
 
-export function DataTable<T>({
-  columns,
-  rows,
-  rowKey,
-  onRowClick,
-  selectedKey,
-  sort: controlledSort,
-  onSortChange,
-  defaultSort = null,
-  empty = 'No rows',
-  maxHeight,
-  density = 'compact',
-  virtualizeAbove = 200,
-  manualSort = false,
-  pinFirstColumn = false,
-  onColumnResize,
-  onRowDoubleClick,
-  onRowContextMenu,
-  headerDividers = false,
-  onColumnReorder,
-  selection,
-  'aria-label': ariaLabel,
-  style,
-}: DataTableProps<T>) {
-  const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort)
-  const sort = controlledSort !== undefined ? controlledSort : ownSort
-  const [scrollTop, setScrollTop] = useState(0)
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const rowHeight = ROW_HEIGHT[density]
+const clampWidth = (w: number) => Math.max(DATA_TABLE_MIN_COLUMN_WIDTH, Math.round(w))
+
+/** Column resizing by pointer drag on a header's handle, or by arrow keys while it has focus. */
+function useColumnResize<T>(onColumnResize?: (key: string, width: number) => void) {
   // Live width of the column being dragged; the committed width comes back through `columns`.
   const [drag, setDrag] = useState<ResizeDrag | null>(null)
+
+  const widthOf = (c: DataTableColumn<T>) => (drag?.key === c.key ? drag.width : c.width)
+
+  const startResize = (e: PointerEvent<HTMLDivElement>, c: DataTableColumn<T>) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    const th = e.currentTarget.parentElement
+    const measured = th ? th.getBoundingClientRect().width : 0
+    const startWidth = typeof c.width === 'number' ? c.width : measured || FALLBACK_COLUMN_WIDTH
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    setDrag({ key: c.key, startX: e.clientX, startWidth, width: startWidth })
+  }
+
+  const moveResize = (e: PointerEvent<HTMLDivElement>, key: string) => {
+    if (!drag || drag.key !== key) return
+    const width = clampWidth(drag.startWidth + e.clientX - drag.startX)
+    if (width !== drag.width) setDrag({ ...drag, width })
+  }
+
+  const endResize = (e: PointerEvent<HTMLDivElement>, key: string) => {
+    if (!drag || drag.key !== key) return
+    e.currentTarget.releasePointerCapture?.(e.pointerId)
+    const width = clampWidth(drag.startWidth + e.clientX - drag.startX)
+    setDrag(null)
+    onColumnResize?.(key, width)
+  }
+
+  const keyResize = (e: KeyboardEvent<HTMLDivElement>, c: DataTableColumn<T>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const th = e.currentTarget.parentElement
+    const current = typeof c.width === 'number' ? c.width : (th?.getBoundingClientRect().width || FALLBACK_COLUMN_WIDTH)
+    onColumnResize?.(c.key, clampWidth(current + (e.key === 'ArrowRight' ? RESIZE_KEY_STEP : -RESIZE_KEY_STEP)))
+  }
+
+  return { drag, cancel: () => setDrag(null), widthOf, startResize, moveResize, endResize, keyResize }
+}
+
+type ColumnResize<T> = ReturnType<typeof useColumnResize<T>>
+
+/** Column reordering: dragging a header onto another, or Alt+Shift+Arrow on a focused header. */
+function useColumnReorder<T>(
+  columns: DataTableColumn<T>[],
+  firstMovable: number,
+  onColumnReorder?: (key: string, toIndex: number) => void,
+) {
+  // The header being dragged, and where it would land.
+  const [moving, setMoving] = useState<string | null>(null)
+  const [dropAt, setDropAt] = useState<{ key: string; side: 'before' | 'after' } | null>(null)
+
+  const canMove = (c: DataTableColumn<T>, ci: number) =>
+    !!onColumnReorder && ci >= firstMovable && c.reorderable !== false
+
+  /** Report a move of `key` to land before (`side: before`) or after the column at `targetIndex`. */
+  const moveColumn = (key: string, targetIndex: number, side: 'before' | 'after') => {
+    const from = columns.findIndex((c) => c.key === key)
+    if (from < 0) return
+    let to = side === 'after' ? targetIndex + 1 : targetIndex
+    if (from < to) to -= 1
+    to = Math.max(firstMovable, Math.min(columns.length - 1, to))
+    if (to !== from) onColumnReorder?.(key, to)
+  }
+
+  const dropSide = (e: DragEvent<HTMLTableCellElement>): 'before' | 'after' => {
+    const r = e.currentTarget.getBoundingClientRect()
+    return e.clientX < r.left + r.width / 2 ? 'before' : 'after'
+  }
+
+  const reset = () => {
+    setMoving(null)
+    setDropAt(null)
+  }
+
+  /** The drag-and-drop and key handlers for the header of column `c` at index `ci`. */
+  const handlersFor = (c: DataTableColumn<T>, ci: number) => {
+    const movable = canMove(c, ci)
+    const target = moving !== null && ci >= firstMovable
+    return {
+      onDragStart: movable
+        ? (e: DragEvent<HTMLTableCellElement>) => {
+            e.dataTransfer.effectAllowed = 'move'
+            e.dataTransfer.setData('text/plain', c.key)
+            setMoving(c.key)
+          }
+        : undefined,
+      onDragOver: target
+        ? (e: DragEvent<HTMLTableCellElement>) => {
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'move'
+            const side = dropSide(e)
+            if (dropAt?.key !== c.key || dropAt.side !== side) setDropAt({ key: c.key, side })
+          }
+        : undefined,
+      onDrop: target
+        ? (e: DragEvent<HTMLTableCellElement>) => {
+            e.preventDefault()
+            if (moving !== null) moveColumn(moving, ci, dropSide(e))
+            reset()
+          }
+        : undefined,
+      onDragEnd: movable ? reset : undefined,
+      onKeyDown: onColumnReorder
+        ? (e: KeyboardEvent<HTMLTableCellElement>) => {
+            if (!e.altKey || !e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !movable) return
+            e.preventDefault()
+            const to = ci + (e.key === 'ArrowRight' ? 1 : -1)
+            if (to < firstMovable || to >= columns.length) return
+            onColumnReorder(c.key, to)
+          }
+        : undefined,
+    }
+  }
+
+  /** Which edge of column `key` shows the drop marker, if any. */
+  const markerOf = (key: string) => (dropAt?.key === key && moving !== null && moving !== key ? dropAt.side : null)
+
+  return { moving, canMove, handlersFor, markerOf }
+}
+
+type ColumnReorder<T> = ReturnType<typeof useColumnReorder<T>>
+
+/** Sorting, uncontrolled unless `sort` is passed; `manualSort` leaves the row order alone. */
+function useTableSort<T>(
+  rows: T[],
+  columns: DataTableColumn<T>[],
+  { sort: controlledSort, onSortChange, defaultSort = null, manualSort = false }: Pick<DataTableProps<T>, 'sort' | 'onSortChange' | 'defaultSort' | 'manualSort'>,
+) {
+  const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort)
+  const sort = controlledSort !== undefined ? controlledSort : ownSort
 
   const canSort = useCallback(
     (c: DataTableColumn<T>) => c.sortable ?? (manualSort || !!c.sortValue),
@@ -319,109 +423,293 @@ export function DataTable<T>({
     [sort, controlledSort, onSortChange],
   )
 
-  const resizable = !!onColumnResize
-  const horizontal = pinFirstColumn || resizable
-  const widthOf = (c: DataTableColumn<T>) => (drag?.key === c.key ? drag.width : c.width)
-  // The selection column sits left of everything, so a pinned first column starts after it.
-  const selectionWidth = selection ? DATA_TABLE_SELECTION_COLUMN_WIDTH : 0
-  const totalColumns = columns.length + (selection ? 1 : 0)
-  const minTableWidth = horizontal
-    ? columns.reduce((sum, c) => {
-        const w = widthOf(c)
-        return sum + (typeof w === 'number' ? w : FALLBACK_COLUMN_WIDTH)
-      }, selectionWidth)
-    : undefined
+  return { sort, sorted, canSort, toggleSort }
+}
 
-  // The header checkbox's indeterminate state can only be set on the element.
-  const headerBoxRef = useRef<HTMLInputElement>(null)
+const modifiersOf = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): DataTableClickModifiers => ({
+  shiftKey: e.shiftKey,
+  ctrlKey: e.ctrlKey,
+  metaKey: e.metaKey,
+})
+
+/** The selected row's wash, layered over an opaque cell so it still reads on a sticky cell. */
+const selectedWash = (selected: boolean) =>
+  selected ? 'linear-gradient(var(--brand-subtle), var(--brand-subtle))' : undefined
+
+function SelectAllHeader<T>({ selection }: { selection: DataTableRowSelection<T> }) {
+  // The indeterminate state can only be set on the element.
+  const boxRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (headerBoxRef.current) headerBoxRef.current.indeterminate = selection?.header === 'some'
-  }, [selection?.header])
+    if (boxRef.current) boxRef.current.indeterminate = selection.header === 'some'
+  }, [selection.header])
+  return (
+    <th
+      scope="col"
+      style={{ ...TH_STYLE, left: 0, zIndex: 4, padding: 0, textAlign: 'center', width: DATA_TABLE_SELECTION_COLUMN_WIDTH }}
+    >
+      <input
+        ref={boxRef}
+        type="checkbox"
+        className="ui-data-table__select"
+        aria-label={selection.headerLabel ?? 'Select all rows'}
+        aria-checked={selection.header === 'some' ? 'mixed' : selection.header === 'all'}
+        checked={selection.header === 'all'}
+        disabled={selection.disabled}
+        readOnly
+        onClick={(e: MouseEvent<HTMLInputElement>) => {
+          e.preventDefault()
+          selection.onToggleAll()
+        }}
+      />
+    </th>
+  )
+}
 
-  const startResize = (e: PointerEvent<HTMLDivElement>, c: DataTableColumn<T>) => {
-    if (e.button !== 0) return
-    e.preventDefault()
-    e.stopPropagation()
-    const th = e.currentTarget.parentElement
-    const measured = th ? th.getBoundingClientRect().width : 0
-    const startWidth = typeof c.width === 'number' ? c.width : measured || FALLBACK_COLUMN_WIDTH
-    e.currentTarget.setPointerCapture?.(e.pointerId)
-    setDrag({ key: c.key, startX: e.clientX, startWidth, width: startWidth })
-  }
+function SortButton({ header, direction, onClick }: { header: ReactNode; direction: SortDirection | null; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ui-data-table__sort"
+      onClick={onClick}
+      style={{
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        color: direction ? 'var(--color-text-primary)' : 'inherit',
+      }}
+    >
+      {header}
+      {direction === 'asc' ? (
+        <TbArrowUp size={12} aria-hidden />
+      ) : direction === 'desc' ? (
+        <TbArrowDown size={12} aria-hidden />
+      ) : (
+        <TbSelector size={12} aria-hidden style={{ opacity: 0.5 }} />
+      )}
+    </button>
+  )
+}
 
-  const moveResize = (e: PointerEvent<HTMLDivElement>, key: string) => {
-    if (!drag || drag.key !== key) return
-    const width = Math.max(DATA_TABLE_MIN_COLUMN_WIDTH, Math.round(drag.startWidth + e.clientX - drag.startX))
-    if (width !== drag.width) setDrag({ ...drag, width })
-  }
+function ResizeHandle<T>({ column: c, resize }: { column: DataTableColumn<T>; resize: ColumnResize<T> }) {
+  const width = resize.widthOf(c)
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={`Resize ${c.header}`}
+      aria-valuemin={DATA_TABLE_MIN_COLUMN_WIDTH}
+      aria-valuenow={typeof width === 'number' ? width : undefined}
+      tabIndex={0}
+      className={`ui-data-table__resize${resize.drag?.key === c.key ? ' ui-data-table__resize--active' : ''}`}
+      onPointerDown={(e) => resize.startResize(e, c)}
+      onPointerMove={(e) => resize.moveResize(e, c.key)}
+      onPointerUp={(e) => resize.endResize(e, c.key)}
+      onPointerCancel={resize.cancel}
+      onClick={(e) => e.stopPropagation()}
+      draggable={false}
+      onDragStart={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        resize.keyResize(e, c)
+      }}
+      style={RESIZE_HANDLE_STYLE}
+    />
+  )
+}
 
-  const endResize = (e: PointerEvent<HTMLDivElement>, key: string) => {
-    if (!drag || drag.key !== key) return
-    e.currentTarget.releasePointerCapture?.(e.pointerId)
-    const width = Math.max(DATA_TABLE_MIN_COLUMN_WIDTH, Math.round(drag.startWidth + e.clientX - drag.startX))
-    setDrag(null)
-    onColumnResize?.(key, width)
-  }
+/** What every header and body cell needs to know about the table as a whole. */
+interface TableView<T> {
+  columns: DataTableColumn<T>[]
+  pinFirstColumn: boolean
+  selectionWidth: number
+  headerDividers: boolean
+  sort: DataTableSort | null
+  canSort: (c: DataTableColumn<T>) => boolean
+  toggleSort: (key: string) => void
+  resize: ColumnResize<T> | null
+  reorder: ColumnReorder<T>
+}
 
-  const keyResize = (e: KeyboardEvent<HTMLDivElement>, c: DataTableColumn<T>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-    e.preventDefault()
-    const th = e.currentTarget.parentElement
-    const current = typeof c.width === 'number' ? c.width : (th?.getBoundingClientRect().width || FALLBACK_COLUMN_WIDTH)
-    const step = e.key === 'ArrowRight' ? RESIZE_KEY_STEP : -RESIZE_KEY_STEP
-    onColumnResize?.(c.key, Math.max(DATA_TABLE_MIN_COLUMN_WIDTH, Math.round(current + step)))
-  }
+function HeaderCell<T>({ view, column: c, index: ci }: { view: TableView<T>; column: DataTableColumn<T>; index: number }) {
+  const { sort, reorder } = view
+  const direction = sort?.key === c.key ? sort.direction : null
+  const sortable = view.canSort(c)
+  const pinned = view.pinFirstColumn && ci === 0
+  const movable = reorder.canMove(c, ci)
+  const marked = reorder.markerOf(c.key)
+  return (
+    <th
+      scope="col"
+      aria-sort={sortable ? (direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none') : undefined}
+      title={!sortable && c.sortDisabledReason ? c.sortDisabledReason : undefined}
+      draggable={movable || undefined}
+      tabIndex={movable && !sortable ? 0 : undefined}
+      {...reorder.handlersFor(c, ci)}
+      style={{
+        ...TH_STYLE,
+        textAlign: c.align ?? 'left',
+        ...(view.headerDividers && ci < view.columns.length - 1 ? { borderRight: '1px solid var(--color-glass-border)' } : null),
+        ...(pinned ? { left: view.selectionWidth, zIndex: 3, borderRight: '1px solid var(--color-glass-border)' } : null),
+        ...(movable ? { cursor: 'grab' } : null),
+        ...(reorder.moving === c.key ? { opacity: 0.5 } : null),
+        ...(marked ? { boxShadow: `inset ${marked === 'before' ? 2 : -2}px 0 0 var(--color-accent)` } : null),
+      }}
+    >
+      {sortable ? <SortButton header={c.header} direction={direction} onClick={() => view.toggleSort(c.key)} /> : c.header}
+      {view.resize && <ResizeHandle column={c} resize={view.resize} />}
+    </th>
+  )
+}
 
-  // Column reordering: the header being dragged, and where it would land.
-  const [moving, setMoving] = useState<string | null>(null)
-  const [dropAt, setDropAt] = useState<{ key: string; side: 'before' | 'after' } | null>(null)
-  const firstMovable = pinFirstColumn ? 1 : 0
-  const canMove = (c: DataTableColumn<T>, ci: number) =>
-    !!onColumnReorder && ci >= firstMovable && c.reorderable !== false
+function SelectCell<T>({ row, selected, selection }: { row: T; selected: boolean; selection: DataTableRowSelection<T> }) {
+  return (
+    <td
+      className="ui-data-table__pinned"
+      style={{
+        ...TD_STYLE,
+        maxWidth: undefined,
+        padding: 0,
+        textAlign: 'center',
+        position: 'sticky',
+        left: 0,
+        zIndex: 1,
+        backgroundColor: 'var(--color-bg-secondary)',
+        backgroundImage: selectedWash(selected),
+      }}
+      // A box click toggles the selection only — never the row's own click.
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+    >
+      <input
+        type="checkbox"
+        className="ui-data-table__select"
+        aria-label={selection.rowLabel ? selection.rowLabel(row) : 'Select row'}
+        checked={selection.isSelected(row)}
+        disabled={selection.disabled}
+        readOnly
+        onClick={(e: MouseEvent<HTMLInputElement>) => {
+          e.preventDefault()
+          e.stopPropagation()
+          selection.onToggle(row, modifiersOf(e))
+        }}
+      />
+    </td>
+  )
+}
 
-  /** Report a move of `key` to land before (`side: before`) or after the column at `targetIndex`. */
-  const moveColumn = (key: string, targetIndex: number, side: 'before' | 'after') => {
-    const from = columns.findIndex((c) => c.key === key)
-    if (from < 0) return
-    let to = side === 'after' ? targetIndex + 1 : targetIndex
-    if (from < to) to -= 1
-    to = Math.max(firstMovable, Math.min(columns.length - 1, to))
-    if (to !== from) onColumnReorder?.(key, to)
-  }
+function BodyCell<T>({ view, column: c, index: ci, row, selected }: { view: TableView<T>; column: DataTableColumn<T>; index: number; row: T; selected: boolean }) {
+  const pinned = view.pinFirstColumn && ci === 0
+  return (
+    <td
+      className={pinned ? 'ui-data-table__pinned' : undefined}
+      style={{
+        ...TD_STYLE,
+        textAlign: c.align ?? 'left',
+        fontFamily: c.mono ? 'var(--font-mono)' : undefined,
+        ...(pinned
+          ? {
+              position: 'sticky' as const,
+              left: view.selectionWidth,
+              zIndex: 1,
+              // Opaque so sideways-scrolled cells pass under it.
+              backgroundColor: 'var(--color-bg-secondary)',
+              backgroundImage: selectedWash(selected),
+              borderRight: '1px solid var(--color-glass-border)',
+            }
+          : null),
+      }}
+    >
+      {c.render ? c.render(row) : defaultCell(row, c.key)}
+    </td>
+  )
+}
 
-  const dropSide = (e: DragEvent<HTMLTableCellElement>): 'before' | 'after' => {
-    const r = e.currentTarget.getBoundingClientRect()
-    return e.clientX < r.left + r.width / 2 ? 'before' : 'after'
-  }
+interface BodyRowProps<T> {
+  view: TableView<T>
+  row: T
+  index: number
+  rowKey: string
+  rowHeight: number
+  selectedKey?: string | null
+  selection?: DataTableRowSelection<T>
+  onRowClick?: (row: T, modifiers: DataTableClickModifiers) => void
+  onRowDoubleClick?: (row: T) => void
+  onRowContextMenu?: (row: T, event: DataTableRowContextMenuEvent) => void
+  onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>, row: T, index: number) => void
+}
 
-  const keyMove = (e: KeyboardEvent<HTMLTableCellElement>, c: DataTableColumn<T>, ci: number) => {
-    if (!e.altKey || !e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !canMove(c, ci)) return
-    e.preventDefault()
-    const to = ci + (e.key === 'ArrowRight' ? 1 : -1)
-    if (to < firstMovable || to >= columns.length) return
-    onColumnReorder?.(c.key, to)
-  }
+function BodyRow<T>({ view, row, index, rowKey, rowHeight, selectedKey, selection, onRowClick, onRowDoubleClick, onRowContextMenu, onKeyDown }: BodyRowProps<T>) {
+  const inSelection = selection ? selection.isSelected(row) : false
+  const selected = (selectedKey != null && rowKey === selectedKey) || inSelection
+  const interactive = !!onRowClick
+  const focusable = interactive || !!onRowContextMenu
+  return (
+    <tr
+      data-row-index={index}
+      aria-rowindex={index + 2}
+      aria-selected={interactive ? selected : undefined}
+      tabIndex={focusable ? 0 : undefined}
+      className={interactive ? 'ui-data-table__row--interactive' : undefined}
+      onClick={interactive ? (e) => onRowClick(row, modifiersOf(e)) : undefined}
+      onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
+      onKeyDown={focusable ? (e) => onKeyDown(e, row, index) : undefined}
+      onContextMenu={
+        onRowContextMenu
+          ? (e) => {
+              e.preventDefault()
+              onRowContextMenu(row, { x: e.clientX, y: e.clientY, source: 'pointer' })
+            }
+          : undefined
+      }
+      style={{
+        height: rowHeight,
+        cursor: interactive ? 'pointer' : undefined,
+        background: selected ? 'var(--brand-subtle)' : undefined,
+      }}
+    >
+      {selection && <SelectCell row={row} selected={selected} selection={selection} />}
+      {view.columns.map((c, ci) => (
+        <BodyCell key={c.key} view={view} column={c} index={ci} row={row} selected={selected} />
+      ))}
+    </tr>
+  )
+}
 
+/** A spacer row standing in for `count` rows that are scrolled out of view. */
+function SpacerRow({ count, rowHeight, colSpan }: { count: number; rowHeight: number; colSpan: number }) {
+  if (count <= 0) return null
+  return (
+    <tr aria-hidden style={{ height: count * rowHeight }}>
+      <td colSpan={colSpan} style={{ padding: 0, border: 'none' }} />
+    </tr>
+  )
+}
+
+/** The window of rows to render: all of them, or only those in view when virtualised. */
+function useRowWindow(count: number, rowHeight: number, maxHeight: number | string | undefined, virtualizeAbove: number) {
+  const [scrollTop, setScrollTop] = useState(0)
   const viewport = typeof maxHeight === 'number' ? maxHeight : 600
-  const virtual = maxHeight !== undefined && sorted.length > virtualizeAbove
+  const virtual = maxHeight !== undefined && count > virtualizeAbove
   const first = virtual ? Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN) : 0
-  const last = virtual
-    ? Math.min(sorted.length, Math.ceil((scrollTop + viewport) / rowHeight) + OVERSCAN)
-    : sorted.length
-  const visible = sorted.slice(first, last)
+  const last = virtual ? Math.min(count, Math.ceil((scrollTop + viewport) / rowHeight) + OVERSCAN) : count
+  return { virtual, first, last, setScrollTop }
+}
 
+/** Keyboard on a focused row: activate, move between rows, or open its context menu. */
+function useRowKeys<T>(
+  scrollRef: RefObject<HTMLDivElement | null>,
+  count: number,
+  onRowClick?: (row: T, modifiers: DataTableClickModifiers) => void,
+  onRowContextMenu?: (row: T, event: DataTableRowContextMenuEvent) => void,
+) {
   const focusRow = (index: number) => {
-    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-row-index="${index}"]`)
-    el?.focus()
+    scrollRef.current?.querySelector<HTMLElement>(`[data-row-index="${index}"]`)?.focus()
   }
-
-  const modifiersOf = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): DataTableClickModifiers => ({
-    shiftKey: e.shiftKey,
-    ctrlKey: e.ctrlKey,
-    metaKey: e.metaKey,
-  })
-
-  const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: T, index: number) => {
+  return (e: KeyboardEvent<HTMLTableRowElement>, row: T, index: number) => {
     if (e.target !== e.currentTarget) return
     if (onRowContextMenu && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
       e.preventDefault()
@@ -432,13 +720,43 @@ export function DataTable<T>({
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       onRowClick?.(row, modifiersOf(e))
-    } else if (e.key === 'ArrowDown' && index + 1 < sorted.length) {
+    } else if (e.key === 'ArrowDown' && index + 1 < count) {
       e.preventDefault()
       focusRow(index + 1)
     } else if (e.key === 'ArrowUp' && index > 0) {
       e.preventDefault()
       focusRow(index - 1)
     }
+  }
+}
+
+export function DataTable<T>(props: DataTableProps<T>) {
+  const {
+    columns, rows, rowKey, onRowClick, selectedKey, empty = 'No rows', maxHeight, density = 'compact',
+    virtualizeAbove = 200, pinFirstColumn = false, onColumnResize, onRowDoubleClick, onRowContextMenu,
+    headerDividers = false, onColumnReorder, selection, 'aria-label': ariaLabel, style,
+  } = props
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const rowHeight = ROW_HEIGHT[density]
+  const { sort, sorted, canSort, toggleSort } = useTableSort(rows, columns, props)
+  const resize = useColumnResize<T>(onColumnResize)
+  const reorder = useColumnReorder(columns, pinFirstColumn ? 1 : 0, onColumnReorder)
+  const { virtual, first, last, setScrollTop } = useRowWindow(sorted.length, rowHeight, maxHeight, virtualizeAbove)
+  const onRowKey = useRowKeys(scrollRef, sorted.length, onRowClick, onRowContextMenu)
+
+  const horizontal = pinFirstColumn || !!onColumnResize
+  // The selection column sits left of everything, so a pinned first column starts after it.
+  const selectionWidth = selection ? DATA_TABLE_SELECTION_COLUMN_WIDTH : 0
+  const totalColumns = columns.length + (selection ? 1 : 0)
+  const minTableWidth = horizontal
+    ? columns.reduce((sum, c) => {
+        const w = resize.widthOf(c)
+        return sum + (typeof w === 'number' ? w : FALLBACK_COLUMN_WIDTH)
+      }, selectionWidth)
+    : undefined
+  const view: TableView<T> = {
+    columns, pinFirstColumn, selectionWidth, headerDividers, sort, canSort, toggleSort,
+    resize: onColumnResize ? resize : null, reorder,
   }
 
   return (
@@ -458,172 +776,20 @@ export function DataTable<T>({
       <table
         aria-label={ariaLabel}
         aria-rowcount={sorted.length + 1}
-        style={{
-          width: '100%',
-          minWidth: minTableWidth,
-          borderCollapse: 'separate',
-          borderSpacing: 0,
-          tableLayout: 'fixed',
-        }}
+        style={{ width: '100%', minWidth: minTableWidth, borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed' }}
       >
         <colgroup>
           {selection && <col style={{ width: DATA_TABLE_SELECTION_COLUMN_WIDTH }} />}
           {columns.map((c) => (
-            <col key={c.key} style={{ width: widthOf(c) }} />
+            <col key={c.key} style={{ width: resize.widthOf(c) }} />
           ))}
         </colgroup>
         <thead>
           <tr>
-            {selection && (
-              <th
-                scope="col"
-                style={{
-                  ...TH_STYLE,
-                  left: 0,
-                  zIndex: 4,
-                  padding: 0,
-                  textAlign: 'center',
-                  width: DATA_TABLE_SELECTION_COLUMN_WIDTH,
-                }}
-              >
-                <input
-                  ref={headerBoxRef}
-                  type="checkbox"
-                  className="ui-data-table__select"
-                  aria-label={selection.headerLabel ?? 'Select all rows'}
-                  aria-checked={selection.header === 'some' ? 'mixed' : selection.header === 'all'}
-                  checked={selection.header === 'all'}
-                  disabled={selection.disabled}
-                  readOnly
-                  onClick={(e: MouseEvent<HTMLInputElement>) => {
-                    e.preventDefault()
-                    selection.onToggleAll()
-                  }}
-                />
-              </th>
-            )}
-            {columns.map((c, ci) => {
-              const active = sort?.key === c.key
-              const ariaSort = active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
-              const sortable = canSort(c)
-              const pinned = pinFirstColumn && ci === 0
-              const width = widthOf(c)
-              const movable = canMove(c, ci)
-              const marked = dropAt?.key === c.key && moving !== null && moving !== c.key ? dropAt.side : null
-              return (
-                <th
-                  key={c.key}
-                  scope="col"
-                  aria-sort={sortable ? ariaSort : undefined}
-                  title={!sortable && c.sortDisabledReason ? c.sortDisabledReason : undefined}
-                  draggable={movable || undefined}
-                  tabIndex={movable && !sortable ? 0 : undefined}
-                  onDragStart={
-                    movable
-                      ? (e) => {
-                          e.dataTransfer.effectAllowed = 'move'
-                          e.dataTransfer.setData('text/plain', c.key)
-                          setMoving(c.key)
-                        }
-                      : undefined
-                  }
-                  onDragOver={
-                    moving !== null && ci >= firstMovable
-                      ? (e) => {
-                          e.preventDefault()
-                          e.dataTransfer.dropEffect = 'move'
-                          const side = dropSide(e)
-                          if (dropAt?.key !== c.key || dropAt.side !== side) setDropAt({ key: c.key, side })
-                        }
-                      : undefined
-                  }
-                  onDrop={
-                    moving !== null && ci >= firstMovable
-                      ? (e) => {
-                          e.preventDefault()
-                          moveColumn(moving, ci, dropSide(e))
-                          setMoving(null)
-                          setDropAt(null)
-                        }
-                      : undefined
-                  }
-                  onDragEnd={
-                    movable
-                      ? () => {
-                          setMoving(null)
-                          setDropAt(null)
-                        }
-                      : undefined
-                  }
-                  onKeyDown={onColumnReorder ? (e) => keyMove(e, c, ci) : undefined}
-                  style={{
-                    ...TH_STYLE,
-                    textAlign: c.align ?? 'left',
-                    ...(headerDividers && ci < columns.length - 1
-                      ? { borderRight: '1px solid var(--color-glass-border)' }
-                      : null),
-                    ...(pinned
-                      ? { left: selectionWidth, zIndex: 3, borderRight: '1px solid var(--color-glass-border)' }
-                      : null),
-                    ...(movable ? { cursor: 'grab' } : null),
-                    ...(moving === c.key ? { opacity: 0.5 } : null),
-                    ...(marked
-                      ? { boxShadow: `inset ${marked === 'before' ? 2 : -2}px 0 0 var(--color-accent)` }
-                      : null),
-                  }}
-                >
-                  {sortable ? (
-                    <button
-                      type="button"
-                      className="ui-data-table__sort"
-                      onClick={() => toggleSort(c.key)}
-                      style={{
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        color: active ? 'var(--color-text-primary)' : 'inherit',
-                      }}
-                    >
-                      {c.header}
-                      {active ? (
-                        sort.direction === 'asc' ? <TbArrowUp size={12} aria-hidden /> : <TbArrowDown size={12} aria-hidden />
-                      ) : (
-                        <TbSelector size={12} aria-hidden style={{ opacity: 0.5 }} />
-                      )}
-                    </button>
-                  ) : (
-                    c.header
-                  )}
-                  {resizable && (
-                    <div
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label={`Resize ${c.header}`}
-                      aria-valuemin={DATA_TABLE_MIN_COLUMN_WIDTH}
-                      aria-valuenow={typeof width === 'number' ? width : undefined}
-                      tabIndex={0}
-                      className={`ui-data-table__resize${drag?.key === c.key ? ' ui-data-table__resize--active' : ''}`}
-                      onPointerDown={(e) => startResize(e, c)}
-                      onPointerMove={(e) => moveResize(e, c.key)}
-                      onPointerUp={(e) => endResize(e, c.key)}
-                      onPointerCancel={() => setDrag(null)}
-                      onClick={(e) => e.stopPropagation()}
-                      draggable={false}
-                      onDragStart={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                      }}
-                      onKeyDown={(e) => {
-                        e.stopPropagation()
-                        keyResize(e, c)
-                      }}
-                      style={RESIZE_HANDLE_STYLE}
-                    />
-                  )}
-                </th>
-              )
-            })}
+            {selection && <SelectAllHeader selection={selection} />}
+            {columns.map((c, ci) => (
+              <HeaderCell key={c.key} view={view} column={c} index={ci} />
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -638,113 +804,27 @@ export function DataTable<T>({
             </tr>
           ) : (
             <>
-              {virtual && first > 0 && (
-                <tr aria-hidden style={{ height: first * rowHeight }}>
-                  <td colSpan={totalColumns} style={{ padding: 0, border: 'none' }} />
-                </tr>
-              )}
-              {visible.map((row, i) => {
-                const index = first + i
+              {virtual && <SpacerRow count={first} rowHeight={rowHeight} colSpan={totalColumns} />}
+              {sorted.slice(first, last).map((row, i) => {
                 const key = rowKey(row)
-                const inSelection = selection ? selection.isSelected(row) : false
-                const selected = (selectedKey != null && key === selectedKey) || inSelection
-                const interactive = !!onRowClick
-                const focusable = interactive || !!onRowContextMenu
                 return (
-                  <tr
+                  <BodyRow
                     key={key}
-                    data-row-index={index}
-                    aria-rowindex={index + 2}
-                    aria-selected={interactive ? selected : undefined}
-                    tabIndex={focusable ? 0 : undefined}
-                    className={interactive ? 'ui-data-table__row--interactive' : undefined}
-                    onClick={interactive ? (e) => onRowClick(row, modifiersOf(e)) : undefined}
-                    onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
-                    onKeyDown={focusable ? (e) => onRowKey(e, row, index) : undefined}
-                    onContextMenu={
-                      onRowContextMenu
-                        ? (e) => {
-                            e.preventDefault()
-                            onRowContextMenu(row, { x: e.clientX, y: e.clientY, source: 'pointer' })
-                          }
-                        : undefined
-                    }
-                    style={{
-                      height: rowHeight,
-                      cursor: interactive ? 'pointer' : undefined,
-                      background: selected ? 'var(--brand-subtle)' : undefined,
-                    }}
-                  >
-                    {selection && (
-                      <td
-                        className="ui-data-table__pinned"
-                        style={{
-                          ...TD_STYLE,
-                          maxWidth: undefined,
-                          padding: 0,
-                          textAlign: 'center',
-                          position: 'sticky',
-                          left: 0,
-                          zIndex: 1,
-                          backgroundColor: 'var(--color-bg-secondary)',
-                          backgroundImage: selected
-                            ? 'linear-gradient(var(--brand-subtle), var(--brand-subtle))'
-                            : undefined,
-                        }}
-                        // A box click toggles the selection only — never the row's own click.
-                        onClick={(e) => e.stopPropagation()}
-                        onDoubleClick={(e) => e.stopPropagation()}
-                      >
-                        <input
-                          type="checkbox"
-                          className="ui-data-table__select"
-                          aria-label={selection.rowLabel ? selection.rowLabel(row) : 'Select row'}
-                          checked={inSelection}
-                          disabled={selection.disabled}
-                          readOnly
-                          onClick={(e: MouseEvent<HTMLInputElement>) => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            selection.onToggle(row, modifiersOf(e))
-                          }}
-                        />
-                      </td>
-                    )}
-                    {columns.map((c, ci) => (
-                      <td
-                        key={c.key}
-                        className={pinFirstColumn && ci === 0 ? 'ui-data-table__pinned' : undefined}
-                        style={{
-                          ...TD_STYLE,
-                          textAlign: c.align ?? 'left',
-                          fontFamily: c.mono ? 'var(--font-mono)' : undefined,
-                          ...(pinFirstColumn && ci === 0
-                            ? {
-                                position: 'sticky' as const,
-                                left: selectionWidth,
-                                zIndex: 1,
-                                // Opaque so sideways-scrolled cells pass under it; the selected
-                                // row's wash is layered on top so selection still reads.
-                                backgroundColor: 'var(--color-bg-secondary)',
-                                backgroundImage: selected
-                                  ? 'linear-gradient(var(--brand-subtle), var(--brand-subtle))'
-                                  : undefined,
-                                borderRight: '1px solid var(--color-glass-border)',
-                              }
-                            : null),
-                        }}
-                      >
-                        {c.render ? c.render(row) : defaultCell(row, c.key)}
-                      </td>
-                    ))}
-                  </tr>
+                    view={view}
+                    row={row}
+                    index={first + i}
+                    rowKey={key}
+                    rowHeight={rowHeight}
+                    selectedKey={selectedKey}
+                    selection={selection}
+                    onRowClick={onRowClick}
+                    onRowDoubleClick={onRowDoubleClick}
+                    onRowContextMenu={onRowContextMenu}
+                    onKeyDown={onRowKey}
+                  />
                 )
               })}
-              {virtual && last < sorted.length && (
-                <tr aria-hidden style={{ height: (sorted.length - last) * rowHeight }}>
-                  <td colSpan={totalColumns} style={{ padding: 0, border: 'none' }} />
-                </tr>
-              )}
+              {virtual && <SpacerRow count={sorted.length - last} rowHeight={rowHeight} colSpan={totalColumns} />}
             </>
           )}
         </tbody>
