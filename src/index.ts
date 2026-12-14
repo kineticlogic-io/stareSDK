@@ -110,6 +110,7 @@ export * from './csp/cspNonce.js'
 // Theme
 export * from './theme/ThemeContext.js'
 export * from './theme/useTheme.js'
+export * from './theme/crtOptOut.js'
 
 // Design tokens
 export * from './styles/chromeTheme.js'

@@ -104,6 +104,16 @@ commitLook('vaporwave') // paints <html data-look="vaporwave"> and saves it unde
 - **`Aesthetic`** renders text that turns fullwidth, with an optional katakana `tagline`, in `vice`
   only. In the other looks it renders the plain text, so it is safe to leave in place. Screen
   readers always get the plain text.
+- **Maps** (0.2.62, #66) follow the look; their data colours do not. `chromeTheme`'s `appMap`
+  holds each look's map colours (water, land, minor and major roads, borders, place labels, the
+  coordinate grid and the selection ring) and `mapGlow` how strongly lines glow (`none` in
+  `standard`, `full` on a look's dark theme, `halo` on its light theme; `MAP_GLOW` gives the
+  width, blur and opacity). `MapView` uses them by itself. The title screen's palette has
+  `landingTracks` (ship, plane, ping and beacon colours; `standard` keeps OpenStare's burnt
+  orange) and `landingRadarSweep` (vice only; never drawn under reduced motion). A map container
+  opts out of vice's scanlines and flicker, keeping the grain, with `useCrtOptOut(ref)` (or
+  `optOutOfCrt(element)` outside React): it cuts the map out of the CRT layer with a mask, so it
+  never rises above modals, popovers or toasts. `MapView` opts out by itself.
 - **Nesting.** Like `data-theme`, an element can carry its own `data-look` (and/or `data-theme`).
   The nearest attribute wins, one level deep; for deeper mixed nesting, put both attributes on the
   element.
@@ -415,7 +425,7 @@ peer dependencies:
 | `@kineticlogic/staresdk/code-editor` | `CodeEditor` — CodeMirror 6 JSON/HTML/text editor, token-themed, with parse and caller-supplied diagnostics and (since 0.2.10) caller-supplied completions | `@codemirror/{state,view,commands,language,lang-json,lang-html,lint,autocomplete}`, `@lezer/highlight` |
 | `@kineticlogic/staresdk/graph-view` | `GraphView` — directed graph (lineage, provenance, pipelines) in layers: React Flow rendering, dagre layout, token-styled nodes and edges, ended edges dashed, `animated` edges with moving dashes for flows | `@xyflow/react`, `@dagrejs/dagre` (also import `@xyflow/react/dist/base.css`) |
 | `@kineticlogic/staresdk/flow-canvas` | `FlowCanvas` (0.2.22) — editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour variable on tokens, consumer-supplied node renderers, a palette (drag a step on or press Enter on it; `onDropNode(type, position)`; since 0.2.24 an item's optional `group` lists it under a quiet uppercase section heading, groups in first-appearance order, ungrouped items without one), `isValidConnection`, zoom/fit controls, optional minimap, Delete removes the selection, `readOnly` | `@xyflow/react` (also import `@xyflow/react/dist/style.css`) |
-| `@kineticlogic/staresdk/map-view` | `MapView` — MapLibre GL map of points, polylines and (since 0.2.58) polygon `areas`, styled as the offline basemap (theme-aware) or drawn over the app's own MapLibre `basemap` style (0.2.58), with selection, fit-to-points and parent-driven `fitTo` | `maplibre-gl` (also import `maplibre-gl/dist/maplibre-gl.css`) |
+| `@kineticlogic/staresdk/map-view` | `MapView` — MapLibre GL map of points, polylines and (since 0.2.58) polygon `areas`, styled as the offline basemap (theme- and, since 0.2.62, look-aware: glowing borders and selection ring, no vice scanlines) or drawn over the app's own MapLibre `basemap` style (0.2.58), with selection, fit-to-points and parent-driven `fitTo` | `maplibre-gl` (also import `maplibre-gl/dist/maplibre-gl.css`) |
 | `@kineticlogic/staresdk/notebook-output` | `NotebookOutput` (0.2.58) — one Jupyter (nbformat 4) cell output: stream text, an error, or a display's richest MIME representation: a Vega-Lite chart (expressions interpreted, so no `unsafe-eval`), GeoJSON on a `MapView` with its table, a Table Schema table in a `DataTable` with the rows it shows of the total, PNG/JPEG/SVG images, sanitized HTML, Markdown, JSON, plain text | `vega`, `vega-lite`, `vega-embed`, `vega-interpreter`, `dompurify`, `maplibre-gl` (set up as for `MapView`) |
 
 ```tsx
@@ -465,7 +475,9 @@ of these components.
 
 Map feature, track, tactical, and data-viz colors used inside OpenStare's own layer-rendering code
 are deliberately **theme-invariant** — that domain-color set is out of scope for this package,
-which covers only UI chrome.
+which covers only UI chrome. The basemap under them is chrome and does follow the look and theme
+(`appMap`, since 0.2.62); the title screen's ambient tracks are the one track exception
+(`landingTracks`).
 
 ## Icons
 

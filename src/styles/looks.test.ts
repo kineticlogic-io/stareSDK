@@ -15,6 +15,8 @@
  *   - NESTING: which block wins for nested data-theme / data-look elements (computed from the
  *     real selectors with Element.matches, specificity and source order).
  *   - MOTION: every rule that animates through a look hook stops under prefers-reduced-motion.
+ *   - MAPS (#66): the map palette's parity, place-label contrast, glow strength, and the title
+ *     screen's values against the issue's tables.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -27,6 +29,7 @@ import {
   LIGHT_THEME,
   LOOK_NAMES,
   LOOK_THEMES,
+  MAP_GLOW,
   VAPORWAVE_DARK,
   VAPORWAVE_LIGHT,
   VICE_DARK,
@@ -34,6 +37,7 @@ import {
   themeFor,
   type ChromeTheme,
   type LookName,
+  type Rgb,
   type ThemeName,
 } from './chromeTheme.js'
 
@@ -390,5 +394,147 @@ describe('Look motion gate — every look animation stops under prefers-reduced-
       expect(d.get('--look-noise-display')).toBe('none')
       expect(d.get('--look-chrome-display')).toBe('none')
     }
+  })
+})
+
+// --- Maps (#66) ----------------------------------------------------------------------------------
+
+const ALL: Array<[LookName, ThemeName]> = LOOK_NAMES.flatMap((look) => (['dark', 'light'] as const).map((theme) => [look, theme] as [LookName, ThemeName]))
+const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb
+
+/** Hue (degrees) and lightness (0–1) of an `[r, g, b]` colour. */
+function hueLightness([r, g, b]: Rgb): [number, number] {
+  const [R, G, B] = [r / 255, g / 255, b / 255]
+  const max = Math.max(R, G, B)
+  const min = Math.min(R, G, B)
+  const l = (max + min) / 2
+  if (max === min) return [0, l]
+  const d = max - min
+  const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4
+  return [(h * 60 + 360) % 360, l]
+}
+
+describe('Map palette parity (#66)', () => {
+  const keys = (o: object) => Object.keys(o).sort()
+  const reference = DARK_THEME
+
+  it.each(ALL)('%s/%s declares the same appMap, landingTracks and landingBasemap keys as standard/dark', (look, theme) => {
+    const t = themeFor(theme, look)
+    expect(keys(t.appMap)).toEqual(keys(reference.appMap))
+    expect(keys(t.landingTracks)).toEqual(keys(reference.landingTracks))
+    expect(keys(t.landingTracks.ship)).toEqual(['head', 'tail'])
+    expect(keys(t.landingTracks.plane)).toEqual(['head', 'tail'])
+    expect(keys(t.landingBasemap)).toEqual(keys(reference.landingBasemap))
+  })
+
+  it.each(ALL)('%s/%s: place labels meet WCAG AA against water and land', (look, theme) => {
+    const a = themeFor(theme, look).appMap
+    expect(contrastRatio(a.placeLabel, a.water)).toBeGreaterThanOrEqual(TEXT)
+    expect(contrastRatio(a.placeLabel, a.land)).toBeGreaterThanOrEqual(TEXT)
+  })
+
+  it.each(ALL)('%s/%s: borders and the selection ring stand out from the water (3:1)', (look, theme) => {
+    const a = themeFor(theme, look).appMap
+    if (look === 'standard') return // standard keeps its pre-#66 quiet borders
+    expect(contrastRatio(a.border, a.water)).toBeGreaterThanOrEqual(BORDER)
+    expect(contrastRatio(a.selectionRing, a.water)).toBeGreaterThanOrEqual(BORDER)
+  })
+
+  it('standard has no glow and no radar sweep, in either theme', () => {
+    for (const t of [DARK_THEME, LIGHT_THEME]) {
+      expect(t.mapGlow).toBe('none')
+      expect(t.landingRadarSweep).toBeNull()
+    }
+    expect(MAP_GLOW.none).toEqual({ width: 0, blur: 0, opacity: 0 })
+  })
+
+  it('the looks glow full on dark and as a softer halo on light', () => {
+    for (const t of [VAPORWAVE_DARK, VICE_DARK]) expect(t.mapGlow).toBe('full')
+    for (const t of [VAPORWAVE_LIGHT, VICE_LIGHT]) expect(t.mapGlow).toBe('halo')
+    expect(MAP_GLOW.halo.opacity).toBeLessThan(MAP_GLOW.full.opacity)
+  })
+
+  it('standard appMap is MapView’s pre-#66 basemap (offlineBasemap and colorTextPrimary)', () => {
+    for (const t of [DARK_THEME, LIGHT_THEME]) {
+      expect(t.appMap.water).toBe(t.offlineBasemap.ocean)
+      expect(t.appMap.land).toBe(t.offlineBasemap.landFill)
+      expect(t.appMap.landOpacity).toBe(t.offlineBasemap.landFillOpacity)
+      expect(t.appMap.border).toBe(t.offlineBasemap.countryBorder)
+      expect(t.appMap.selectionRing).toBe(t.colorTextPrimary)
+    }
+  })
+
+  it('the app maps match the issue’s table (dark variants)', () => {
+    expect(VAPORWAVE_DARK.appMap).toMatchObject({
+      water: '#12062A', land: '#24103D', roadMinor: '#4A2373', roadMajor: '#FF71CE', border: '#B967FF',
+      placeLabel: '#E0BFFF', grid: 'rgba(1,205,254,0.40)', selectionRing: '#FF71CE',
+    })
+    expect(VICE_DARK.appMap).toMatchObject({
+      water: '#07010F', land: '#1A0836', roadMinor: '#5A1868', roadMajor: '#2DE2E6', border: '#FF3E8A',
+      placeLabel: '#F5C6FF', grid: 'rgba(255,62,138,0.40)', selectionRing: '#2DE2E6',
+    })
+  })
+
+  it('a look’s water matches its offlineBasemap.ocean (OpenStare’s pre-paint backdrop)', () => {
+    for (const t of [VAPORWAVE_DARK, VAPORWAVE_LIGHT, VICE_DARK, VICE_LIGHT]) expect(t.appMap.water).toBe(t.offlineBasemap.ocean)
+  })
+})
+
+describe('Title screen (#66)', () => {
+  it.each([
+    ['vaporwave', 'dark', '#B967FF', 'rgba(255,113,206,0.18)'],
+    ['vaporwave', 'light', '#C27BD6', 'rgba(163,19,111,0.12)'],
+    ['vice', 'dark', '#FF3E8A', 'rgba(45,226,230,0.20)'],
+    ['vice', 'light', '#E0568E', 'rgba(0,150,160,0.14)'],
+  ] as const)('%s/%s: landBorder %s and graticule %s', (look, theme, landBorder, graticule) => {
+    expect(themeFor(theme, look).landingBasemap).toMatchObject({ landBorder, graticule })
+  })
+
+  it('bg, bgCenter, land and portNode are unchanged', () => {
+    expect(VAPORWAVE_DARK.landingBasemap).toMatchObject({ bg: '#120720', bgCenter: '#1E0D35', land: '#2A1446', portNode: 'rgba(1,205,254,0.12)' })
+    expect(VAPORWAVE_LIGHT.landingBasemap).toMatchObject({ bg: '#FFF1FA', bgCenter: '#FFF9FD', land: '#F3D9EF', portNode: 'rgba(11,106,158,0.10)' })
+    expect(VICE_DARK.landingBasemap).toMatchObject({ bg: '#07010F', bgCenter: '#14052E', land: '#1D0A3B', portNode: 'rgba(45,226,230,0.16)' })
+    expect(VICE_LIGHT.landingBasemap).toMatchObject({ bg: '#FFF4EA', bgCenter: '#FFFBF6', land: '#FCDDE6', portNode: 'rgba(0,104,122,0.10)' })
+  })
+
+  it('standard’s tracks are OpenStare’s c2MapData.ts burnt orange, byte for byte, in both themes', () => {
+    for (const t of [DARK_THEME, LIGHT_THEME]) {
+      expect(t.landingTracks).toEqual({
+        ship: { head: [204, 104, 36], tail: [160, 80, 22] },
+        plane: { head: [212, 112, 42], tail: [188, 94, 26] },
+        ping: [198, 100, 30],
+        beacon: [184, 92, 26],
+      })
+    }
+  })
+
+  it.each([
+    ['vaporwave', 'dark', '#FF71CE', '#01CDFE', '#FF71CE', '#01CDFE'],
+    ['vaporwave', 'light', '#A3136F', '#0B6A9E', '#A3136F', '#0B6A9E'],
+    ['vice', 'dark', '#FF3E8A', '#2DE2E6', '#2DE2E6', '#FF3E8A'],
+    ['vice', 'light', '#B3125A', '#00687A', '#00687A', '#B3125A'],
+  ] as const)('%s/%s: ships %s, planes %s, pings %s, beacons %s', (look, theme, ship, plane, ping, beacon) => {
+    const tr = themeFor(theme, look).landingTracks
+    expect(tr.ship.head).toEqual(hex(ship))
+    expect(tr.plane.head).toEqual(hex(plane))
+    expect(tr.ping).toEqual(hex(ping))
+    expect(tr.beacon).toEqual(hex(beacon))
+  })
+
+  it.each(ALL)('%s/%s: each tail is its head’s hue, dimmer', (look, theme) => {
+    const tr = themeFor(theme, look).landingTracks
+    for (const { head, tail } of [tr.ship, tr.plane]) {
+      const [hh, hl] = hueLightness(head)
+      const [th, tl] = hueLightness(tail)
+      const hueGap = Math.min(Math.abs(hh - th), 360 - Math.abs(hh - th))
+      expect(hueGap).toBeLessThan(look === 'standard' ? 6 : 2)
+      expect(tl).toBeLessThan(hl)
+    }
+  })
+
+  it('the radar sweep is vice only, one turn in 8s with a 30° wedge', () => {
+    expect(VICE_DARK.landingRadarSweep).toEqual({ color: 'rgba(45,226,230,0.07)', periodS: 8, wedgeDeg: 30 })
+    expect(VICE_LIGHT.landingRadarSweep).toEqual({ color: 'rgba(0,104,122,0.06)', periodS: 8, wedgeDeg: 30 })
+    for (const t of [DARK_THEME, LIGHT_THEME, VAPORWAVE_DARK, VAPORWAVE_LIGHT]) expect(t.landingRadarSweep).toBeNull()
   })
 })

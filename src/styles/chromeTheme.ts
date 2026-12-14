@@ -13,8 +13,8 @@
  *    literal in `global.css`, not a `var()`). `theme.test.ts`'s drift gate parses `global.css` at
  *    test time and asserts these values match exactly — do NOT hand-edit one without the other.
  * 2. JS-only groups/scalars with NO CSS custom-property equivalent — consumed directly by Canvas2D,
- *    Leaflet, and plain-object lookups (severity ramp, landing canvas basemap half, offline vector
- *    basemap, badge fills, and the AI reasoning-step marker color).
+ *    Leaflet, MapLibre and plain-object lookups (severity ramp, landing canvas basemap half and
+ *    tracks, the app maps' colours and glow, offline vector basemap, badge fills).
  *
  * `LIGHT_THEME`'s values come from a computed WCAG contrast table; do not re-derive them by
  * algorithmic inversion of the dark palette.
@@ -33,6 +33,27 @@ export type LookName = 'standard' | 'vaporwave' | 'vice'
 
 /** Every look, in picker order. */
 export const LOOK_NAMES: readonly LookName[] = ['standard', 'vaporwave', 'vice']
+
+/** An `[r, g, b]` colour for Canvas2D render paths that build their own `rgba()` strings. */
+export type Rgb = [number, number, number]
+
+/**
+ * How strongly a look makes map lines glow (#66): `none` in `standard`, `full` neon on a look's
+ * dark theme, a soft `halo` on its light theme. Read the numbers from `MAP_GLOW`.
+ */
+export type MapGlow = 'none' | 'halo' | 'full'
+
+/**
+ * What each glow strength means on a render path (#66). The glow is a second stroke under the
+ * crisp line: `width` pixels wide, blurred by `blur` pixels, drawn at `opacity` in the line's own
+ * colour. MapLibre: `line-width`, `line-blur`, `line-opacity`. Canvas2D: `shadowBlur = blur`
+ * with the colour at `opacity`. `none` draws nothing.
+ */
+export const MAP_GLOW: Readonly<Record<MapGlow, Readonly<{ width: number; blur: number; opacity: number }>>> = {
+  none: { width: 0, blur: 0, opacity: 0 },
+  halo: { width: 5, blur: 4, opacity: 0.3 },
+  full: { width: 6, blur: 4, opacity: 0.7 },
+}
 
 export interface ChromeTheme {
   // === 20 CSS-mirrored scalar fields (19 colour tokens + --color-link-hover) ===
@@ -75,8 +96,9 @@ export interface ChromeTheme {
     fallback: string
   }
 
-  /** The landing canvas's basemap-half palette. The ship/plane/ping/beacon burnt-orange track
-   * colors are theme-invariant and are NOT part of this module. */
+  /** The landing canvas's basemap-half palette. The ship/plane/ping/beacon track colours are a
+   * separate group, `landingTracks`: theme-invariant burnt orange under `standard`, the look's
+   * neon under `vaporwave` and `vice`. */
   landingBasemap: {
     bg: string
     bgCenter: string
@@ -88,9 +110,9 @@ export interface ChromeTheme {
 
   /**
    * Canvas2D `globalCompositeOperation` for the landing canvas's track/pulse draw passes. Kept
-   * OUTSIDE `landingBasemap`: a blend mode is compositing behavior, not a color. The burnt-orange
-   * track COLORS stay theme-invariant; this field only changes HOW they are composited onto the
-   * basemap, never what they are.
+   * OUTSIDE `landingBasemap`: a blend mode is compositing behavior, not a color. The track COLORS
+   * live in `landingTracks`; this field only changes HOW they are composited onto the basemap,
+   * never what they are.
    *
    * Why: `'lighter'` (additive: result = src*alpha + dst, clamped) is
    * correct on the dark basemap (adds an orange glow to near-black land) but SATURATES TO WHITE on
@@ -101,9 +123,62 @@ export interface ChromeTheme {
    */
   landingTrackBlendMode: GlobalCompositeOperation
 
+  /**
+   * The title screen's ambient tracks and pulses (#66): OpenStare's `c2MapData.ts` `CONFIG.ship`,
+   * `plane`, `ping` and `beacon` colours. They are ambient animation, not symbology, so a look
+   * repaints them in its neon; `standard` keeps OpenStare's burnt orange in both themes, byte for
+   * byte. Tracks are drawn from `tail`; `head` is the look's colour and `tail` the same hue, dimmer.
+   */
+  landingTracks: {
+    ship: { head: Rgb; tail: Rgb }
+    plane: { head: Rgb; tail: Rgb }
+    ping: Rgb
+    beacon: Rgb
+  }
+
+  /**
+   * The title screen's radar sweep (#66), vice only (`null` in every other look): a faint line
+   * turning once every `periodS` seconds about the map's centre, trailing a soft wedge of
+   * `wedgeDeg` degrees, drawn above the land and beneath the tracks. Never drawn under
+   * `prefers-reduced-motion`.
+   */
+  landingRadarSweep: { color: string; periodS: number; wedgeDeg: number } | null
+
+  /**
+   * How strongly map lines glow in this look and theme (#66): the title screen's `landBorder`,
+   * the app maps' major roads and borders, and `MapView`'s borders and selection ring. See
+   * `MAP_GLOW` for the numbers.
+   */
+  mapGlow: MapGlow
+
+  /**
+   * The app maps' colours (#66). OpenStare builds its basemap from these under `vaporwave` and
+   * `vice` (dark only; it keeps its own basemap under `standard`), and `MapView` draws its
+   * built-in basemap from them in every look and theme: `standard`'s values are MapView's
+   * offline colours from before #66, so it renders exactly as it did. Data colours (points,
+   * lines, areas, tracks) never come from here: they stay the caller's.
+   */
+  appMap: {
+    water: string
+    land: string
+    /** The land fill's opacity over `water`. */
+    landOpacity: number
+    roadMinor: string
+    /** Glows (`mapGlow`). */
+    roadMajor: string
+    /** Country and admin borders; they glow (`mapGlow`). */
+    border: string
+    /** Meets WCAG AA (4.5:1) against `water` and `land`. */
+    placeLabel: string
+    /** The coordinate grid: MGRS and graticule lines. */
+    grid: string
+    /** The ring round a selected feature; it glows (`mapGlow`). */
+    selectionRing: string
+  }
+
   /** The offline basemap: `ocean` is the map container's pre-paint backdrop;
-   * `countryBorder`/`landFill`/`landFillOpacity`/`admin1Border` are `MapView`'s offline land and
-   * border style. */
+   * `countryBorder`/`landFill`/`landFillOpacity`/`admin1Border` were `MapView`'s offline land and
+   * border style before `appMap`, and are kept for existing readers. */
   offlineBasemap: {
     ocean: string
     countryBorder: string
@@ -181,6 +256,30 @@ export const DARK_THEME: ChromeTheme = {
 
   // Byte-identical to the shipped `'lighter'` additive glow — dark mode is a provable no-op.
   landingTrackBlendMode: 'lighter',
+
+  // OpenStare's c2MapData.ts CONFIG colours, byte for byte (#66): standard keeps its burnt orange.
+  landingTracks: {
+    ship: { head: [204, 104, 36], tail: [160, 80, 22] },
+    plane: { head: [212, 112, 42], tail: [188, 94, 26] },
+    ping: [198, 100, 30],
+    beacon: [184, 92, 26],
+  },
+  landingRadarSweep: null,
+  mapGlow: 'none',
+
+  // water/land/landOpacity/border are offlineBasemap's ocean/landFill/landFillOpacity/countryBorder
+  // and selectionRing is colorTextPrimary: MapView's colours before #66, so standard is unchanged.
+  appMap: {
+    water: '#000000',
+    land: '#14141a',
+    landOpacity: 0.55,
+    roadMinor: '#26262d',
+    roadMajor: '#4a4a52',
+    border: '#4a4a52',
+    placeLabel: '#93A4B8',
+    grid: 'rgba(120,170,205,0.25)',
+    selectionRing: '#E8EEF5',
+  },
 
   offlineBasemap: {
     ocean: '#000000',
@@ -261,8 +360,31 @@ export const LIGHT_THEME: ChromeTheme = {
 
   // `'lighter'` additively saturates to white against near-white land/bgCenter — no declared
   // track color can survive that. Normal alpha compositing lets the theme-invariant burnt-orange
-  // colors actually paint.
+  // colors (`landingTracks` below) actually paint.
   landingTrackBlendMode: 'source-over',
+
+  // Theme-invariant under standard: the same burnt orange as dark (#66).
+  landingTracks: {
+    ship: { head: [204, 104, 36], tail: [160, 80, 22] },
+    plane: { head: [212, 112, 42], tail: [188, 94, 26] },
+    ping: [198, 100, 30],
+    beacon: [184, 92, 26],
+  },
+  landingRadarSweep: null,
+  mapGlow: 'none',
+
+  // As in dark: MapView's pre-#66 colours (offlineBasemap and colorTextPrimary).
+  appMap: {
+    water: '#F8F7F6',
+    land: '#E6E1D3',
+    landOpacity: 0.85,
+    roadMinor: '#D9D3C7',
+    roadMajor: '#B3AA99',
+    border: '#8B8378',
+    placeLabel: '#4B6072',
+    grid: 'rgba(70,90,110,0.30)',
+    selectionRing: '#1B232B',
+  },
 
   offlineBasemap: {
     ocean: '#F8F7F6',
@@ -344,12 +466,33 @@ export const VAPORWAVE_DARK: ChromeTheme = {
     bg: '#120720',
     bgCenter: '#1E0D35',
     land: '#2A1446',
-    landBorder: '#5B2A86',
-    graticule: 'rgba(255,113,206,0.10)',
+    landBorder: '#B967FF',
+    graticule: 'rgba(255,113,206,0.18)',
     portNode: 'rgba(1,205,254,0.12)',
   },
 
   landingTrackBlendMode: 'lighter',
+
+  landingTracks: {
+    ship: { head: [255, 113, 206], tail: [199, 88, 161] },
+    plane: { head: [1, 205, 254], tail: [1, 180, 224] },
+    ping: [255, 113, 206],
+    beacon: [1, 205, 254],
+  },
+  landingRadarSweep: null,
+  mapGlow: 'full',
+
+  appMap: {
+    water: '#12062A',
+    land: '#24103D',
+    landOpacity: 1,
+    roadMinor: '#4A2373',
+    roadMajor: '#FF71CE',
+    border: '#B967FF',
+    placeLabel: '#E0BFFF',
+    grid: 'rgba(1,205,254,0.40)',
+    selectionRing: '#FF71CE',
+  },
 
   offlineBasemap: {
     ocean: '#12062A',
@@ -413,12 +556,35 @@ export const VAPORWAVE_LIGHT: ChromeTheme = {
     bg: '#FFF1FA',
     bgCenter: '#FFF9FD',
     land: '#F3D9EF',
-    landBorder: '#D6A6DC',
-    graticule: 'rgba(163,19,111,0.08)',
+    landBorder: '#C27BD6',
+    graticule: 'rgba(163,19,111,0.12)',
     portNode: 'rgba(11,106,158,0.10)',
   },
 
   landingTrackBlendMode: 'source-over',
+
+  landingTracks: {
+    ship: { head: [163, 19, 111], tail: [127, 15, 87] },
+    plane: { head: [11, 106, 158], tail: [10, 93, 139] },
+    ping: [163, 19, 111],
+    beacon: [11, 106, 158],
+  },
+  landingRadarSweep: null,
+  mapGlow: 'halo',
+
+  // MapView only (OpenStare's app maps read the dark variants): dark's colour families on the
+  // pastel sky, water matching offlineBasemap.ocean.
+  appMap: {
+    water: '#E9F6FF',
+    land: '#F7DDF0',
+    landOpacity: 1,
+    roadMinor: '#E8C3E2',
+    roadMajor: '#A3136F',
+    border: '#9C5BB5',
+    placeLabel: '#57357A',
+    grid: 'rgba(11,106,158,0.35)',
+    selectionRing: '#A3136F',
+  },
 
   offlineBasemap: {
     ocean: '#E9F6FF',
@@ -482,12 +648,33 @@ export const VICE_DARK: ChromeTheme = {
     bg: '#07010F',
     bgCenter: '#14052E',
     land: '#1D0A3B',
-    landBorder: '#6A1B7A',
-    graticule: 'rgba(255,62,138,0.14)',
+    landBorder: '#FF3E8A',
+    graticule: 'rgba(45,226,230,0.20)',
     portNode: 'rgba(45,226,230,0.16)',
   },
 
   landingTrackBlendMode: 'lighter',
+
+  landingTracks: {
+    ship: { head: [255, 62, 138], tail: [199, 48, 108] },
+    plane: { head: [45, 226, 230], tail: [40, 199, 202] },
+    ping: [45, 226, 230],
+    beacon: [255, 62, 138],
+  },
+  landingRadarSweep: { color: 'rgba(45,226,230,0.07)', periodS: 8, wedgeDeg: 30 },
+  mapGlow: 'full',
+
+  appMap: {
+    water: '#07010F',
+    land: '#1A0836',
+    landOpacity: 1,
+    roadMinor: '#5A1868',
+    roadMajor: '#2DE2E6',
+    border: '#FF3E8A',
+    placeLabel: '#F5C6FF',
+    grid: 'rgba(255,62,138,0.40)',
+    selectionRing: '#2DE2E6',
+  },
 
   offlineBasemap: {
     ocean: '#07010F',
@@ -551,12 +738,35 @@ export const VICE_LIGHT: ChromeTheme = {
     bg: '#FFF4EA',
     bgCenter: '#FFFBF6',
     land: '#FCDDE6',
-    landBorder: '#EBA6BF',
-    graticule: 'rgba(179,18,90,0.08)',
+    landBorder: '#E0568E',
+    graticule: 'rgba(0,150,160,0.14)',
     portNode: 'rgba(0,104,122,0.10)',
   },
 
   landingTrackBlendMode: 'source-over',
+
+  landingTracks: {
+    ship: { head: [179, 18, 90], tail: [140, 14, 70] },
+    plane: { head: [0, 104, 122], tail: [0, 92, 107] },
+    ping: [0, 104, 122],
+    beacon: [179, 18, 90],
+  },
+  landingRadarSweep: { color: 'rgba(0,104,122,0.06)', periodS: 8, wedgeDeg: 30 },
+  mapGlow: 'halo',
+
+  // MapView only (OpenStare's app maps read the dark variants): dark's colour families by day,
+  // water matching offlineBasemap.ocean.
+  appMap: {
+    water: '#DDF7F3',
+    land: '#FFE3D6',
+    landOpacity: 1,
+    roadMinor: '#F3C3D3',
+    roadMajor: '#00687A',
+    border: '#C2185B',
+    placeLabel: '#5A2E5E',
+    grid: 'rgba(179,18,90,0.35)',
+    selectionRing: '#00687A',
+  },
 
   offlineBasemap: {
     ocean: '#DDF7F3',
