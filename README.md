@@ -477,8 +477,9 @@ this package.
 
 ## Hardcoded-hex exceptions
 
-Two spots in this package intentionally keep raw hex color literals instead of `var()` references,
-mirroring the same two exceptions in `openstare`:
+The files that write the palette values themselves are exempt from the color-literal gate; the
+list and its reasons are in [ADR 0001](docs/decisions/0001-design-tokens-and-palette-sources.md).
+Two of those values matter to apps that style around this package:
 
 - **`badgeTokens.ts`'s `BADGE_BG`** — a per-theme map (`Record<'dark' | 'light',
   Record<BadgeColor, string>>`) of raw hex values. `Badge.tsx`'s `contrastText()` parses these as
@@ -576,11 +577,9 @@ npm run check     # typecheck, lint (including the color-literal gate) and tests
 npm run build     # dist/
 ```
 
-To release, bump `version` in `package.json` (and run `npm run docs` so the guide shows it) in the
-PR. When it merges to `main`, the `publish` workflow publishes that version to npm with provenance,
-tags the merge commit `v<version>` and creates its GitHub release. A merge that keeps the version
-publishes nothing. The `release-sync` workflow (after each publish run and daily) fails if any npm
-version lacks a GitHub release on the commit it was built from, or a release never reached npm.
+The quality gate, project rules and decisions are in [`CLAUDE.md`](CLAUDE.md),
+[`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and [`docs/decisions/`](docs/decisions/). To release,
+follow [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ## License
 
