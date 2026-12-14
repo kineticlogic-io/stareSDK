@@ -64,11 +64,14 @@
     "eslint",
     "README.md",
     "DESIGN-CONTRACT.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-styles.mjs",
-    "check": "tsc -p tsconfig.lint.json && eslint . && vitest run --maxWorkers 2",
+    "check": "node scripts/licenses.mjs && tsc -p tsconfig.lint.json && eslint . && vitest run --maxWorkers 2",
+    "check:generated": "node scripts/check-generated.mjs",
+    "notice": "node scripts/licenses.mjs --write",
     "lint": "eslint .",
     "prepublishOnly": "npm run build",
     "docs": "vite build --config docs/vite.config.ts",

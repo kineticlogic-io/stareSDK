@@ -51,7 +51,12 @@ package. This file is about how stareSDK itself is written.
   `docs/build/pages.ts`) and `docs/assets/` are built from `docs/src/` by `npm run docs`, and the vaporwave showcase at `docs/vaporwave/` from
   `demo/vaporwave/` by `npm run demo:vaporwave:build`. Both outputs are committed because GitHub
   Pages serves them from `docs/`. Edit the sources and rebuild in the same change; a hand edit to
-  the output is lost on the next build.
+  the output is lost on the next build. `npm run check:generated` rebuilds both and fails when
+  the result differs from what is committed; CI runs it on every pull request.
+- **Licences.** `scripts/licenses.mjs` checks every package in `package-lock.json` against the
+  allowlist: permissive licences for packages an app installs with stareSDK (peer dependencies and
+  their dependencies), plus MPL-2.0 for build-only packages (ADR 0005). It also checks that
+  `NOTICE` matches the lockfile; `npm run notice` regenerates it. Both checks run in `npm run check`.
 - **OS-neutral scripts.** Build and release steps are Node scripts (`scripts/*.mjs`) using Node's
   `fs` and `child_process` APIs, never shell commands, because the package is built on Linux,
   macOS and Windows hosts alike.

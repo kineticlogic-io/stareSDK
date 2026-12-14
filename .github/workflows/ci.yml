@@ -14,5 +14,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --legacy-peer-deps
+      # Supply-chain scan: every installed package's registry signature and provenance attestation.
+      - run: npm audit signatures
       - run: npm run check
       - run: npm run build
+      - run: npm run check:generated
