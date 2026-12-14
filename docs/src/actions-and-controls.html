@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Actions and controls</title>
+</head>
+<body>
+<h1>Actions and controls</h1>
+<p class="lede">Buttons and the controls built from them.</p>
+
+<section class="component" data-component="Button">
+<h2>Button <span class="since">since 0.2.0</span></h2>
+<p class="summary">The standard action button, in four variants and five sizes.</p>
+<div class="example" data-demo="button"></div>
+<ul class="notes">
+  <li>Variants <code>primary</code> (at most one per panel or drawer), <code>secondary</code>, <code>ghost</code> (icon-only) and <code>danger</code>; sizes <code>xs</code> (square, icon-only) to <code>xl</code>.</li>
+  <li>Use <code>size="sm"</code> in panel headers and drawers.</li>
+  <li>Icon-only buttons always carry <code>aria-label</code> and <code>title</code>.</li>
+  <li><code>floating</code> (0.2.61) is for a button over scrolling content or a map: a solid glass fill, border and shadow so it reads whatever is behind it.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ButtonPalette">
+<h2>ButtonPalette <span class="since">since 0.2.0</span></h2>
+<p class="summary">Groups related buttons with even spacing, horizontally or vertically, on an optional glass surface.</p>
+<div class="example" data-demo="buttonpalette"></div>
+<ul class="notes">
+  <li>For map tool palettes and layout switchers.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ButtonPalettePopover">
+<h2>ButtonPalettePopover <span class="since">since 0.2.15</span></h2>
+<p class="summary">The flyout a palette button opens, placed beside its trigger.</p>
+<div class="example" data-demo="buttonpalettepopover"></div>
+<ul class="notes">
+  <li>Opens to the <code>right</code> of a vertical palette by default, or <code>left</code>, <code>top</code> or <code>bottom</code>; it flips when there is no room.</li>
+  <li>Lines up with its trigger, or with the whole palette when <code>alignTo</code> says so.</li>
+  <li>Stays clear of the classification banners and inside any container that clips its overflow.</li>
+  <li>It wears the palette's glass surface and closes on Escape or a press outside.</li>
+  <li>A drawing tool passes <code>closeOnOutsideClick={false}</code> so it stays open while the user works on the map.</li>
+  <li><code>isolatePointer</code> stops pointer events at the flyout when it sits over a canvas that listens above it.</li>
+  <li>Use <code>Popover</code> for menus hung below a control.</li>
+</ul>
+</section>
+
+<section class="component" data-component="SegmentedControl">
+<h2>SegmentedControl <span class="since">since 0.2.25</span></h2>
+<p class="summary">One choice from a few views or modes, such as grid or table.</p>
+<div class="example" data-demo="segmentedcontrol"></div>
+<ul class="notes">
+  <li>It is the standard form of a <code>ButtonPalette</code> row of ghost <code>Button</code>s with the chosen one <code>active</code>, with radio semantics: a <code>radiogroup</code> with one tab stop, and arrow keys (or Home/End) that move to and choose an option.</li>
+  <li>Options take a <code>label</code>, an <code>icon</code>, or both; an icon-only option needs an <code>ariaLabel</code>, which is also its tooltip.</li>
+  <li><code>size</code> is <code>sm</code> (default) or <code>md</code>.</li>
+</ul>
+</section>
+
+<section class="component" data-component="SaveButton">
+<h2>SaveButton <span class="since">since 0.2.0</span></h2>
+<p class="summary">A <code>Button</code> with built-in dirty, saving and saved states.</p>
+<div class="example" data-demo="savebutton"></div>
+<ul class="notes">
+  <li>It stays disabled until there is something to save.</li>
+</ul>
+</section>
+
+<section class="component" data-component="PopoverMenuButton">
+<h2>PopoverMenuButton <span class="since">since 0.2.0</span></h2>
+<p class="summary">A full-width, left-aligned menu item for kebab and popover menus.</p>
+<div class="example" data-demo="popovermenubutton"></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Forms and input</title>
+</head>
+<body>
+<h1>Forms and input</h1>
+<p class="lede">Fields, pickers, sliders and the other controls that take input.</p>
+
+<section class="component" data-component="Label Input">
+<h2>Label and Input <span class="since">since 0.2.0</span></h2>
+<p class="summary">Every text or number field is a <code>Label</code> (uppercase, secondary) above an <code>Input</code>.</p>
+<div class="example" data-demo="input"></div>
+<ul class="notes">
+  <li><code>error</code> turns the border destructive.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Textarea">
+<h2>Textarea <span class="since">since 0.2.59</span></h2>
+<p class="summary">The multi-line field: <code>Input</code>'s surface, border, focus and placeholder, for text that runs to several lines.</p>
+<div class="example" data-demo="textarea"></div>
+<ul class="notes">
+  <li><code>rows</code> sets the starting height (default 6) and the user resizes it vertically.</li>
+  <li><code>mono</code> sets it in the monospace face, for text whose line breaks matter; <code>error</code> turns the border destructive.</li>
+</ul>
+</section>
+
+<section class="component" data-component="SearchInput">
+<h2>SearchInput <span class="since">since 0.2.25</span></h2>
+<p class="summary">The search field: an <code>Input</code> with a leading search icon and, once it holds text, a clear button.</p>
+<div class="example" data-demo="searchinput"></div>
+<ul class="notes">
+  <li>Escape clears it (an Escape on an empty field still reaches the surrounding modal or drawer).</li>
+  <li><code>onChange</code> reports every keystroke; <code>onDebouncedChange</code> reports the text once typing pauses for <code>debounceMs</code> (default 250), and at once when the field is cleared.</li>
+  <li><code>size="sm"</code> fits a panel header.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Select">
+<h2>Select <span class="since">since 0.2.0</span></h2>
+<p class="summary">Pick one value from a list of options, with an optional "nothing chosen" placeholder.</p>
+<div class="example" data-demo="select"></div>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>id</code>, <code>name</code>, <code>required</code>, <code>title</code>, <code>ref</code>: 0.2.13+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="FieldSelect">
+<h2>FieldSelect <span class="since">since 0.2.0</span></h2>
+<p class="summary">Pick one field by name.</p>
+<div class="example" data-demo="fieldselect"></div>
+<ul class="notes">
+  <li><code>allowNone</code> adds a leading "None"; options can be disabled with a reason.</li>
+</ul>
+</section>
+
+<section class="component" data-component="MultiSelect">
+<h2>MultiSelect <span class="since">since 0.2.0</span></h2>
+<p class="summary">Choose several values from a dropdown checklist.</p>
+<div class="example" data-demo="multiselect"></div>
+<ul class="notes">
+  <li><code>locked</code> options are always on.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>icon</code> trigger: 0.2.6+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="TagInput">
+<h2>TagInput <span class="since">since 0.2.20</span></h2>
+<p class="summary">Type values and press Enter or comma to add each as a chip; paste a comma-separated list to add them all.</p>
+<div class="example" data-demo="taginput"></div>
+<ul class="notes">
+  <li>Backspace in the empty input removes the last chip, and each chip has its own ×.</li>
+  <li>Values are trimmed and never added twice; <code>normalize</code> (e.g. lower-casing) runs first, and a value <code>validate</code> rejects is not added — its message shows under the field.</li>
+  <li><code>suggestions</code> lists matching values as you type (free entry still works), <code>maxItems</code> caps the count, and <code>readOnly</code> shows the chips alone.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li>A comma from a touch keyboard or autofill ends a value, and the placeholder shows only while there are no chips: 0.2.21+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="UnitSelect">
+<h2>UnitSelect <span class="since">since 0.2.0</span></h2>
+<p class="summary">Pick a unit, orientation convention or confidence level.</p>
+<div class="example" data-demo="unitselect"></div>
+<ul class="notes">
+  <li>The <code>family</code> picks the list; conversions live in <code>units.ts</code>.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>speed</code> (m/s, km/h, knots, mph) and <code>time</code> (seconds, minutes, hours, days) families: 0.2.18+</li>
+</ul>
+</details>
+</section>
+
+<section class="component" data-component="Checkbox">
+<h2>Checkbox <span class="since">since 0.2.12</span></h2>
+<p class="summary">A real checkbox with a label, the accent tint, and an indeterminate state.</p>
+<div class="example" data-demo="checkbox"></div>
+</section>
+
+<section class="component" data-component="RadioGroup">
+<h2>RadioGroup <span class="since">since 0.2.15</span></h2>
+<p class="summary">One choice from a short list the reader should see side by side (use <code>Select</code> when the list is long).</p>
+<div class="example" data-demo="radiogroup"></div>
+<ul class="notes">
+  <li>Real radios in a <code>radiogroup</code>: one tab stop, and the arrow keys move and choose.</li>
+  <li>Options take a <code>description</code> and <code>disabled</code>; <code>orientation="horizontal"</code> lays them in a row.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Toggle">
+<h2>Toggle <span class="since">since 0.2.0</span></h2>
+<p class="summary">On/off settings.</p>
+<div class="example" data-demo="toggle"></div>
+<ul class="notes">
+  <li>It renders no label of its own, so compose one beside it.</li>
+  <li><code>onColor</code> can mark a warning state.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Slider">
+<h2>Slider <span class="since">since 0.2.0</span></h2>
+<p class="summary">The standard single-handle numeric slider, for any min, max and step.</p>
+<div class="example" data-demo="slider"></div>
+</section>
+
+<section class="component" data-component="OpacitySlider">
+<h2>OpacitySlider <span class="since">since 0.2.0</span></h2>
+<p class="summary">The single opacity control, 0–100.</p>
+<div class="example" data-demo="opacityslider"></div>
+</section>
+
+<section class="component" data-component="RangeSlider">
+<h2>RangeSlider <span class="since">since 0.2.45</span></h2>
+<p class="summary">A dual-handle numeric range: a minimum and a maximum on one track that never cross.</p>
+<div class="example" data-demo="rangeslider"></div>
+<ul class="notes">
+  <li><code>formatValue</code> shows each end's value.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ZoomRangeSlider">
+<h2>ZoomRangeSlider <span class="since">since 0.2.0</span></h2>
+<p class="summary">A dual-handle zoom range that never crosses.</p>
+<div class="example" data-demo="zoomrangeslider"></div>
+<ul class="notes">
+  <li>With <code>currentZoom</code>, it can set either end from the map's zoom.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ColorPicker">
+<h2>ColorPicker <span class="since">since 0.2.0</span></h2>
+<p class="summary">A swatch popover with a custom hex field.</p>
+<div class="example" data-demo="colorpicker"></div>
+<ul class="notes">
+  <li>Its value is always a resolved hex, never a token.</li>
+</ul>
+</section>
+
+<section class="component" data-component="RampPicker">
+<h2>RampPicker <span class="since">since 0.2.0</span></h2>
+<p class="summary">Pick a curated ColorBrewer ramp (graduated or categorized), with a reverse toggle.</p>
+<div class="example" data-demo="ramppicker"></div>
+</section>
+
+<section class="component" data-component="TypeaheadPicker">
+<h2>TypeaheadPicker <span class="since">since 0.2.0</span></h2>
+<p class="summary">The dropdown shell for search-and-pick from many items.</p>
+<div class="example" data-demo="typeahead"></div>
+<ul class="notes">
+  <li>The dropdown shell for search-and-pick from many: glass panel, highlight, loading, error and empty states.</li>
+  <li>It owns no fetching.</li>
+  <li>Render the input as its sibling inside a <code>position: relative</code> wrapper.</li>
+</ul>
+</section>
+
+<section class="component" data-component="FileDropZone">
+<h2>FileDropZone <span class="since">since 0.2.0</span></h2>
+<p class="summary">Drag-and-drop or browse, with extension checks on both paths and optional progress.</p>
+<div class="example" data-demo="filedropzone"></div>
+</section>
+
+<section class="component" data-component="CodeEditor">
+<h2>CodeEditor <span class="since">since 0.2.0</span></h2>
+<p class="summary">A CodeMirror 6 JSON, HTML or text editor, token-themed, with parse errors, caller-supplied diagnostics and caller-supplied completions.</p>
+<div class="example" data-demo="codeeditor"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/code-editor</code>.</li>
+  <li>Try breaking the JSON, or type <code>{</code> in the template to pick a field.</li>
+</ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>language="html"</code>, <code>completions</code>: 0.2.10+</li>
+</ul>
+</details>
+</section>
+</body>
+</html>

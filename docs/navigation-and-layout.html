@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation and layout · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-BHOWYHWl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-D8O1QWPS.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.61</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Navigation and layout</h1>
+<p class="lede">The page header, tabs, drawers and panels every page is built from.</p>
+
+<section class="component">
+<h2 id="pageheader" class="guide-heading">PageHeader <span class="since">since 0.2.0</span><a class="guide-anchor" href="#pageheader" aria-label="Link to this section">#</a></h2>
+<p class="summary">The glass page title bar, one per page, first in the column.</p>
+<div class="example" data-demo="pageheader" data-flush></div>
+<ul class="notes">
+  <li>It sets <code>document.title</code>.</li>
+  <li>Optional <code>leading</code>, <code>center</code> and <code>actions</code> slots take the home button, clocks, assistant and user chip.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td>Page or app title; rendered uppercase in the accent colour and truncated before anything else.</td></tr><tr><td><code>appName</code></td><td><code>string</code></td><td>App name used in <code>document.title</code>.</td></tr><tr><td><code>leading</code></td><td><code>ReactNode</code></td><td>Before the title (OpenStare puts its home button here).</td></tr><tr><td><code>children</code></td><td><code>ReactNode</code></td><td>After the title, left-aligned (status badges, a site code).</td></tr><tr><td><code>center</code></td><td><code>ReactNode</code></td><td>Centre track (OpenStare puts clock badges here).</td></tr><tr><td><code>actions</code></td><td><code>ReactNode</code></td><td>Right-aligned controls (OpenStare: assistant button and user chip). Never truncated.</td></tr><tr><td><code>portalTarget</code></td><td><code>HTMLElement | null</code></td><td>Render the bar into this element instead of in place (#31) — for an app shell that keeps the header full width while page content narrows beside docked panels. The header's footprint is still reserved in place by an empty spacer. <code>null</code> means the target is not mounted yet: only the spacer renders. Omit it to render the bar in place.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="breadcrumbs" class="guide-heading">Breadcrumbs <span class="since">since 0.2.26</span><a class="guide-anchor" href="#breadcrumbs" aria-label="Link to this section">#</a></h2>
+<p class="summary">The trail from the app's home to the current page, for the page header's <code>leading</code> slot.</p>
+<div class="example" data-demo="breadcrumbs"></div>
+<ul class="notes">
+  <li>Every crumb but the last is a real link (pass <code>onNavigate</code> to route plain clicks); the last is the current page (<code>aria-current="page"</code>).</li>
+  <li><code>hideLabel</code> shows only a crumb's icon, named by its label.</li>
+  <li>Long labels truncate with the full label as a tooltip.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code> <span class="required">required</span></td><td><code>BreadcrumbItem[]</code></td><td></td></tr><tr><td><code>onNavigate</code></td><td><code>(href: string) =&gt; void</code></td><td>Client-side navigation for a plain click on any crumb (e.g. react-router's <code>navigate</code>).</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>The nav landmark's name (default &quot;Breadcrumb&quot;).</td></tr><tr><td><code>maxItemWidth</code></td><td><code>number</code></td><td>Widest a crumb before the last may be before it truncates, in px (default 200).</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="tabs" class="guide-heading">Tabs <span class="since">since 0.2.0</span><a class="guide-anchor" href="#tabs" aria-label="Link to this section">#</a></h2>
+<p class="summary">Tabs for switching views: the page bar under the header, or inline inside a panel.</p>
+<div class="example" data-demo="tabs"></div>
+<ul class="notes">
+  <li><code>variant="bar"</code> is the page navigation directly under the header: uppercase, no icons.</li>
+  <li>The inline variant switches views inside a panel or drawer, with optional icons, counts and notification bubbles.</li>
+  <li>Both are WAI-ARIA tabs with arrow-key navigation; pair them with <code>TabPanel</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tabs</code> <span class="required">required</span></td><td><code>TabItem[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td></td></tr><tr><td><code>variant</code></td><td><code>'inline' | 'bar'</code></td><td><code>bar</code> for page navigation under the header; <code>inline</code> (default) inside panels.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>idPrefix</code></td><td><code>string</code></td><td>Used to link tabs to panels; defaults to a generated id. Pass the same to <code>&lt;TabPanel&gt;</code>.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="sidenav" class="guide-heading">SideNav <span class="since">since 0.2.0</span><a class="guide-anchor" href="#sidenav" aria-label="Link to this section">#</a></h2>
+<p class="summary">The drawer for detail views, docked left or right, resizable, stacking with other drawers.</p>
+<div class="example" data-demo="sidenav"></div>
+<ul class="notes">
+  <li>It reserves page width through <code>--assistant-width</code> / <code>--dock-left-width</code> and must sit inside a <code>DockProvider</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>side</code></td><td><code>'left' | 'right'</code></td><td>Which edge to dock on. Default 'right' (existing behavior unchanged).</td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>Initial / fallback width in px. Default 380 (matches the AI assistant).</td></tr><tr><td><code>order</code></td><td><code>number</code></td><td>Dock order — lower = closer to that side's own edge. Default 10 (assistant is 0).</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td>localStorage key for the user-resized width. Omit to disable persistence.</td></tr><tr><td><code>minWidth</code></td><td><code>number</code></td><td>Resize clamps (px). Defaults 280–720.</td></tr><tr><td><code>maxWidth</code></td><td><code>number</code></td><td></td></tr><tr><td><code>dockRegister</code></td><td><code>boolean</code></td><td>When <code>false</code>, skips <code>DockContext</code> registration entirely so this panel does not reserve <code>--dock-left-width</code>/<code>--dock-right-width</code> — see the module doc above (Phase 123, D-26). Default <code>true</code> (today's exact behavior).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="collapsiblepanel" class="guide-heading">CollapsiblePanel <span class="since">since 0.2.0</span><a class="guide-anchor" href="#collapsiblepanel" aria-label="Link to this section">#</a></h2>
+<p class="summary">The titled, collapsible section every page is built from.</p>
+<div class="example" data-demo="collapsiblepanel"></div>
+<ul class="notes">
+  <li><code>titleActions</code> (directly after the title) and <code>actions</code> (right-aligned) hold the panel's own compact controls; clicks there never toggle it.</li>
+  <li><code>persistKey</code> remembers the open state.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">10</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>badge</code></td><td><code>string</code></td><td></td></tr><tr><td><code>defaultOpen</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>open</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onOpenChange</code></td><td><code>(open: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>persistKey</code></td><td><code>string</code></td><td>When set, the open/closed state is persisted to localStorage under this key (uncontrolled mode only).</td></tr><tr><td><code>actions</code></td><td><code>ReactNode</code></td><td>Controls in the title row, right-aligned before the badge (a table's compact search, a filter). Shown only while the panel is open; clicks and keys inside never toggle it.</td></tr><tr><td><code>titleActions</code></td><td><code>ReactNode</code></td><td>Controls directly after the title, left-aligned (a table's compact search). Same rules as <code>actions</code>: shown only while open, and never toggle the panel.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="disclosure" class="guide-heading">Disclosure <span class="since">since 0.2.0</span><a class="guide-anchor" href="#disclosure" aria-label="Link to this section">#</a></h2>
+<p class="summary">An inline expander.</p>
+<div class="example" data-demo="disclosure"></div>
+<ul class="notes">
+  <li>Its content renders only while open.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td>Rendered next to the chevron — the array field's key (or any other label).</td></tr><tr><td><code>defaultOpen</code></td><td><code>boolean</code></td><td>Renders open initially. Defaults to closed (<code>false</code>).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td>Rendered inside the content region, ONLY while open. Callers indent their own content.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="agentactivity" class="guide-heading">AgentActivity <span class="since">since 0.2.57</span><a class="guide-anchor" href="#agentactivity" aria-label="Link to this section">#</a></h2>
+<p class="summary">The agents an assistant turn runs, shown live.</p>
+<div class="example" data-demo="agent-activity"></div>
+<ul class="notes">
+  <li>The agents an assistant turn runs, live: one row per agent with its state and what it is doing now, opening to its steps and streamed thinking.</li>
+  <li>It folds into its summary while the answer streams.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>agents</code> <span class="required">required</span></td><td><code>AgentActivityAgent[]</code></td><td></td></tr><tr><td><code>summary</code> <span class="required">required</span></td><td><code>string</code></td><td>The folded card's line, such as &quot;Asked 2 agents, 7 tool calls&quot;.</td></tr><tr><td><code>folded</code> <span class="required">required</span></td><td><code>boolean</code></td><td>The answer is streaming or done: the card starts folded.</td></tr><tr><td><code>interrupted</code></td><td><code>boolean</code></td><td>The analyst stopped the turn.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="stepper" class="guide-heading">Stepper <span class="since">since 0.2.0</span><a class="guide-anchor" href="#stepper" aria-label="Link to this section">#</a></h2>
+<p class="summary">A compact wizard step header.</p>
+<div class="example" data-demo="stepper"></div>
+<ul class="notes">
+  <li>Completed or failed steps can be revisited; upcoming ones cannot.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>steps</code> <span class="required">required</span></td><td><code>StepItem[]</code></td><td></td></tr><tr><td><code>onStepClick</code></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="appcard" class="guide-heading">AppCard <span class="since">since 0.2.0</span><a class="guide-anchor" href="#appcard" aria-label="Link to this section">#</a></h2>
+<p class="summary">The landing-page app tile.</p>
+<div class="example" data-demo="appcard"></div>
+<ul class="notes">
+  <li>It renders a real link, so Ctrl/⌘-click still opens a new tab; pass <code>onNavigate</code> to route a plain click through your router.</li>
+  <li><code>HomeButton</code>, <code>AssistantButton</code> and <code>ClockBadges</code> appear in the <a href="#pageheader">PageHeader</a> example.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>icon</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>href</code> <span class="required">required</span></td><td><code>string</code></td><td>The app's route.</td></tr><tr><td><code>description</code></td><td><code>string</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>disabledTooltip</code></td><td><code>string</code></td><td>Why the card is disabled — shown in a stareSDK <code>Tooltip</code> on hover or focus, and as the card's accessible label.</td></tr><tr><td><code>onNavigate</code></td><td><code>(href: string) =&gt; void</code></td><td>Client-side navigation for a plain click (e.g. react-router's <code>navigate</code>).</td></tr></tbody></table></div></details>
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.61 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

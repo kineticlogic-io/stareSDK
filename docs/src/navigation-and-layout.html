@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Navigation and layout</title>
+</head>
+<body>
+<h1>Navigation and layout</h1>
+<p class="lede">The page header, tabs, drawers and panels every page is built from.</p>
+
+<section class="component" data-component="PageHeader">
+<h2>PageHeader <span class="since">since 0.2.0</span></h2>
+<p class="summary">The glass page title bar, one per page, first in the column.</p>
+<div class="example" data-demo="pageheader" data-flush></div>
+<ul class="notes">
+  <li>It sets <code>document.title</code>.</li>
+  <li>Optional <code>leading</code>, <code>center</code> and <code>actions</code> slots take the home button, clocks, assistant and user chip.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Breadcrumbs">
+<h2>Breadcrumbs <span class="since">since 0.2.26</span></h2>
+<p class="summary">The trail from the app's home to the current page, for the page header's <code>leading</code> slot.</p>
+<div class="example" data-demo="breadcrumbs"></div>
+<ul class="notes">
+  <li>Every crumb but the last is a real link (pass <code>onNavigate</code> to route plain clicks); the last is the current page (<code>aria-current="page"</code>).</li>
+  <li><code>hideLabel</code> shows only a crumb's icon, named by its label.</li>
+  <li>Long labels truncate with the full label as a tooltip.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Tabs">
+<h2>Tabs <span class="since">since 0.2.0</span></h2>
+<p class="summary">Tabs for switching views: the page bar under the header, or inline inside a panel.</p>
+<div class="example" data-demo="tabs"></div>
+<ul class="notes">
+  <li><code>variant="bar"</code> is the page navigation directly under the header: uppercase, no icons.</li>
+  <li>The inline variant switches views inside a panel or drawer, with optional icons, counts and notification bubbles.</li>
+  <li>Both are WAI-ARIA tabs with arrow-key navigation; pair them with <code>TabPanel</code>.</li>
+</ul>
+</section>
+
+<section class="component" data-component="SideNav">
+<h2>SideNav <span class="since">since 0.2.0</span></h2>
+<p class="summary">The drawer for detail views, docked left or right, resizable, stacking with other drawers.</p>
+<div class="example" data-demo="sidenav"></div>
+<ul class="notes">
+  <li>It reserves page width through <code>--assistant-width</code> / <code>--dock-left-width</code> and must sit inside a <code>DockProvider</code>.</li>
+</ul>
+</section>
+
+<section class="component" data-component="CollapsiblePanel">
+<h2>CollapsiblePanel <span class="since">since 0.2.0</span></h2>
+<p class="summary">The titled, collapsible section every page is built from.</p>
+<div class="example" data-demo="collapsiblepanel"></div>
+<ul class="notes">
+  <li><code>titleActions</code> (directly after the title) and <code>actions</code> (right-aligned) hold the panel's own compact controls; clicks there never toggle it.</li>
+  <li><code>persistKey</code> remembers the open state.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Disclosure">
+<h2>Disclosure <span class="since">since 0.2.0</span></h2>
+<p class="summary">An inline expander.</p>
+<div class="example" data-demo="disclosure"></div>
+<ul class="notes">
+  <li>Its content renders only while open.</li>
+</ul>
+</section>
+
+<section class="component" data-component="AgentActivity">
+<h2>AgentActivity <span class="since">since 0.2.57</span></h2>
+<p class="summary">The agents an assistant turn runs, shown live.</p>
+<div class="example" data-demo="agent-activity"></div>
+<ul class="notes">
+  <li>The agents an assistant turn runs, live: one row per agent with its state and what it is doing now, opening to its steps and streamed thinking.</li>
+  <li>It folds into its summary while the answer streams.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Stepper">
+<h2>Stepper <span class="since">since 0.2.0</span></h2>
+<p class="summary">A compact wizard step header.</p>
+<div class="example" data-demo="stepper"></div>
+<ul class="notes">
+  <li>Completed or failed steps can be revisited; upcoming ones cannot.</li>
+</ul>
+</section>
+
+<section class="component" data-component="AppCard">
+<h2>AppCard <span class="since">since 0.2.0</span></h2>
+<p class="summary">The landing-page app tile.</p>
+<div class="example" data-demo="appcard"></div>
+<ul class="notes">
+  <li>It renders a real link, so Ctrl/⌘-click still opens a new tab; pass <code>onNavigate</code> to route a plain click through your router.</li>
+  <li><code>HomeButton</code>, <code>AssistantButton</code> and <code>ClockBadges</code> appear in the <a href="#pageheader">PageHeader</a> example.</li>
+</ul>
+</section>
+</body>
+</html>

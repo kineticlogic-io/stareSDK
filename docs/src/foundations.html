@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Foundations</title>
+</head>
+<body>
+<h1>Foundations</h1>
+
+    <p>Chrome colours come from two places, matched to where they are read. In CSS and inline <code>style={{}}</code>,
+      use <code>var(--token-name)</code>, resolved from <code>:root</code> (dark) and <code>[data-theme="light"]</code>
+      in <code>styles.css</code>. On JS, Canvas and other non-DOM render paths, use <code>chromeTheme.ts</code>'s
+      <code>DARK_THEME</code> / <code>LIGHT_THEME</code>, or <code>themeFor(name)</code>. Never call
+      <code>getComputedStyle</code> from a render path. Each swatch below shows the live token in the current theme,
+      with its dark and light values. Click a token name to copy <code>var(--…)</code>.</p>
+
+    <h2>Canonical roles</h2>
+    <p>The eight canonical token roles. Every surface, text run and accent in the system is one of these.</p>
+    <div data-demo="swatches-canonical"></div>
+
+    <h2>Surfaces, text and brand</h2>
+    <div data-demo="swatches-extended"></div>
+
+    <h2>Status and links</h2>
+    <p>Status colours go through <code>Badge</code> colours <code>success</code>, <code>warning</code>, <code>blue</code>
+      and <code>danger</code>. Links are always <code>--color-link</code> and underlined; the accent green is never a link.</p>
+    <div data-demo="swatches-status"></div>
+
+    <h2>Intelligence layer</h2>
+    <p>For charts, maps and overlays only, never for buttons or chrome. These are theme-invariant.</p>
+    <div data-demo="swatches-intel"></div>
+
+    <h2>Badge fills</h2>
+    <p><code>BADGE_BG</code> is one of the two deliberate raw-hex exceptions: <code>Badge</code>'s
+      <code>contrastText()</code> parses these as WCAG luminance values, so a <code>var()</code> string would not work.</p>
+    <div data-demo="swatches-badge"></div>
+
+    <h2>Severity ramp</h2>
+    <p><code>chromeTheme.ts</code>'s <code>severityRamp</code>, for topology, map and HUD-style consumers, is the other raw-hex
+      exception. Its hues stay distinct from the <code>--status-*</code> set.</p>
+    <div data-demo="swatches-severity"></div>
+
+    <h2>Classification markings</h2>
+    <p>Domain colours, not chrome. They read the same in both themes, so a marking never changes with the reader's setting.</p>
+    <div data-demo="swatches-classification"></div>
+
+    <h2>Typography</h2>
+    <p>Montserrat (<code>--font-sans</code>) for all chrome, Oswald (<code>--font-header</code>) for wordmarks only, and
+      <code>--font-mono</code> for data values only.</p>
+    <div class="example" data-demo="typography"></div>
+
+    <h2>Spacing, radii and shadows</h2>
+    <p>Page padding <code>--space-lg</code>; gap between panels <code>--space-md</code>; between related controls
+      <code>--space-sm</code>. Panels use <code>--radius-lg</code>, inputs and buttons <code>--radius-sm</code>/<code>--radius-md</code>.</p>
+    <div class="example" data-demo="scales"></div>
+
+    <h2>Icons</h2>
+    <p>Every icon a stareSDK component renders comes from <code>react-icons/tb</code> (Tabler). Use the same set for
+      anything you build around them. No other icon set, and no emoji or Unicode glyphs as affordances.</p>
+    <div class="example" data-demo="icons"></div>
+</body>
+</html>

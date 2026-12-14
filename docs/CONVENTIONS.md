@@ -47,8 +47,8 @@ package. This file is about how stareSDK itself is written.
   Versioning (see `docs/RELEASE.md`). A change to a component's props, tokens or behaviour updates,
   in the same change: its section of `README.md`, `DESIGN-CONTRACT.md` where the contract names the
   component, and its live example in `docs/src/`.
-- **Generated guide.** The component guide at `docs/index.html` and `docs/assets/` is built from
-  `docs/src/` by `npm run docs`, and the vaporwave showcase at `docs/vaporwave/` from
+- **Generated guide.** The component guide's pages (`docs/*.html`, one per entry in
+  `docs/build/pages.ts`) and `docs/assets/` are built from `docs/src/` by `npm run docs`, and the vaporwave showcase at `docs/vaporwave/` from
   `demo/vaporwave/` by `npm run demo:vaporwave:build`. Both outputs are committed because GitHub
   Pages serves them from `docs/`. Edit the sources and rebuild in the same change; a hand edit to
   the output is lost on the next build.

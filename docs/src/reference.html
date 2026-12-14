@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Reference</title>
+</head>
+<body>
+<h1>Reference</h1>
+
+    <h2>Hardcoded-hex exceptions</h2>
+    <p>Two places in the package keep raw hex literals instead of <code>var()</code> references, mirroring the same two
+      exceptions in OpenStare: <code>badgeTokens.ts</code>'s <code>BADGE_BG</code> (parsed for WCAG contrast) and
+      <code>chromeTheme.ts</code>'s <code>severityRamp</code>. Map feature, track, tactical and data-viz colours inside
+      OpenStare's layer rendering are deliberately theme-invariant and outside this package's scope.</p>
+
+    <h2>Peer dependencies</h2>
+    <p>stareSDK declares its runtime dependencies as <code>peerDependencies</code>, so your app controls the installed
+      versions: <code>react</code>, <code>react-dom</code>, <code>react-icons</code>, <code>framer-motion</code>,
+      <code>@dnd-kit/core</code>, <code>@dnd-kit/sortable</code>, <code>@dnd-kit/utilities</code>,
+      <code>react-markdown</code>, <code>remark-gfm</code>, <code>mdast-util-find-and-replace</code>, and
+      <code>mermaid</code> (optional, loaded with a dynamic <code>import()</code> only when <code>MDText</code> renders a Mermaid block).</p>
+
+    <h2>Lint</h2>
+    <p>The raw-colour-literal gate (<code>eslint/colorLiteralGate.js</code>) is exported for consuming apps, so colours stay on the tokens:</p>
+<pre><code>import { RAW_COLOR_LITERAL_SELECTORS } from '@kineticlogic/staresdk/eslint/colorLiteralGate.js'
+
+export default [{ files: ['src/**/*.{ts,tsx}'], rules: { 'no-restricted-syntax': ['error', ...RAW_COLOR_LITERAL_SELECTORS] } }]</code></pre>
+
+    <h2>Development</h2>
+<pre><code>npm install --legacy-peer-deps
+npm run check     # typecheck, lint (including the colour-literal gate) and tests
+npm run build     # dist/
+npm run docs      # this guide, into docs/</code></pre>
+    <p>To release, bump <code>version</code> in <code>package.json</code> and publish a GitHub release tagged
+      <code>v&lt;version&gt;</code>. The <code>publish</code> workflow then publishes the package to npm with provenance.</p>
+
+    <h2>License</h2>
+    <p><a href="https://github.com/kineticlogic-io/stareSDK/blob/main/LICENSE">MIT</a>. © 2026 kineticlogic.io. For consulting
+      or support, email <a href="mailto:admin@kineticlogic.io">admin@kineticlogic.io</a>.</p>
+</body>
+</html>

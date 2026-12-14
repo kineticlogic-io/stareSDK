@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forms and input · stareSDK</title>
+<meta name="description" content="The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%230FAF73' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%230FAF73' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
+  <script type="module" crossorigin src="./assets/main-BHOWYHWl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-D8O1QWPS.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
+  <span class="guide-version">v0.2.61</span>
+  <span class="guide-search" id="header-search"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/staresdk">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html" aria-current="page">Forms and input</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#label-and-input">Label and Input</a><a class="toc-link toc-link--sub" href="#textarea">Textarea</a><a class="toc-link toc-link--sub" href="#searchinput">SearchInput</a><a class="toc-link toc-link--sub" href="#select">Select</a><a class="toc-link toc-link--sub" href="#fieldselect">FieldSelect</a><a class="toc-link toc-link--sub" href="#multiselect">MultiSelect</a><a class="toc-link toc-link--sub" href="#taginput">TagInput</a><a class="toc-link toc-link--sub" href="#unitselect">UnitSelect</a><a class="toc-link toc-link--sub" href="#checkbox">Checkbox</a><a class="toc-link toc-link--sub" href="#radiogroup">RadioGroup</a><a class="toc-link toc-link--sub" href="#toggle">Toggle</a><a class="toc-link toc-link--sub" href="#slider">Slider</a><a class="toc-link toc-link--sub" href="#opacityslider">OpacitySlider</a><a class="toc-link toc-link--sub" href="#rangeslider">RangeSlider</a><a class="toc-link toc-link--sub" href="#zoomrangeslider">ZoomRangeSlider</a><a class="toc-link toc-link--sub" href="#colorpicker">ColorPicker</a><a class="toc-link toc-link--sub" href="#ramppicker">RampPicker</a><a class="toc-link toc-link--sub" href="#typeaheadpicker">TypeaheadPicker</a><a class="toc-link toc-link--sub" href="#filedropzone">FileDropZone</a><a class="toc-link toc-link--sub" href="#codeeditor">CodeEditor</a></div><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Forms and input</h1>
+<p class="lede">Fields, pickers, sliders and the other controls that take input.</p>
+
+<section class="component">
+<h2 id="label-and-input" class="guide-heading">Label and Input <span class="since">since 0.2.0</span><a class="guide-anchor" href="#label-and-input" aria-label="Link to this section">#</a></h2>
+<p class="summary">Every text or number field is a <code>Label</code> (uppercase, secondary) above an <code>Input</code>.</p>
+<div class="example" data-demo="input"></div>
+<ul class="notes">
+  <li><code>error</code> turns the border destructive.</li>
+</ul>
+<details class="props"><summary>Label props <span class="count">1</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td></td></tr></tbody></table></div></details>
+<details class="props"><summary>Input props <span class="count">3</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td><code>'md' | 'lg'</code></td><td></td></tr><tr><td><code>error</code></td><td><code>boolean</code></td><td>Applies the destructive border color. Additive — no current call site uses this.</td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>React 19 ref-as-prop (no forwardRef needed). Additive — needed by call sites that autofocus the input on mount (e.g. <code>CreateUserModal</code>'s email field).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="textarea" class="guide-heading">Textarea <span class="since">since 0.2.59</span><a class="guide-anchor" href="#textarea" aria-label="Link to this section">#</a></h2>
+<p class="summary">The multi-line field: <code>Input</code>'s surface, border, focus and placeholder, for text that runs to several lines.</p>
+<div class="example" data-demo="textarea"></div>
+<ul class="notes">
+  <li><code>rows</code> sets the starting height (default 6) and the user resizes it vertically.</li>
+  <li><code>mono</code> sets it in the monospace face, for text whose line breaks matter; <code>error</code> turns the border destructive.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">3</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>mono</code></td><td><code>boolean</code></td><td>Set the text in the monospace face.</td></tr><tr><td><code>error</code></td><td><code>boolean</code></td><td>Applies the destructive border color.</td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;HTMLTextAreaElement&gt;</code></td><td>React 19 ref-as-prop, forwarded to the <code>&lt;textarea&gt;</code>.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="searchinput" class="guide-heading">SearchInput <span class="since">since 0.2.25</span><a class="guide-anchor" href="#searchinput" aria-label="Link to this section">#</a></h2>
+<p class="summary">The search field: an <code>Input</code> with a leading search icon and, once it holds text, a clear button.</p>
+<div class="example" data-demo="searchinput"></div>
+<ul class="notes">
+  <li>Escape clears it (an Escape on an empty field still reaches the surrounding modal or drawer).</li>
+  <li><code>onChange</code> reports every keystroke; <code>onDebouncedChange</code> reports the text once typing pauses for <code>debounceMs</code> (default 250), and at once when the field is cleared.</li>
+  <li><code>size="sm"</code> fits a panel header.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">13</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string) =&gt; void</code></td><td>Called with the new text on every change (and with <code>''</code> when cleared).</td></tr><tr><td><code>onDebouncedChange</code></td><td><code>(value: string) =&gt; void</code></td><td>Called with the text once it has stopped changing for <code>debounceMs</code>, and at once on clear.</td></tr><tr><td><code>debounceMs</code></td><td><code>number</code></td><td>Pause before <code>onDebouncedChange</code> fires, in ms (default 250).</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name of the field (required: a search box rarely has a visible label).</td></tr><tr><td><code>autoFocus</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>name</code></td><td><code>string</code></td><td></td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;HTMLInputElement&gt;</code></td><td>React 19 ref-as-prop, forwarded to the <code>&lt;input&gt;</code>.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Style for the outer wrapper (e.g. a <code>width</code>).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="select" class="guide-heading">Select <span class="since">since 0.2.0</span><a class="guide-anchor" href="#select" aria-label="Link to this section">#</a></h2>
+<p class="summary">Pick one value from a list of options, with an optional "nothing chosen" placeholder.</p>
+<div class="example" data-demo="select"></div>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>SelectOption[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>Text of the leading &quot;nothing chosen&quot; option; omit to offer none.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>For a <code>&lt;label htmlFor&gt;</code>.</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>title</code></td><td><code>string</code></td><td></td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;HTMLSelectElement&gt;</code></td><td></td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>id</code>, <code>name</code>, <code>required</code>, <code>title</code>, <code>ref</code>: 0.2.13+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="fieldselect" class="guide-heading">FieldSelect <span class="since">since 0.2.0</span><a class="guide-anchor" href="#fieldselect" aria-label="Link to this section">#</a></h2>
+<p class="summary">Pick one field by name.</p>
+<div class="example" data-demo="fieldselect"></div>
+<ul class="notes">
+  <li><code>allowNone</code> adds a leading "None"; options can be disabled with a reason.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fields</code> <span class="required">required</span></td><td><code>FieldSelectOption[]</code></td><td>The candidate fields to offer, rendered in the given order.</td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string | null</code></td><td>Currently selected field name, or <code>null</code> for the None option (requires <code>allowNone</code>).</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(field: string | null) =&gt; void</code></td><td>Called with the selected field's <code>name</code>, or <code>null</code> when the None option is chosen.</td></tr><tr><td><code>allowNone</code></td><td><code>boolean</code></td><td>Render a leading <code>&lt;option value=&quot;&quot;&gt;None&lt;/option&gt;</code>. Default false.</td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Applied as the <code>&lt;select&gt;</code>'s <code>aria-label</code>.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Merged onto the base metrics — lets a caller set width/flex without forking them.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="multiselect" class="guide-heading">MultiSelect <span class="since">since 0.2.0</span><a class="guide-anchor" href="#multiselect" aria-label="Link to this section">#</a></h2>
+<p class="summary">Choose several values from a dropdown checklist.</p>
+<div class="example" data-demo="multiselect"></div>
+<ul class="notes">
+  <li><code>locked</code> options are always on.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>MultiSelectOption[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string[]</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string[]) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>Summary text when nothing is chosen (default &quot;None&quot;).</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>Show the control as an <code>xs</code> icon button with this glyph, the list floating below it.</td></tr><tr><td><code>align</code></td><td><code>'left' | 'right'</code></td><td>Icon mode: which edge of the button the floating list lines up with (default <code>left</code>).</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>icon</code> trigger: 0.2.6+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="taginput" class="guide-heading">TagInput <span class="since">since 0.2.20</span><a class="guide-anchor" href="#taginput" aria-label="Link to this section">#</a></h2>
+<p class="summary">Type values and press Enter or comma to add each as a chip; paste a comma-separated list to add them all.</p>
+<div class="example" data-demo="taginput"></div>
+<ul class="notes">
+  <li>Backspace in the empty input removes the last chip, and each chip has its own ×.</li>
+  <li>Values are trimmed and never added twice; <code>normalize</code> (e.g. lower-casing) runs first, and a value <code>validate</code> rejects is not added — its message shows under the field.</li>
+  <li><code>suggestions</code> lists matching values as you type (free entry still works), <code>maxItems</code> caps the count, and <code>readOnly</code> shows the chips alone.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">14</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string[]</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string[]) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Names the field for assistive technology (the input and the chip group).</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>The input's id, so a <code>Label htmlFor</code> can point at it.</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td></td></tr><tr><td><code>validate</code></td><td><code>(value: string) =&gt; string | null</code></td><td>A message for a value that may not be added, or <code>null</code> when it may.</td></tr><tr><td><code>normalize</code></td><td><code>(value: string) =&gt; string</code></td><td>Applied to each trimmed value before it is checked and added (e.g. lower-casing).</td></tr><tr><td><code>suggestions</code></td><td><code>string[]</code></td><td>Values offered as the user types; free entry is still allowed.</td></tr><tr><td><code>maxItems</code></td><td><code>number</code></td><td>No more values are added once there are this many.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>readOnly</code></td><td><code>boolean</code></td><td>Show the chips only: no input and no remove buttons.</td></tr><tr><td><code>removeLabel</code></td><td><code>(value: string) =&gt; string</code></td><td>A chip's × button label (default &quot;Remove &lt;value&gt;&quot;), e.g. to tell tag chips from other rows.</td></tr><tr><td><code>aria-describedby</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li>A comma from a touch keyboard or autofill ends a value, and the placeholder shows only while there are no chips: 0.2.21+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="unitselect" class="guide-heading">UnitSelect <span class="since">since 0.2.0</span><a class="guide-anchor" href="#unitselect" aria-label="Link to this section">#</a></h2>
+<p class="summary">Pick a unit, orientation convention or confidence level.</p>
+<div class="example" data-demo="unitselect"></div>
+<ul class="notes">
+  <li>The <code>family</code> picks the list; conversions live in <code>units.ts</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>family</code> <span class="required">required</span></td><td><code>'distance' | 'elevation' | 'elevation-reference' | 'orientation' | 'confidence' | 'speed' | 'time'</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>speed</code> (m/s, km/h, knots, mph) and <code>time</code> (seconds, minutes, hours, days) families: 0.2.18+</li>
+</ul>
+</details>
+</section>
+
+<section class="component">
+<h2 id="checkbox" class="guide-heading">Checkbox <span class="since">since 0.2.12</span><a class="guide-anchor" href="#checkbox" aria-label="Link to this section">#</a></h2>
+<p class="summary">A real checkbox with a label, the accent tint, and an indeterminate state.</p>
+<div class="example" data-demo="checkbox"></div>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>checked</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(checked: boolean, event: ChangeEvent&lt;HTMLInputElement&gt;) =&gt; void</code></td><td>Called with the new checked state. Never called while <code>disabled</code>.</td></tr><tr><td><code>label</code></td><td><code>ReactNode</code></td><td>Visible label beside the box. Without one, pass <code>ariaLabel</code>.</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>Accessible name when there is no visible <code>label</code>.</td></tr><tr><td><code>indeterminate</code></td><td><code>boolean</code></td><td>Neither checked nor unchecked (e.g. a &quot;select all&quot; over a partial selection).</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td><code>sm</code> (13px box, 11px text) or <code>md</code> (default: 14px box, 12px text).</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>name</code></td><td><code>string</code></td><td></td></tr><tr><td><code>title</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Style for the outer element (the label, or the input when there is no label).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="radiogroup" class="guide-heading">RadioGroup <span class="since">since 0.2.15</span><a class="guide-anchor" href="#radiogroup" aria-label="Link to this section">#</a></h2>
+<p class="summary">One choice from a short list the reader should see side by side (use <code>Select</code> when the list is long).</p>
+<div class="example" data-demo="radiogroup"></div>
+<ul class="notes">
+  <li>Real radios in a <code>radiogroup</code>: one tab stop, and the arrow keys move and choose.</li>
+  <li>Options take a <code>description</code> and <code>disabled</code>; <code>orientation="horizontal"</code> lays them in a row.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>RadioOption[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string | null</code></td><td>The chosen option's value, or <code>null</code> when none is chosen.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string) =&gt; void</code></td><td>Called with the newly chosen option's value.</td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Accessible name of the group (required even with a visible <code>label</code>).</td></tr><tr><td><code>label</code></td><td><code>ReactNode</code></td><td>Optional visible group heading above the options.</td></tr><tr><td><code>orientation</code></td><td><code>'vertical' | 'horizontal'</code></td><td><code>vertical</code> (default) stacks the options; <code>horizontal</code> lays them out in a row.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>Disable every option.</td></tr><tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td><code>sm</code> (13px control, 11px text) or <code>md</code> (default: 14px control, 12px text).</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>The radios' shared <code>name</code>; one is generated when omitted.</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Style for the group's outer element.</td></tr><tr><td><code>optionStyle</code></td><td><code>CSSProperties</code></td><td>Style for each option's row (the label), merged last — like <code>Checkbox</code>'s <code>style</code>.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="toggle" class="guide-heading">Toggle <span class="since">since 0.2.0</span><a class="guide-anchor" href="#toggle" aria-label="Link to this section">#</a></h2>
+<p class="summary">On/off settings.</p>
+<div class="example" data-demo="toggle"></div>
+<ul class="notes">
+  <li>It renders no label of its own, so compose one beside it.</li>
+  <li><code>onColor</code> can mark a warning state.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>boolean</code></td><td>Current on/off state.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(next: boolean) =&gt; void</code></td><td>Called with the negated value on click. Never called while <code>disabled</code>.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onColor</code></td><td><code>string</code></td><td>Track background when <code>value</code> is true. Defaults to <code>var(--color-accent)</code>. <code>DisconnectedModeToggle</code> passes <code>var(--status-warning)</code> — airgap/disconnected mode reads as a warning state, not a neutral &quot;on.&quot; Do not fold that into the default.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td>Required — <code>ui/Toggle</code> renders no label of its own; the caller composes one alongside it.</td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td>Track/knob size. <code>'md'</code> (default) is the original geometry (48x26 track, 18px knob) — unchanged for every existing call site. <code>'sm'</code> is ~40% smaller (29x16 track, 12px knob), added for compact inline label+switch rows (Phase 115 operator UAT feedback, 2026-09-02 — the kebab's Popups/Historic Mode rows read as oversized at the full <code>'md'</code> size).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="slider" class="guide-heading">Slider <span class="since">since 0.2.0</span><a class="guide-anchor" href="#slider" aria-label="Link to this section">#</a></h2>
+<p class="summary">The standard single-handle numeric slider, for any min, max and step.</p>
+<div class="example" data-demo="slider"></div>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>number</code></td><td>Current value, within [min, max].</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: number) =&gt; void</code></td><td>Called with the new value.</td></tr><tr><td><code>min</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>max</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>step</code></td><td><code>number</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>aria-label</code></td><td><code>string</code></td><td></td></tr><tr><td><code>formatValue</code></td><td><code>(value: number) =&gt; string</code></td><td>Formats the visible value label and the <code>aria-valuetext</code>. Omit for no visible label.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="opacityslider" class="guide-heading">OpacitySlider <span class="since">since 0.2.0</span><a class="guide-anchor" href="#opacityslider" aria-label="Link to this section">#</a></h2>
+<p class="summary">The single opacity control, 0–100.</p>
+<div class="example" data-demo="opacityslider"></div>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>number</code></td><td>Current value, 0–100.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: number) =&gt; void</code></td><td>Called with the new 0–100 value.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>aria-label</code></td><td><code>string</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="rangeslider" class="guide-heading">RangeSlider <span class="since">since 0.2.45</span><a class="guide-anchor" href="#rangeslider" aria-label="Link to this section">#</a></h2>
+<p class="summary">A dual-handle numeric range: a minimum and a maximum on one track that never cross.</p>
+<div class="example" data-demo="rangeslider"></div>
+<ul class="notes">
+  <li><code>formatValue</code> shows each end's value.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>minValue</code> <span class="required">required</span></td><td><code>number</code></td><td>Current minimum. Always &lt;= maxValue after any onChange.</td></tr><tr><td><code>maxValue</code> <span class="required">required</span></td><td><code>number</code></td><td>Current maximum. Always &gt;= minValue after any onChange.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(min: number, max: number) =&gt; void</code></td><td>Called with a clamped, non-crossing (min, max) pair.</td></tr><tr><td><code>min</code> <span class="required">required</span></td><td><code>number</code></td><td>Lower bound for both handles.</td></tr><tr><td><code>max</code> <span class="required">required</span></td><td><code>number</code></td><td>Upper bound for both handles.</td></tr><tr><td><code>step</code></td><td><code>number</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>ariaLabels</code> <span class="required">required</span></td><td><code>[string, string]</code></td><td>The two handles' accessible names: [minimum handle, maximum handle].</td></tr><tr><td><code>formatValue</code></td><td><code>(value: number) =&gt; string</code></td><td>Formats the visible end values and each handle's <code>aria-valuetext</code>. Default: the number.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="zoomrangeslider" class="guide-heading">ZoomRangeSlider <span class="since">since 0.2.0</span><a class="guide-anchor" href="#zoomrangeslider" aria-label="Link to this section">#</a></h2>
+<p class="summary">A dual-handle zoom range that never crosses.</p>
+<div class="example" data-demo="zoomrangeslider"></div>
+<ul class="notes">
+  <li>With <code>currentZoom</code>, it can set either end from the map's zoom.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>minValue</code> <span class="required">required</span></td><td><code>number</code></td><td>Current minimum zoom (inclusive). Always &lt;= maxValue after any onChange.</td></tr><tr><td><code>maxValue</code> <span class="required">required</span></td><td><code>number</code></td><td>Current maximum zoom (inclusive). Always &gt;= minValue after any onChange.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(min: number, max: number) =&gt; void</code></td><td>Called with a clamped, non-crossing (min, max) pair.</td></tr><tr><td><code>min</code></td><td><code>number</code></td><td>Lower bound for both handles. Defaults to 0 (analysis map minZoom).</td></tr><tr><td><code>max</code></td><td><code>number</code></td><td>Upper bound for both handles. Defaults to 19 (analysis map maxZoom).</td></tr><tr><td><code>currentZoom</code></td><td><code>number</code></td><td>The map's current zoom level — enables the &quot;set from current zoom&quot; buttons.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="colorpicker" class="guide-heading">ColorPicker <span class="since">since 0.2.0</span><a class="guide-anchor" href="#colorpicker" aria-label="Link to this section">#</a></h2>
+<p class="summary">A swatch popover with a custom hex field.</p>
+<div class="example" data-demo="colorpicker"></div>
+<ul class="notes">
+  <li>Its value is always a resolved hex, never a token.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td>Current value — always a resolved hex string (e.g. <code>#0faf73</code>), never a <code>var()</code> token.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(hex: string) =&gt; void</code></td><td>Called with a normalized lowercase hex string (e.g. <code>#0faf73</code>).</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>aria-label</code></td><td><code>string</code></td><td></td></tr><tr><td><code>placement</code></td><td><code>'bottom' | 'top'</code></td><td>Popover open direction — <code>'bottom'</code> (default, unchanged) or <code>'top'</code> (opens upward; see module doc).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="ramppicker" class="guide-heading">RampPicker <span class="since">since 0.2.0</span><a class="guide-anchor" href="#ramppicker" aria-label="Link to this section">#</a></h2>
+<p class="summary">Pick a curated ColorBrewer ramp (graduated or categorized), with a reverse toggle.</p>
+<div class="example" data-demo="ramppicker"></div>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>rampId</code> <span class="required">required</span></td><td><code>string</code></td><td>id of the currently selected curated ramp — see <code>colorRamps.ts</code>'s <code>RAMPS</code>.</td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(rampId: string) =&gt; void</code></td><td></td></tr><tr><td><code>reversed</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onReverseChange</code> <span class="required">required</span></td><td><code>(reversed: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>kind</code></td><td><code>'sequential-diverging' | 'qualitative'</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="typeaheadpicker" class="guide-heading">TypeaheadPicker <span class="since">since 0.2.0</span><a class="guide-anchor" href="#typeaheadpicker" aria-label="Link to this section">#</a></h2>
+<p class="summary">The dropdown shell for search-and-pick from many items.</p>
+<div class="example" data-demo="typeahead"></div>
+<ul class="notes">
+  <li>The dropdown shell for search-and-pick from many: glass panel, highlight, loading, error and empty states.</li>
+  <li>It owns no fetching.</li>
+  <li>Render the input as its sibling inside a <code>position: relative</code> wrapper.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">14</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>items</code> <span class="required">required</span></td><td><code>T[]</code></td><td></td></tr><tr><td><code>getKey</code> <span class="required">required</span></td><td><code>(item: T) =&gt; string</code></td><td></td></tr><tr><td><code>renderRow</code> <span class="required">required</span></td><td><code>(item: T, state: TypeaheadRowState) =&gt; React.ReactNode</code></td><td></td></tr><tr><td><code>onSelect</code> <span class="required">required</span></td><td><code>(item: T) =&gt; void</code></td><td></td></tr><tr><td><code>onDismiss</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>highlightIndex</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>onHighlightChange</code> <span class="required">required</span></td><td><code>(index: number) =&gt; void</code></td><td></td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>error</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>emptyCopy</code></td><td><code>string</code></td><td></td></tr><tr><td><code>footer</code></td><td><code>React.ReactNode</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>anchor</code></td><td><code>'below-input' | 'below-container'</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="filedropzone" class="guide-heading">FileDropZone <span class="since">since 0.2.0</span><a class="guide-anchor" href="#filedropzone" aria-label="Link to this section">#</a></h2>
+<p class="summary">Drag-and-drop or browse, with extension checks on both paths and optional progress.</p>
+<div class="example" data-demo="filedropzone"></div>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>inputId</code> <span class="required">required</span></td><td><code>string</code></td><td>Stable DOM id for the hidden &lt;input type=&quot;file&quot;&gt; and its &lt;label htmlFor&gt;. Required.</td></tr><tr><td><code>accept</code> <span class="required">required</span></td><td><code>string</code></td><td><code>accept</code> attribute value — filters the BROWSE dialog only.</td></tr><tr><td><code>acceptedExtensions</code> <span class="required">required</span></td><td><code>string[]</code></td><td>Lowercase extensions WITHOUT the dot. Validated on BOTH the drop and browse paths.</td></tr><tr><td><code>file</code> <span class="required">required</span></td><td><code>File | null</code></td><td>Controlled selection. The parent owns it.</td></tr><tr><td><code>onFileChange</code> <span class="required">required</span></td><td><code>(file: File | null) =&gt; void</code></td><td>Emitted with the accepted File, or with null when the selection is cleared.</td></tr><tr><td><code>onReject</code></td><td><code>(message: string) =&gt; void</code></td><td>Emitted with a human-readable reason when a candidate fails the extension check.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>Blocks click / keyboard / drop interaction.</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>Uppercase field label above the zone. Omitted renders no label.</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td>Helper copy below the zone (accepted formats, size limit).</td></tr><tr><td><code>progress</code></td><td><code>number | null</code></td><td>0-100 determinate progress, or null/undefined for no bar. Renders a compositor-safe transform-scaled bar plus a percent readout inside the zone.</td></tr><tr><td><code>compact</code></td><td><code>boolean</code></td><td>Compact height (72px min) for inline/row contexts; default is the 110px full height.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="codeeditor" class="guide-heading">CodeEditor <span class="since">since 0.2.0</span><a class="guide-anchor" href="#codeeditor" aria-label="Link to this section">#</a></h2>
+<p class="summary">A CodeMirror 6 JSON, HTML or text editor, token-themed, with parse errors, caller-supplied diagnostics and caller-supplied completions.</p>
+<div class="example" data-demo="codeeditor"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/code-editor</code>.</li>
+  <li>Try breaking the JSON, or type <code>{</code> in the template to pick a field.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>onChange</code></td><td><code>(value: string) =&gt; void</code></td><td></td></tr><tr><td><code>language</code></td><td><code>'json' | 'text' | 'html'</code></td><td></td></tr><tr><td><code>readOnly</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>diagnostics</code></td><td><code>CodeEditorDiagnostic[]</code></td><td></td></tr><tr><td><code>minHeight</code></td><td><code>number</code></td><td></td></tr><tr><td><code>maxHeight</code></td><td><code>number</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td></td></tr><tr><td><code>completions</code></td><td><code>CodeEditorCompletionSource</code></td><td>Completions as the user types; see the component doc.</td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>language="html"</code>, <code>completions</code>: 0.2.10+</li>
+</ul>
+</details>
+</section>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./actions-and-controls.html"><span>Previous</span><strong>Actions and controls</strong></a><a class="pager-link pager-next" href="./overlays-and-menus.html"><span>Next</span><strong>Overlays and menus</strong></a></nav>
+    <footer class="guide-footer">stareSDK v0.2.61 · the Elite Command Design System · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+  </main>
+</div>
+</body>
+</html>

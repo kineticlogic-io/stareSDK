@@ -10,10 +10,10 @@ app: it has no router, no app state, no API client and no backend.
   component guide and the demo only.
 - **Layout:** `src/` the package (`components/`, `styles/` tokens and themes, `theme/`, `csp/`,
   `internal/`, `units/`; one `src/<entry>.ts` per subpath export); `eslint/` the shared
-  colour-literal gate, published with the package; `docs/src/` the component guide's source, built
-  into `docs/` (GitHub Pages); `demo/vaporwave/` the look's showcase site, built into
-  `docs/vaporwave/`; `scripts/` build and release checks; `DESIGN-CONTRACT.md` the contract for
-  apps built on the package.
+  colour-literal gate, published with the package; `docs/src/` the component guide's source and
+  `docs/build/` its page build, built into `docs/` (GitHub Pages); `demo/vaporwave/` the look's
+  showcase site, built into `docs/vaporwave/`; `scripts/` build and release checks;
+  `DESIGN-CONTRACT.md` the contract for apps built on the package.
 - **Quality gate:** from the repo root, on any host with Node 22:
   `npm ci --legacy-peer-deps && npm run check && npm run build`.
 - **Releases:** follow `docs/RELEASE.md` exactly.
@@ -66,7 +66,7 @@ Full text and rationale for every Kinetic Logic rule below: `STYLE-GUIDE.md` in
 - **One public surface:** `src/index.ts` is a flat list of re-exports, with no re-aliasing or
   re-shaping. A change to a component's props, tokens or behaviour updates `README.md`,
   `DESIGN-CONTRACT.md` where it applies, and the guide in `docs/src/`, in the same change.
-- **Generated guide:** `docs/index.html`, `docs/assets/` and `docs/vaporwave/` are built by
+- **Generated guide:** the guide pages `docs/*.html`, `docs/assets/` and `docs/vaporwave/` are built by
   `npm run docs` and `npm run demo:vaporwave:build`; never edit them by hand.
 - **OS-neutral scripts:** build and release steps are Node scripts, never shell commands.
 

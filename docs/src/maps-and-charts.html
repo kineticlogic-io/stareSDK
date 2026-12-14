@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Maps and charts</title>
+</head>
+<body>
+<h1>Maps and charts</h1>
+<p class="lede">Maps, charts, timelines and graphs. Most load from their own entry point, with their own peer dependencies.</p>
+
+<section class="component" data-component="MapView">
+<h2>MapView <span class="since">since 0.2.0</span></h2>
+<p class="summary">A MapLibre GL map of points and polylines on the offline basemap style (theme-aware), with selection, fit-to-points and parent-driven <code>fitTo</code>.</p>
+<div class="example" data-demo="mapview"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/map-view</code>.</li>
+  <li>Point and line colours are data colours and stay the same in both themes.</li>
+  <li>Set MapLibre's worker URL once in your app: <code>setWorkerUrl(maplibreWorkerUrl)</code> with <code>import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&amp;url'</code>.</li>
+</ul>
+</section>
+
+<section class="component" data-component="NotebookOutput">
+<h2>NotebookOutput <span class="since">since 0.2.58</span></h2>
+<p class="summary">One Jupyter cell output (nbformat 4): stream text, an error, or the richest representation in a display's MIME bundle.</p>
+<div class="example" data-demo="notebookoutput"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/notebook-output</code>.</li>
+  <li>A Vega-Lite chart, GeoJSON on a map with its table under it, a table with how many rows of the total it shows, an image, sanitized HTML (no script, no inline style), Markdown, JSON, else plain text.</li>
+  <li>Charts load on demand and run under a strict content-security policy.</li>
+</ul>
+</section>
+
+<section class="component" data-component="TimeSeriesChart">
+<h2>TimeSeriesChart <span class="since">since 0.2.0</span></h2>
+<p class="summary">A compact uPlot line chart over time.</p>
+<div class="example" data-demo="timeserieschart"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/chart</code>.</li>
+  <li>Colours come from tokens and update when the theme changes.</li>
+  <li>Each series picks a <code>tone</code>, never a colour, and the legend shows values under the cursor.</li>
+</ul>
+</section>
+
+<section class="component" data-component="ProfileChart">
+<h2>ProfileChart <span class="since">since 0.2.0</span></h2>
+<p class="summary">Height against distance along a path, in plain SVG with token colours.</p>
+<div class="example" data-demo="profilechart"></div>
+<ul class="notes">
+  <li><code>null</code> heights break the line; an optional dashed sight line and obstruction marker show line of sight.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Timeline">
+<h2>Timeline <span class="since">since 0.2.30</span></h2>
+<p class="summary">Dated entries on a horizontal time axis, in lanes that never overlap: an entry with an <code>end</code> is a bar, one without is a point.</p>
+<div class="example" data-demo="timeline"></div>
+<ul class="notes">
+  <li>The axis adapts from centuries down to days, a dashed line marks today, and each entry's <code>tone</code> picks a token colour.</li>
+  <li>Drag to pan, wheel or pinch to zoom, or use the buttons; entries are buttons in time order (arrow keys move, Enter selects, <code>+</code>/<code>-</code> zoom).</li>
+  <li>The window is uncontrolled (<code>initialRange</code>, else fitted to the entries) or controlled (<code>range</code> + <code>onRangeChange</code>).</li>
+  <li>Only entries near the view are rendered, so hundreds stay smooth.</li>
+  <li>A label beside a point or a short bar reserves its width when lanes are packed, so labels show in full.</li>
+  <li>Without <code>height</code> the timeline is as tall as its lanes, between <code>minHeight</code> and <code>maxHeight</code> (default 320), and scrolls past that.</li>
+</ul>
+</section>
+
+<section class="component" data-component="PlaybackTimeline">
+<h2>PlaybackTimeline <span class="since">since 0.2.46</span></h2>
+<p class="summary">A time axis for playing data back.</p>
+<div class="example" data-demo="playbacktimeline"></div>
+<ul class="notes">
+  <li>Each series gets a named <strong>swim lane</strong> showing when it has data: bars of its counts in equal buckets (<code>density</code>), marks for individual events (<code>instants</code>), or both.</li>
+  <li>A resizable <strong>time range</strong> says what is shown; its end is the <strong>playhead</strong>.</li>
+  <li>Drag the range to move it, drag a handle to resize it, press anywhere else on the plot to scrub (the range keeps its width and its end follows the pointer).</li>
+  <li>Every change is reported as it happens, then once more with <code>final: true</code> on release.</li>
+  <li>The toolbar has three cells, left, centred and right, and <code>toolbar</code> lists which controls go in each: <code>readout</code> (the range as text), <code>live</code>, <code>playback</code> (step back, play/pause, step forward), <code>step</code> (presets from one second to a day, or <em>Custom…</em>: a value and a time unit, with an InfoTip whose text is <code>stepInfo</code>) and <code>zoom</code>.</li>
+  <li>A control listed nowhere is hidden.</li>
+  <li>By default (<code>DEFAULT_PLAYBACK_TOOLBAR</code>) the readout and LIVE are on the left, playback then the step size are centred, and zoom is on the right.</li>
+  <li>Playback is controlled and the component owns no timer: the caller's clock advances the range with <code>advanceSelection(selection, step, dir, extent)</code>, which stops at the edge of the extent.</li>
+  <li>Wheel or pinch zooms the view about the pointer, a sideways wheel or Shift+drag pans it, and the view never leaves <code>extent</code>.</li>
+  <li>Times are epoch milliseconds, shown in UTC.</li>
+  <li>Since 0.2.47, <code>live</code> shows a LIVE badge beside the readout (the caller decides: its range reaches now and live data is shown).</li>
+  <li>Since 0.2.48, <code>resizable</code> adds a drag handle on the top edge (Up/Down arrows on it too) that sets the height between <code>minHeight</code> and <code>maxHeight</code>; with <code>storageKey</code> the height persists, like <code>SideNav</code>'s width.</li>
+</ul>
+</section>
+
+<section class="component" data-component="RecordTable">
+<h2>RecordTable <span class="since">since 0.2.32</span></h2>
+<p class="summary">Records (JSON objects) side by side: one row each, one column per field, nested fields as dotted paths.</p>
+<div class="example" data-demo="recordtable"></div>
+<ul class="notes">
+  <li>Give a row its <code>before</code> and the table shows what changed: added and changed fields are tinted, removed ones struck through.</li>
+  <li>A row with <code>dropped</code> shows the reason instead of its fields.</li>
+  <li>The header and the first column stay in view as it scrolls; <code>onRowClick</code> and <code>selectedId</code> pick a row.</li>
+  <li>The helpers (<code>flattenRecord</code>, <code>recordColumns</code>, <code>cellChange</code>, <code>formatCell</code>) are exported.</li>
+  <li>From 0.2.33, <code>draggableColumns</code> lets a column's header be dragged out, carrying its field path as <code>RECORD_FIELD_MIME</code>.</li>
+</ul>
+</section>
+
+<section class="component" data-component="Tray">
+<h2>Tray <span class="since">since 0.2.32</span></h2>
+<p class="summary">A panel docked to the bottom of its container, like a browser's developer tools.</p>
+<div class="example" data-demo="tray"></div>
+<ul class="notes">
+  <li>Its header bar (title, <code>actions</code>, chevron) is always there; open, its body scrolls on its own and is resized by dragging its top edge or with the arrow keys there.</li>
+  <li><code>storageKey</code> keeps the height.</li>
+  <li>Place it last in a flex column.</li>
+</ul>
+</section>
+
+<section class="component" data-component="GraphView">
+<h2>GraphView <span class="since">since 0.2.0</span></h2>
+<p class="summary">A directed graph for lineage, provenance and pipelines: React Flow rendering, dagre layout and token-styled nodes.</p>
+<div class="example" data-demo="graphview"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/graph-view</code>.</li>
+  <li><code>ended</code> edges are dashed, and <code>animated</code> edges move to show data flowing (drawn still under reduced motion).</li>
+</ul>
+</section>
+
+<section class="component" data-component="FlowCanvas">
+<h2>FlowCanvas <span class="since">since 0.2.22</span></h2>
+<p class="summary">An editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour on tokens.</p>
+<div class="example" data-demo="flowcanvas"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/flow-canvas</code>.</li>
+  <li>You own the graph and your node renderers; FlowCanvas adds a palette (drag a step on, or focus it and press Enter; give items a <code>group</code> to list them under section headings, 0.2.24+), a connection rule (<code>isValidConnection</code>), zoom and fit controls, an optional minimap, Delete to remove the selection, and <code>readOnly</code>.</li>
+</ul>
+</section>
+</body>
+</html>
