@@ -51,7 +51,7 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     draggingRef.current = true
     offsetRef.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }
-    try { (e.currentTarget as Element).setPointerCapture(e.pointerId) } catch { /* noop */ }
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* noop */ }
     e.preventDefault()
   }, [pos.x, pos.y])
 
@@ -65,7 +65,7 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
   const onPointerUp = useCallback((e: React.PointerEvent) => {
     if (!draggingRef.current) return
     draggingRef.current = false
-    try { (e.currentTarget as Element).releasePointerCapture(e.pointerId) } catch { /* noop */ }
+    try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* noop */ }
     setPos(p => {
       try { localStorage.setItem(storageKey, JSON.stringify(p)) } catch { /* ignore */ }
       return p

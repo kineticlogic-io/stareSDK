@@ -50,8 +50,8 @@ function renderFacets(props: Partial<FacetsProps> = {}) {
     container,
     onToggle,
     onClear,
-    options: () => Array.from(container.querySelectorAll('button[aria-pressed]')) as HTMLButtonElement[],
-    clearButton: () => container.querySelector('button[aria-label="Clear Type filters"]') as HTMLButtonElement | null,
+    options: () => Array.from(container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')),
+    clearButton: () => container.querySelector<HTMLButtonElement>('button[aria-label="Clear Type filters"]'),
     unmount: () => {
       act(() => { root.unmount() })
       container.remove()
@@ -173,7 +173,7 @@ describe('Facets subOptions (0.2.27)', () => {
     const onToggleSub = vi.fn()
     const onToggle = vi.fn()
     const h = renderFacets({ options: NESTED, selected: ['layer'], subSelected: ['layer:polygon'], onToggleSub, onToggle })
-    const buttons = Array.from(h.container.querySelectorAll('button[aria-pressed]')) as HTMLButtonElement[]
+    const buttons = Array.from(h.container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'))
     const point = buttons.find(b => b.textContent === 'Point2')!
     const polygon = buttons.find(b => b.textContent === 'Polygon3')!
     expect(point.getAttribute('aria-pressed')).toBe('false')

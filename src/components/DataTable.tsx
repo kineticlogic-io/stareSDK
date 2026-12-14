@@ -1,6 +1,7 @@
 import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TbArrowDown, TbArrowUp, TbSelector } from 'react-icons/tb'
+import { cellText } from '../internal/cellText.js'
 
 /**
  * DataTable — shared, compact data table (stareSDK, requested for OpenTrack's source, field,
@@ -239,7 +240,7 @@ export function sortRows<T>(
 function defaultCell<T>(row: T, key: string): ReactNode {
   if (row && typeof row === 'object' && key in (row as object)) {
     const v = (row as Record<string, unknown>)[key]
-    return v === null || v === undefined ? '' : String(v)
+    return cellText(v)
   }
   return ''
 }

@@ -68,8 +68,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-styles.mjs",
-    "check": "tsc -p tsconfig.json --noEmit && eslint src && vitest run --maxWorkers 2",
-    "lint": "eslint src",
+    "check": "tsc -p tsconfig.lint.json && eslint . && vitest run --maxWorkers 2",
+    "lint": "eslint .",
     "prepublishOnly": "npm run build",
     "docs": "vite build --config docs/vite.config.ts",
     "demo:vaporwave": "vite --config demo/vaporwave/vite.config.ts",
@@ -192,6 +192,7 @@
     "@types/d3-selection": "^3.0.11",
     "@types/d3-zoom": "^3.0.8",
     "@types/mdast": "^4.0.4",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@xyflow/react": "^12.12.0",

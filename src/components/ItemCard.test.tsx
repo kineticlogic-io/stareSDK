@@ -179,7 +179,7 @@ describe('ItemCard', () => {
     const onTagClick = vi.fn()
     const onClick = vi.fn()
     const c = render({ tags: ['maritime', 'ais'], onTagClick, onClick })
-    const buttons = Array.from(c.querySelectorAll('button.ui-item-card__tag')) as HTMLButtonElement[]
+    const buttons = Array.from(c.querySelectorAll<HTMLButtonElement>('button.ui-item-card__tag'))
     expect(buttons.map((b) => b.textContent)).toEqual(['maritime', 'ais'])
     act(() => buttons[1].click())
     expect(onTagClick).toHaveBeenCalledWith('ais')

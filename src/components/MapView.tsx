@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AttributionControl, type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, Popup, type StyleSpecification } from 'maplibre-gl'
 import { type ChromeTheme, themeFor } from '../styles/chromeTheme.js'
 import { useTheme } from '../theme/useTheme.js'
+import { log } from '../lib/log.js'
 
 /**
  * MapView — a compact, self-contained MapLibre GL map for previews and pickers
@@ -387,7 +388,7 @@ export function MapView({
   useEffect(() => {
     const m = map.current
     if (!m || !ready || basemapAtMount.current) return
-    ;(m.getSource('outlines') as GeoJSONSource).setData(outlines ?? EMPTY)
+    ;(m.getSource('outlines') as GeoJSONSource).setData(outlines ?? EMPTY).catch((e: unknown) => log.error('MapView: updating outlines failed', e))
   }, [ready, outlines])
 
   // Basemap tiles: a raster layer just above the ocean, in place of the land and borders.
@@ -418,7 +419,7 @@ export function MapView({
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return
-    ;(m.getSource('points') as GeoJSONSource).setData(pointsToGeoJSON(points, selectedId, palette.statusInfo))
+    ;(m.getSource('points') as GeoJSONSource).setData(pointsToGeoJSON(points, selectedId, palette.statusInfo)).catch((e: unknown) => log.error('MapView: updating points failed', e))
     if (fitted.current !== fitKey || fitted.current === null) {
       const bounds = pointBounds(points)
       if (bounds) {
@@ -431,13 +432,13 @@ export function MapView({
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return
-    ;(m.getSource('lines') as GeoJSONSource).setData(linesToGeoJSON(lines ?? [], palette.statusInfo))
+    ;(m.getSource('lines') as GeoJSONSource).setData(linesToGeoJSON(lines ?? [], palette.statusInfo)).catch((e: unknown) => log.error('MapView: updating lines failed', e))
   }, [ready, lines, palette.statusInfo])
 
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return
-    ;(m.getSource('areas') as GeoJSONSource).setData(areasToGeoJSON(areas ?? [], palette.statusInfo))
+    ;(m.getSource('areas') as GeoJSONSource).setData(areasToGeoJSON(areas ?? [], palette.statusInfo)).catch((e: unknown) => log.error('MapView: updating areas failed', e))
   }, [ready, areas, palette.statusInfo])
 
   // Camera requests: once per key.

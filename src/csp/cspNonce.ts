@@ -61,14 +61,17 @@ export async function withCspNonce<T>(work: () => Promise<T>): Promise<T> {
   const nonce = getCspNonce()
   if (!nonce || typeof document === 'undefined') return work()
   if (depth++ === 0) {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- kept to restore, and called with .call()
     const create = document.createElement
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- kept to restore, and called with .call()
     const createNS = document.createElementNS
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- kept to restore, and called with .call()
     const setAttribute = Element.prototype.setAttribute
     document.createElement = function (this: Document, tag: string, options?: ElementCreationOptions) {
       const el = create.call(this, tag, options)
       if (isStyleElement(el)) setAttribute.call(el, 'nonce', nonce)
       return el
-    } as typeof document.createElement
+    }
     document.createElementNS = function (
       this: Document,
       namespace: string | null,

@@ -543,7 +543,7 @@ describe('label room (0.2.31)', () => {
     }))
     const { container } = render({ entries, 'aria-label': 'Events', range: RANGE, now: null })
     for (const b of entryButtons(container)) {
-      const label = b.querySelector('.ui-timeline__label') as HTMLElement | null
+      const label = b.querySelector<HTMLElement>('.ui-timeline__label')
       if (!label) continue
       // Away from the right edge, a label always has room for its whole text.
       if (xOf(b) + 300 > WIDTH) continue

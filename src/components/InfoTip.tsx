@@ -188,7 +188,7 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
       onBlur={(e) => {
         if (!fromIcon(e)) return
         // Focus moving into an interactive bubble (to a link) keeps it open.
-        if (interactive && bubbleRef.current?.contains(e.relatedTarget as Node | null)) return
+        if (interactive && bubbleRef.current?.contains(e.relatedTarget)) return
         hide()
       }}
       onClick={interactive ? (e) => { if (fromIcon(e)) togglePin(e.currentTarget) } : undefined}

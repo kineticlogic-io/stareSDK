@@ -56,7 +56,7 @@ function setup(opts: { onA?: () => void; onC?: () => void; moveFocusOnC?: boolea
     opener.focus()
     act(() => opener.click())
   }
-  const menu = () => document.querySelector('[role="menu"]') as HTMLElement | null
+  const menu = () => document.querySelector<HTMLElement>('[role="menu"]')
   const key = (k: string, target: Element = document.activeElement ?? document.body) =>
     act(() => {
       target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }))

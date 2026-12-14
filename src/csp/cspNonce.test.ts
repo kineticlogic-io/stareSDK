@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -70,7 +71,7 @@ describe('withCspNonce', () => {
       el.setAttribute('title', 'kept')
     })
     expect(el.style.width).toBe('12px')
-    expect((g as SVGGElement).style.opacity).toBe('0.25')
+    expect(g.style.opacity).toBe('0.25')
     expect(el.getAttribute('title')).toBe('kept')
     expect(Element.prototype.setAttribute).toBe(setAttribute)
   })

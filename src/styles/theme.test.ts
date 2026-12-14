@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // @vitest-environment jsdom
 /**
  * theme.test.ts — the D-11 drift gate and D-04 contrast gate (Phase 89 Light Mode, plan 01).

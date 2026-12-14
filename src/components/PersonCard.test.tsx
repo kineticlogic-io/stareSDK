@@ -122,7 +122,7 @@ describe('PersonCard', () => {
       const onSkillClick = vi.fn()
       const onClick = vi.fn()
       const c = render({ skills: ['GEOINT', 'SIGINT'], onSkillClick, onClick })
-      const buttons = Array.from(c.querySelectorAll('button.ui-person-card__skill')) as HTMLButtonElement[]
+      const buttons = Array.from(c.querySelectorAll<HTMLButtonElement>('button.ui-person-card__skill'))
       expect(buttons.map((b) => b.textContent)).toEqual(['GEOINT', 'SIGINT'])
       act(() => buttons[1].click())
       expect(onSkillClick).toHaveBeenCalledWith('SIGINT')

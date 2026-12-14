@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
-import dagre from '@dagrejs/dagre'
+import dagre, { type GraphLabel, type NodeLabel } from '@dagrejs/dagre'
+import { ignoreError } from '../lib/log.js'
 import {
   Handle,
   MarkerType,
@@ -83,7 +84,7 @@ export function layoutGraph(
   direction: 'LR' | 'TB' = 'LR',
   layerGap = 72,
 ): Record<string, { x: number; y: number }> {
-  const g = new dagre.graphlib.Graph()
+  const g = new dagre.graphlib.Graph<GraphLabel, NodeLabel>()
   // Leave room between layers for the longest edge label (10px uppercase, ~7px per character).
   const longest = Math.max(0, ...edges.map((e) => e.label?.length ?? 0))
   const ranksep = direction === 'LR' && longest > 0 ? Math.max(layerGap, longest * 7.5 + 40) : layerGap
@@ -96,8 +97,9 @@ export function layoutGraph(
   dagre.layout(g)
   const out: Record<string, { x: number; y: number }> = {}
   for (const n of nodes) {
-    const p = g.node(n.id)
-    out[n.id] = { x: p.x - (n.width ?? NODE_W) / 2, y: p.y - NODE_H / 2 }
+    // dagre.layout sets every node's centre.
+    const { x = 0, y = 0 } = g.node(n.id)
+    out[n.id] = { x: x - (n.width ?? NODE_W) / 2, y: y - NODE_H / 2 }
   }
   return out
 }
@@ -205,7 +207,7 @@ function AutoFit({ box, shape }: { box: RefObject<HTMLDivElement | null>; shape:
   const { fitView } = useReactFlow()
   const ready = useNodesInitialized()
   useEffect(() => {
-    if (ready) fitView(FIT)
+    if (ready) fitView(FIT).catch(ignoreError('a fit that fails leaves the view where it was'))
   }, [ready, shape, fitView])
   useEffect(() => {
     const el = box.current
@@ -215,7 +217,7 @@ function AutoFit({ box, shape }: { box: RefObject<HTMLDivElement | null>; shape:
       const size = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`
       if (size !== last && e.contentRect.width > 0) {
         last = size
-        fitView(FIT)
+        fitView(FIT).catch(ignoreError('a fit that fails leaves the view where it was'))
       }
     })
     ro.observe(el)

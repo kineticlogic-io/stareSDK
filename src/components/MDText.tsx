@@ -78,7 +78,7 @@ function extractText(node: ReactNode): string {
 /** Inspects the single React child of `<pre>`; if it is a `<code className="language-
  *  mermaid">` element, dispatches to `<MermaidDiagram>` instead of the default `<pre><code>`. */
 function mermaidPre({ children }: { children?: ReactNode }) {
-  const child = Array.isArray(children) ? children[0] : children
+  const child: ReactNode = Array.isArray(children) ? (children as ReactNode[])[0] : children
   if (isValidElement<{ className?: string; children?: ReactNode }>(child)) {
     const className = child.props.className
     if (className && MERMAID_LANG_RE.test(className)) {

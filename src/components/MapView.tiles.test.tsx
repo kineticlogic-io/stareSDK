@@ -25,7 +25,7 @@ class FakeMap {
     this.load?.()
   }
   addSource(id: string, spec: unknown) {
-    this.sources.set(id, { ...(spec as object), setData() {} })
+    this.sources.set(id, { ...(spec as object), setData: () => Promise.resolve() })
   }
   getSource(id: string) {
     return this.sources.get(id)

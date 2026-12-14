@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // @vitest-environment jsdom
 /**
  * looks.test.ts — the gates for looks (#52): standard, vaporwave and vice, each in dark and light.

@@ -95,7 +95,7 @@ describe('Tabs', () => {
     const list = el.querySelector('[role="tablist"]') as HTMLElement
     expect(list.style.height).toBe('40px')
     expect(list.style.background).toBe('var(--color-glass-bg)')
-    const [a, b] = Array.from(el.querySelectorAll('[role="tab"]')) as HTMLElement[]
+    const [a, b] = Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'))
     expect(a.style.textTransform).toBe('uppercase')
     expect(a.style.color).toBe('var(--color-accent)')
     expect(a.style.fontWeight).toBe('600')

@@ -81,7 +81,7 @@ const VIEWPORT_MARGIN = 12
 function applyContainerRef(containerRef: DraggablePopupProps['containerRef'], el: HTMLDivElement | null) {
   if (typeof containerRef === 'function') containerRef(el)
   else if (containerRef && typeof containerRef === 'object') {
-    ;(containerRef as React.MutableRefObject<HTMLDivElement | null>).current = el
+    containerRef.current = el
   }
 }
 

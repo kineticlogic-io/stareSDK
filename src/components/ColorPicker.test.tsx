@@ -38,7 +38,7 @@ function anchorAt(rect: { left: number; top: number; width: number; height: numb
   const wrapper = container.firstElementChild as HTMLElement
   wrapper.getBoundingClientRect = () => ({
     ...rect, right: rect.left + rect.width, bottom: rect.top + rect.height, x: rect.left, y: rect.top, toJSON: () => ({}),
-  }) as DOMRect
+  })
 }
 
 afterEach(async () => {

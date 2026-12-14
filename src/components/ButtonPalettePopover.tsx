@@ -353,7 +353,7 @@ export function ButtonPalettePopover({
             focusInsideRef.current = true
           }}
           onBlur={e => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focusInsideRef.current = false
+            if (!e.currentTarget.contains(e.relatedTarget)) focusInsideRef.current = false
           }}
           onPointerDown={isolatePointer ? stop : undefined}
           onPointerMove={isolatePointer ? stop : undefined}

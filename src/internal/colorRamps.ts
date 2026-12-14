@@ -220,7 +220,7 @@ export function sampleRamp(ramp: ColorRamp, n: number, reversed = false): string
   if (count === 0) return []
 
   const anchors = reversed ? [...ramp.anchors].reverse() : ramp.anchors
-  if (anchors.length === 0) return new Array(count).fill('#000000')
+  if (anchors.length === 0) return Array<string>(count).fill('#000000')
 
   if (ramp.kind === 'qualitative') {
     const out: string[] = []
@@ -229,7 +229,7 @@ export function sampleRamp(ramp: ColorRamp, n: number, reversed = false): string
   }
 
   if (anchors.length === 1 || count === 1) {
-    return new Array(count).fill(anchors[0])
+    return Array<string>(count).fill(anchors[0])
   }
 
   const out: string[] = []

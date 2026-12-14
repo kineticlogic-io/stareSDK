@@ -187,7 +187,7 @@ describe('useToast().confirm', () => {
 
     let result: boolean | null = null
     act(() => {
-      apiRef.current!.confirm('Delete this layer?').then(v => { result = v })
+      void apiRef.current!.confirm('Delete this layer?').then(v => { result = v })
     })
 
     const dialog = document.querySelector('[role="dialog"]')
@@ -209,7 +209,7 @@ describe('useToast().confirm', () => {
 
     let result: boolean | null = null
     act(() => {
-      apiRef.current!.confirm('Delete this layer?').then(v => { result = v })
+      void apiRef.current!.confirm('Delete this layer?').then(v => { result = v })
     })
 
     const buttons = Array.from(document.querySelectorAll('[role="dialog"] button'))
@@ -246,8 +246,8 @@ describe('useToast().confirm', () => {
 
     const results: boolean[] = []
     act(() => {
-      apiRef.current!.confirm('First?').then(v => results.push(v))
-      apiRef.current!.confirm('Second?').then(v => results.push(v))
+      void apiRef.current!.confirm('First?').then(v => results.push(v))
+      void apiRef.current!.confirm('Second?').then(v => results.push(v))
     })
 
     // Only ONE dialog visible — never two overlapping confirm modals.

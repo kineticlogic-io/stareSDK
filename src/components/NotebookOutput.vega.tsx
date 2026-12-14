@@ -34,7 +34,7 @@ export function VegaLiteChart({ spec }: { spec: Record<string, unknown> }) {
     void Promise.all([import('vega-embed'), import('vega-interpreter')])
       .then(async ([{ default: embed }, { expressionInterpreter }]) => {
         if (!live) return
-        const result = await embed(el, spec as never, { actions: false, renderer: 'svg', ast: true, expr: expressionInterpreter, config: config as never })
+        const result = await embed(el, spec, { actions: false, renderer: 'svg', ast: true, expr: expressionInterpreter, config: config as never })
         if (live) finalize = () => result.finalize()
         else result.finalize()
         setFailed(null)

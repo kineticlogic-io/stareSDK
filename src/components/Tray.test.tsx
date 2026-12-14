@@ -36,7 +36,7 @@ function render(props: Partial<TrayProps> = {}, initiallyOpen = true) {
   return container
 }
 
-const key = (el: Element, k: string) => act(() => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })))
+const key = (el: Element, k: string) => act(() => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })) })
 const body = (c: HTMLElement) => c.querySelector<HTMLElement>('.ui-tray-body')!
 
 describe('Tray', () => {

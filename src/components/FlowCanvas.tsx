@@ -313,7 +313,7 @@ function Canvas(props: FlowCanvasProps) {
 
   return (
     <div style={{ display: 'flex', height: '100%', width: '100%' }}>
-      {showPalette && <Palette items={palette!} onChoose={centre} />}
+      {showPalette && <Palette items={palette} onChoose={centre} />}
       <div
         ref={pane}
         style={{ flex: 1, minWidth: 0, position: 'relative' }}

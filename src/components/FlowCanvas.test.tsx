@@ -229,7 +229,7 @@ describe('FlowCanvas', () => {
         ['Add Rename', 'Add Classify'],
         ['Add Track layer'],
       ])
-      const heading = headingOf(groups[0]) as HTMLElement
+      const heading = headingOf(groups[0])
       expect(heading.style.textTransform).toBe('uppercase')
       expect(heading.style.letterSpacing).toBe('0.08em')
       expect(heading.style.color).toBe('var(--color-text-secondary)')

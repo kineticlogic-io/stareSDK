@@ -115,7 +115,7 @@ describe('VirtualList (D-05)', () => {
     const region = container.querySelector('[role="list"]') as HTMLElement
     fireScroll(region, 3600)
 
-    const rows = Array.from(container.querySelectorAll('[role="listitem"]')) as HTMLElement[]
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[role="listitem"]'))
     // start = max(0, floor(3600/36) - 6) = 94; end = min(998, 94 + 20) = 114 -> 21 rows.
     expect(rows.length).toBe(21)
     expect(rows[0].style.transform).toBe('translateY(3384px)')

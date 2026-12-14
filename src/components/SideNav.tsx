@@ -144,7 +144,7 @@ export function SideNav({
       // The panel's right edge in viewport px stays fixed while resizing.
       rightEdgeRef.current = window.innerWidth - offset
     }
-    try { (e.currentTarget as Element).setPointerCapture(e.pointerId) } catch { /* noop */ }
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* noop */ }
     e.preventDefault()
   }, [isLeft, offset])
 
@@ -162,7 +162,7 @@ export function SideNav({
   const onHandleUp = useCallback((e: React.PointerEvent) => {
     if (!draggingRef.current) return
     draggingRef.current = false
-    try { (e.currentTarget as Element).releasePointerCapture(e.pointerId) } catch { /* noop */ }
+    try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* noop */ }
     setW(cur => {
       if (storageKey) { try { localStorage.setItem(storageKey, String(cur)) } catch { /* ignore */ } }
       return cur

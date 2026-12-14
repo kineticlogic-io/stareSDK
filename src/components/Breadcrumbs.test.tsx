@@ -48,7 +48,7 @@ describe('Breadcrumbs', () => {
 
   it('links every crumb but the last; the last is the current page', () => {
     const c = render({ items: TRAIL })
-    const links = Array.from(c.querySelectorAll('a')) as HTMLAnchorElement[]
+    const links = Array.from(c.querySelectorAll<HTMLAnchorElement>('a'))
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/ledger'])
     const current = c.querySelector('[aria-current="page"]') as HTMLElement
     expect(current.tagName).toBe('SPAN')
@@ -116,7 +116,7 @@ describe('Breadcrumbs', () => {
 
   it('links are reachable by keyboard (real anchors with href)', () => {
     const c = render({ items: TRAIL })
-    const links = Array.from(c.querySelectorAll('a')) as HTMLAnchorElement[]
+    const links = Array.from(c.querySelectorAll<HTMLAnchorElement>('a'))
     links.forEach((a) => expect(a.tabIndex).toBe(0))
   })
 })
