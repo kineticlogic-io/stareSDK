@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-Cn1BBnVP.js"></script>
+  <script type="module" crossorigin src="./assets/main-AeaK3l1C.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.62</span>
+  <span class="guide-version">v0.2.63</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -81,12 +81,13 @@
 
 <section class="component">
 <h2 id="select" class="guide-heading">Select <span class="since">since 0.2.0</span><a class="guide-anchor" href="#select" aria-label="Link to this section">#</a></h2>
-<p class="summary">Pick one value from a list of options, with an optional "nothing chosen" placeholder.</p>
+<p class="summary">Pick one value from a list of options, with an optional "nothing chosen" placeholder. Set <code>searchable</code> for a long list: the user types to narrow it.</p>
 <div class="example" data-demo="select"></div>
-<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>SelectOption[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>Text of the leading &quot;nothing chosen&quot; option; omit to offer none.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>For a <code>&lt;label htmlFor&gt;</code>.</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>title</code></td><td><code>string</code></td><td></td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;HTMLSelectElement&gt;</code></td><td></td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">14</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="required">required</span></td><td><code>SelectOption[]</code></td><td></td></tr><tr><td><code>value</code> <span class="required">required</span></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>Text of the leading &quot;nothing chosen&quot; option; omit to offer none.</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>For a <code>&lt;label htmlFor&gt;</code>.</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>title</code></td><td><code>string</code></td><td></td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;HTMLSelectElement&gt;</code></td><td></td></tr><tr><td><code>autoFocus</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>searchable</code></td><td><code>boolean</code></td><td>A text box that narrows the options as the user types, for long lists.</td></tr></tbody></table></div></details>
 <details class="changelog"><summary>Changelog</summary>
 <ul>
   <li><code>id</code>, <code>name</code>, <code>required</code>, <code>title</code>, <code>ref</code>: 0.2.13+</li>
+  <li><code>searchable</code> (type to narrow a long list) and <code>autoFocus</code>: 0.2.63+</li>
 </ul>
 </details>
 </section>
@@ -264,7 +265,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./actions-and-controls.html"><span>Previous</span><strong>Actions and controls</strong></a><a class="pager-link pager-next" href="./overlays-and-menus.html"><span>Next</span><strong>Overlays and menus</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.62 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.63 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
