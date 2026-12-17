@@ -257,8 +257,17 @@ function InputDemo() {
   )
 }
 
+const AIRCRAFT_TYPES = [
+  { value: 'F16', label: 'F-16 Fighting Falcon' },
+  { value: 'F35', label: 'F-35 Lightning II' },
+  { value: 'KC135', label: 'KC-135 Stratotanker' },
+  { value: 'MQ9', label: 'MQ-9 Reaper' },
+  { value: 'SU27', label: 'Su-27 Flanker' },
+]
+
 function SelectDemo() {
   const [value, setValue] = useState<string | null>(null)
+  const [type, setType] = useState<string | null>(null)
   return (
     <div className="row">
       <Select
@@ -269,7 +278,16 @@ function SelectDemo() {
         style={{ width: 200 }}
         options={[{ value: 'air', label: 'Air' }, { value: 'sea', label: 'Sea' }, { value: 'land', label: 'Land' }, { value: 'space', label: 'Space', disabled: true }]}
       />
-      <span className="caption mono">value: {JSON.stringify(value)}</span>
+      <Select
+        ariaLabel="Aircraft type"
+        placeholder="Type to search"
+        searchable
+        value={type}
+        onChange={setType}
+        style={{ width: 220 }}
+        options={AIRCRAFT_TYPES}
+      />
+      <span className="caption mono">value: {JSON.stringify(value)}, type: {JSON.stringify(type)}</span>
     </div>
   )
 }

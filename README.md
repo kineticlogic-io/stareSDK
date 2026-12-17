@@ -237,7 +237,9 @@ and token rules:
   field), `suggestions` (typeahead), `maxItems`, `removeLabel`, `disabled` and `readOnly`.
 - `Select` — a native single-select over `{ value, label, disabled? }` options with an optional
   "nothing chosen" `placeholder` (reported as `null`); since 0.2.13 it passes `id`, `name`,
-  `required`, `title` and `ref` through to the `<select>`.
+  `required`, `title` and `ref` through to the `<select>`. Since 0.2.63, `searchable` turns it
+  into a text box that narrows the options as the user types (for long lists, listing at most 200
+  matches at once), and `autoFocus` focuses it on mount in either mode.
 - `Pagination` — offset/limit paging; since 0.2.5 optionally with First/Last buttons (`showEnds`),
   a page-size select (`pageSizes` + `onLimitChange`) and a "Page X of Y · N features" label
   (`label="page"`).
