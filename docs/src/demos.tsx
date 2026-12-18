@@ -11,13 +11,13 @@ import {
 } from 'react-icons/tb'
 import {
   AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
-  Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
+  ChatColorPicker, ChatLog, Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, HomeButton, InfoTip,
   Input, ItemCard, ItemClassificationBar, Label, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
   Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
   SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
-  type BadgeColor, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
+  type BadgeColor, type ChatLogColor, type ChatLogEntry, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
   type DataTableSort,
   type DistanceUnit, type FlyoutItem, type RecordRow, type TimelineEntry, type SpeedUnit, type StepItem, type TimeUnit, type TreeNode,
 } from '../../src/index'
@@ -821,6 +821,31 @@ function AgentActivityDemo() {
           { id: 'tracks', name: 'Track analyst', state: 'done', steps: [{ kind: 'call', label: 'Searching tracks', detail: '{"q": "tanker"}' }] },
         ]}
       />
+    </div>
+  )
+}
+
+const CHAT_DEMO: ChatLogEntry[] = [
+  { id: '1', time: '2026-12-18T05:40:12Z', kind: 'event', text: 'WATCH-1 joined the log' },
+  { id: '2', time: '2026-12-18T05:41:03Z', kind: 'message', text: 'Two fast boats leaving port, heading south', author: { callsign: 'HAWK', color: 'green', name: 'K. Patel' } },
+  { id: '3', time: '2026-12-18T05:44:27Z', kind: 'notification', text: 'UNK 0417 entered NAI 3' },
+  { id: '4', time: '2026-12-18T05:52:31Z', kind: 'message', text: 'Four hulls at 27.1421, 56.2817 moving SW', author: { callsign: 'ORCA', color: 'blue', name: 'J. Ortiz' }, places: [{ offset: 14, length: 16 }] },
+]
+
+function ChatLogDemo() {
+  const [entries, setEntries] = useState(CHAT_DEMO)
+  const [value, setValue] = useState('')
+  const [color, setColor] = useState<ChatLogColor>('amber')
+  const send = () => {
+    setEntries(e => [...e, { id: String(e.length + 1), time: new Date().toISOString(), kind: 'message', text: value, author: { callsign: 'WATCH-1', color, name: 'M. Reyes' } }])
+    setValue('')
+  }
+  return (
+    <div className="stack">
+      <ChatColorPicker value={color} onChange={setColor} />
+      <div style={{ height: 300, maxWidth: 460, border: '1px solid var(--color-glass-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-glass-bg)' }}>
+        <ChatLog entries={entries} status="ready" composer={{ callsign: 'WATCH-1', color, value, onChange: setValue, onSend: send }} />
+      </div>
     </div>
   )
 }
@@ -1803,6 +1828,7 @@ export const DEMOS: Record<string, ComponentType> = {
   tabs: TabsDemo,
   collapsiblepanel: CollapsiblePanelDemo,
   'agent-activity': AgentActivityDemo,
+  chatlog: ChatLogDemo,
   disclosure: DisclosureDemo,
   stepper: StepperDemo,
   sidenav: SideNavDemo,

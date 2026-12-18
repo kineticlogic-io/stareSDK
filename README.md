@@ -286,6 +286,16 @@ and token rules:
   Turbo, and a Heat gradient); every picker lists every ramp, grouped Sequential / Diverging /
   Qualitative, and previews exactly the stops the map draws. Exported in 0.2.43 (OpenStare #463); Cividis's stops corrected to matplotlib's table in 0.2.44.
 
+- `ChatLog` — since 0.2.64, a shared append-only message log, IRC style: `[HH:MM:SSZ] <CALLSIGN>
+  text`, the callsign in the author's `ChatLogColor` with their name on hover, notification lines
+  (bell, warning colour) and event lines in italics, and a rule at each UTC day. `places`
+  (UTF-16 `offset`/`length` spans of the text) render as chips with a pin that call `onPlace`.
+  `composer` adds the message box (Enter sends, Shift+Enter breaks the line, `actions` beside Send,
+  `error` under it, `composerRef` for inserting at the cursor); without it `readOnlyNote` shows.
+  Scrolling to the top calls `onLoadOlder` while `hasOlder`; the log stays on the newest line while
+  the reader is at the bottom. `status` covers loading and error. `ChatColorPicker` is the
+  swatch group a participant picks their colour from (`CHAT_LOG_COLORS`).
+
 ## Catalog components
 
 Added in 0.2.25 for OpenStare's LEDGER content-management overhaul (later FORGE and LOOM); data
@@ -469,7 +479,8 @@ The eight canonical token roles are `--color-bg-primary`, `--color-bg-secondary`
 `--color-glass-bg`, and `--color-glass-border`. Beyond that canonical set, every other
 stareSDK token in `styles.css` is itself canonical with no duplicate alias — `--brand-subtle`,
 `--brand-primary-hover`, `--brand-primary-active`, the `--status-warning`/`--status-success`/
-`--status-info` set, the `--intel-cyan`/`--intel-purple`/`--intel-lime`/`--intel-heat` set,
+`--status-info` set, the `--intel-cyan`/`--intel-purple`/`--intel-lime`/`--intel-heat` set, the
+eight `ChatLog` author colours (`--chat-amber` … `--chat-pink`, themed, 4.5:1 on every surface),
 `--surface-layer-2`, `--border-strong`, `--text-muted`, `--text-inverse`, `--color-link`, plus the
 shadow/radius/font/spacing scales. Always reference a token by `var(--token-name)` or its
 `chromeTheme.ts` field — never hardcode a color or font literal in a consuming app's own styling

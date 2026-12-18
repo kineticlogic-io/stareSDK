@@ -430,3 +430,21 @@ describe('ChromeTheme theme-invariance — intel* fields are absent, not equal',
     })
   }
 })
+
+describe('Theme contrast gate — ChatLog author colours vs every chrome surface', () => {
+  const surfaces: Array<keyof ChromeTheme> = ['colorBgPrimary', 'colorBgSecondary', 'colorGlassBg', 'surfaceLayer2']
+  const chatTokens = (decls: Map<string, string>) => [...decls].filter(([name]) => name.startsWith('--chat-'))
+
+  it('both themes declare the same eight author colours', () => {
+    expect(chatTokens(rootDecls).map(([name]) => name)).toEqual(chatTokens(lightDecls).map(([name]) => name))
+    expect(chatTokens(rootDecls)).toHaveLength(8)
+  })
+
+  for (const [themeName, theme, decls] of [['dark', DARK_THEME, rootDecls], ['light', LIGHT_THEME, lightDecls]] as const) {
+    it.each(chatTokens(decls))(`${themeName}: %s reads at 4.5:1 or better`, (_name, color) => {
+      for (const surface of surfaces) {
+        expect(contrastRatio(color, theme[surface] as string)).toBeGreaterThanOrEqual(TARGET_TEXT)
+      }
+    })
+  }
+})

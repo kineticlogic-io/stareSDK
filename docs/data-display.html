@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-AeaK3l1C.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-BvscXYIA.css">
+  <script type="module" crossorigin src="./assets/main-CPolpD4o.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-CKW5Apy6.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.63</span>
+  <span class="guide-version">v0.2.64</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html" aria-current="page">Data display</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#itemcard">ItemCard</a><a class="toc-link toc-link--sub" href="#personcard">PersonCard</a><a class="toc-link toc-link--sub" href="#datatable">DataTable</a><a class="toc-link toc-link--sub" href="#pagination">Pagination</a><a class="toc-link toc-link--sub" href="#tree">Tree</a><a class="toc-link toc-link--sub" href="#facets">Facets</a><a class="toc-link toc-link--sub" href="#sortablelist">SortableList</a><a class="toc-link toc-link--sub" href="#virtuallist">VirtualList</a><a class="toc-link toc-link--sub" href="#mdtext">MDText</a></div><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html" aria-current="page">Data display</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#itemcard">ItemCard</a><a class="toc-link toc-link--sub" href="#personcard">PersonCard</a><a class="toc-link toc-link--sub" href="#datatable">DataTable</a><a class="toc-link toc-link--sub" href="#pagination">Pagination</a><a class="toc-link toc-link--sub" href="#tree">Tree</a><a class="toc-link toc-link--sub" href="#facets">Facets</a><a class="toc-link toc-link--sub" href="#sortablelist">SortableList</a><a class="toc-link toc-link--sub" href="#virtuallist">VirtualList</a><a class="toc-link toc-link--sub" href="#mdtext">MDText</a><a class="toc-link toc-link--sub" href="#chatlog">ChatLog</a></div><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -164,9 +164,19 @@
 </ul>
 <details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>markdown</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>variant</code></td><td><code>'wiki' | 'chat' | 'tool'</code></td><td>Defaults to <code>'wiki'</code>.</td></tr><tr><td><code>remarkPlugins</code></td><td><code>PluggableList</code></td><td>Applied IN ADDITION to <code>remarkGfm</code>, which is always first and non-negotiable.</td></tr><tr><td><code>components</code></td><td><code>Components</code></td><td>Merged UNDER MDText's own defaults — a caller can override <code>table</code> but never disable the mermaid <code>pre</code> dispatcher.</td></tr><tr><td><code>streaming</code></td><td><code>boolean</code></td><td>True while <code>markdown</code> is still arriving: remend closes its unfinished bold, italics, inline code and links so they render styled instead of as raw markers. An unfinished link shows as its text until its URL arrives.</td></tr></tbody></table></div></details>
 </section>
+<section class="component">
+<h2 id="chatlog" class="guide-heading">ChatLog <span class="since">since 0.2.64</span><a class="guide-anchor" href="#chatlog" aria-label="Link to this section">#</a></h2>
+<p class="summary">A shared, append-only message log in IRC style, with map places as chips.</p>
+<div class="example" data-demo="chatlog"></div>
+<ul class="notes">
+  <li>Enter sends and Shift+Enter breaks the line. Without a <code>composer</code> the log is read-only.</li>
+  <li>Authors pick one of eight theme-aware colours with <code>ChatColorPicker</code>.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>entries</code> <span class="required">required</span></td><td><code>ChatLogEntry[]</code></td><td></td></tr><tr><td><code>status</code> <span class="required">required</span></td><td><code>'loading' | 'error' | 'ready'</code></td><td></td></tr><tr><td><code>errorText</code></td><td><code>string</code></td><td></td></tr><tr><td><code>emptyText</code></td><td><code>string</code></td><td></td></tr><tr><td><code>onPlace</code></td><td><code>(entry: ChatLogEntry, place: ChatLogPlace) =&gt; void</code></td><td></td></tr><tr><td><code>placeTitle</code></td><td><code>string</code></td><td>The chip's hover title.</td></tr><tr><td><code>composer</code></td><td><code>ChatLogComposer</code></td><td></td></tr><tr><td><code>composerRef</code></td><td><code>Ref&lt;HTMLTextAreaElement&gt;</code></td><td>The message box, so the app can insert text at the cursor.</td></tr><tr><td><code>readOnlyNote</code></td><td><code>string</code></td><td>Shown in place of the composer when there is none.</td></tr><tr><td><code>hasOlder</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>loadingOlder</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>onLoadOlder</code></td><td><code>() =&gt; void</code></td><td></td></tr></tbody></table></div></details>
+</section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./navigation-and-layout.html"><span>Previous</span><strong>Navigation and layout</strong></a><a class="pager-link pager-next" href="./status-and-feedback.html"><span>Next</span><strong>Status and feedback</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.63 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.64 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

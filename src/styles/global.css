@@ -52,6 +52,16 @@
   --intel-lime: #9FE870;
   --intel-heat: #FF6A3D;
 
+  /* ChatLog author colours: a participant's pick, 4.5:1 or better on every chrome surface */
+  --chat-amber: #F2C94C;
+  --chat-green: #6FD08C;
+  --chat-blue: #79B8FF;
+  --chat-purple: #C3A6FF;
+  --chat-red: #FF8A80;
+  --chat-orange: #FFA657;
+  --chat-cyan: #56D4DD;
+  --chat-pink: #F49AC2;
+
   /* Shadows */
   --shadow-standard: 0 4px 12px rgba(0, 0, 0, 0.35);
   --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -181,6 +191,14 @@
   --status-success: #127A3A;
   --status-info: #1D4ED8;
   --color-link-hover: #15399E;
+  --chat-amber: #7A5600;
+  --chat-green: #1E6B35;
+  --chat-blue: #1D4FA8;
+  --chat-purple: #6B3FB8;
+  --chat-red: #B3261E;
+  --chat-orange: #9A4300;
+  --chat-cyan: #0B6670;
+  --chat-pink: #A3285F;
 }
 
 /* ============================================================================
@@ -240,6 +258,14 @@
   --intel-purple: #7C5CFA;
   --intel-lime: #9FE870;
   --intel-heat: #FF6A3D;
+  --chat-amber: #F2C94C;
+  --chat-green: #6FD08C;
+  --chat-blue: #79B8FF;
+  --chat-purple: #C3A6FF;
+  --chat-red: #FF8A80;
+  --chat-orange: #FFA657;
+  --chat-cyan: #56D4DD;
+  --chat-pink: #F49AC2;
   --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-header: 'Oswald', 'Montserrat', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
@@ -312,6 +338,14 @@
   --intel-purple: #7C5CFA;
   --intel-lime: #9FE870;
   --intel-heat: #FF6A3D;
+  --chat-amber: #7A5600;
+  --chat-green: #1E6B35;
+  --chat-blue: #1D4FA8;
+  --chat-purple: #6B3FB8;
+  --chat-red: #B3261E;
+  --chat-orange: #9A4300;
+  --chat-cyan: #0B6670;
+  --chat-pink: #A3285F;
   --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-header: 'Oswald', 'Montserrat', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
@@ -387,6 +421,14 @@
   --intel-purple: #B967FF;
   --intel-lime: #05FFA1;
   --intel-heat: #FF9A5C;
+  --chat-amber: #F2C94C;
+  --chat-green: #6FD08C;
+  --chat-blue: #79B8FF;
+  --chat-purple: #C3A6FF;
+  --chat-red: #FF8A80;
+  --chat-orange: #FFA657;
+  --chat-cyan: #56D4DD;
+  --chat-pink: #F49AC2;
   --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-header: 'Audiowide', 'Oswald', 'Montserrat', sans-serif;
   --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
@@ -459,6 +501,14 @@
   --intel-purple: #7B2FD0;
   --intel-lime: #0A8A55;
   --intel-heat: #C2410C;
+  --chat-amber: #7A5600;
+  --chat-green: #1E6B35;
+  --chat-blue: #1D4FA8;
+  --chat-purple: #6B3FB8;
+  --chat-red: #B3261E;
+  --chat-orange: #9A4300;
+  --chat-cyan: #0B6670;
+  --chat-pink: #A3285F;
   --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-header: 'Audiowide', 'Oswald', 'Montserrat', sans-serif;
   --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
@@ -534,6 +584,14 @@
   --intel-purple: #C77DFF;
   --intel-lime: #C6FF6B;
   --intel-heat: #FF9F43;
+  --chat-amber: #F2C94C;
+  --chat-green: #6FD08C;
+  --chat-blue: #79B8FF;
+  --chat-purple: #C3A6FF;
+  --chat-red: #FF8A80;
+  --chat-orange: #FFA657;
+  --chat-cyan: #56D4DD;
+  --chat-pink: #F49AC2;
   --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-header: 'Monoton', 'Audiowide', 'Oswald', sans-serif;
   --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
@@ -606,6 +664,14 @@
   --intel-purple: #7A1FB8;
   --intel-lime: #3B7A00;
   --intel-heat: #C2410C;
+  --chat-amber: #7A5600;
+  --chat-green: #1E6B35;
+  --chat-blue: #1D4FA8;
+  --chat-purple: #6B3FB8;
+  --chat-red: #B3261E;
+  --chat-orange: #9A4300;
+  --chat-cyan: #0B6670;
+  --chat-pink: #A3285F;
   --font-sans: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-header: 'Monoton', 'Audiowide', 'Oswald', sans-serif;
   --font-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
