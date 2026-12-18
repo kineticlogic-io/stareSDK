@@ -169,7 +169,7 @@ function Line(props: LineProps) {
       <div role="listitem" data-kind={entry.kind} style={notification ? { ...asideStyle, color: 'var(--status-warning)' } : asideStyle}>
         {time}
         <span>
-          {notification && <TbBellRinging size={12} aria-label="Notification" style={{ verticalAlign: -2, marginRight: 4 }} />}
+          {notification && <TbBellRinging size={12} aria-label="Notification" style={{ display: 'inline', verticalAlign: -2, marginRight: 4 }} />}
           <LineText {...props} />
         </span>
       </div>
