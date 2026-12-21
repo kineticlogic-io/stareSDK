@@ -91,6 +91,7 @@ Every page is a full-height column, top to bottom:
 | A section of a page | `CollapsiblePanel` (with `persistKey` if the user will want it to stay closed) | bordered `<section>`s, cards |
 | A panel's own compact controls (a table's search, a filter) | `CollapsiblePanel` `titleActions` (the search, directly after the title) and `actions` (filters, right-aligned); `Input`/`FieldSelect` at compact width | a toolbar row above the table for a single search box |
 | Detail of a selected item | `SideNav` (`side="right"`, `storageKey` for width) | a split column, a modal |
+| Several panes beside a map: tiled, stacked as tabs, popped out to a second monitor | `WindowLayout` (`@kineticlogic/staresdk/windows`) | a second app tab, hand-built splitters, floating `DraggablePopup`s |
 | Confirm / short form | `Modal`, `useToast().confirm()` | `window.confirm`, custom overlays |
 | Admin-only form dialog | `AdminModal` | |
 | Transient result or error | `useToast().toast({ variant, message })` | inline banners that never clear |

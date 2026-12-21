@@ -1,0 +1,204 @@
+/**
+ * WindowLayout — an app's windows tiled and stacked around one main window, with pane windows that
+ * pop out to a second browser window.
+ *
+ * - Built on dockview (an optional peer, so this lives behind `@kineticlogic/staresdk/windows`).
+ *   The consumer imports `dockview-react/dist/styles/dockview.css` once; `styles.css` maps its
+ *   variables onto the design tokens under `.ui-windows`.
+ * - Drag a tab onto a window's edge to tile it beside, or onto a tab strip to stack it.
+ * - The main window never closes or pops out. With `hideMainHeader` it has no tab strip and windows
+ *   only tile around it, never stack onto it.
+ * - A pop-out is a same-origin window the browser opens on the click, rendering the same React tree
+ *   through a portal: the pane keeps its state and the page's memory, and no second app loads. The
+ *   page's stylesheets are copied in with the CSP nonce, and the window follows theme and look.
+ *   Map windows never pop out.
+ * - Persistence belongs to the app: `onLayoutChange` reports the layout and `saved` restores it.
+ *   A pop-out restores docked, because a browser opens a new window only on a click.
+ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  DockviewReact, type DockviewApi, type DockviewGroupPanel, type DockviewReadyEvent, type DockviewTheme,
+  type IDockviewHeaderActionsProps, type IDockviewPanelHeaderProps, type IDockviewPanelProps, type SerializedDockview,
+} from 'dockview-react'
+import { TbArrowBackUp, TbExternalLink, TbX } from 'react-icons/tb'
+import { getCspNonce } from '../csp/cspNonce.js'
+import { Button } from './Button.js'
+import { followTheme, groupCanPopOut, kindOf, makeWindowApi, type WindowLayoutApi } from './WindowLayout.helpers.js'
+
+export type { WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
+
+/** One kind of window the app can open. */
+export interface WindowKind {
+  /** Also the window id; a map window's id is `<id>:<n>`. */
+  id: string
+  title: string
+  /** A react-icons/tb glyph. */
+  icon: ReactNode
+  /** `map` windows count against `maxMaps` and never pop out. */
+  role: 'map' | 'pane'
+  render: (ctx: WindowContentContext) => ReactNode
+}
+
+/** What a window's content receives. */
+export interface WindowContentContext {
+  windowId: string
+  /** False while the window is a hidden tab: a map drops its layers, without remounting. */
+  visible: boolean
+  poppedOut: boolean
+}
+
+/** A layout as `onLayoutChange` reports it; give it back as `saved`. */
+export type SavedWindowLayout = SerializedDockview
+
+export interface WindowLayoutLabels {
+  popOut: string
+  returnToMain: string
+  close: string
+}
+
+export interface WindowLayoutProps {
+  kinds: readonly WindowKind[]
+  /** The window that is always present: it never closes or pops out. */
+  mainWindowId: string
+  /** No tab strip on the main window; other windows tile around it and never stack onto it. */
+  hideMainHeader?: boolean
+  /** The layout to restore, or null to build `defaultLayout`. */
+  saved: SavedWindowLayout | null
+  defaultLayout: (api: WindowLayoutApi) => void
+  onLayoutChange: (layout: SavedWindowLayout) => void
+  maxMaps: number
+  /** A same-origin blank page the app serves for pop-out windows. */
+  popoutUrl: string
+  labels: WindowLayoutLabels
+  /** The browser refused to open the pop-out window. */
+  onPopoutBlocked: () => void
+  onReady?: (api: WindowLayoutApi) => void
+}
+
+interface LayoutContext {
+  props: WindowLayoutProps
+  kinds: ReadonlyMap<string, WindowKind>
+  popOutGroup: (api: DockviewApi, group: DockviewGroupPanel) => void
+}
+
+const Ctx = createContext<LayoutContext | null>(null)
+
+function useLayoutContext(): LayoutContext {
+  const ctx = useContext(Ctx)
+  if (!ctx) throw new Error('WindowLayout parts render only inside WindowLayout')
+  return ctx
+}
+
+const THEME: DockviewTheme = {
+  name: 'stare',
+  className: 'ui-windows',
+  gap: 4,
+  dndOverlayBorder: '1px solid var(--border-strong)',
+  dndTabIndicator: 'line',
+}
+
+/** Whether the window is on screen and whether it is popped out, kept current as they change. */
+function useWindowState(api: IDockviewPanelProps['api']) {
+  const [visible, setVisible] = useState(api.isVisible)
+  const [poppedOut, setPoppedOut] = useState(api.location.type === 'popout')
+  useEffect(() => {
+    const shown = api.onDidVisibilityChange(e => setVisible(e.isVisible))
+    const moved = api.onDidLocationChange(e => setPoppedOut(e.location.type === 'popout'))
+    return () => { shown.dispose(); moved.dispose() }
+  }, [api])
+  return { visible, poppedOut }
+}
+
+function WindowContent({ api }: IDockviewPanelProps) {
+  const { kinds } = useLayoutContext()
+  const state = useWindowState(api)
+  return <div className="ui-windows__content">{kinds.get(kindOf(api.id))?.render({ windowId: api.id, ...state })}</div>
+}
+
+function WindowTab({ api }: IDockviewPanelHeaderProps) {
+  const { kinds, props } = useLayoutContext()
+  const closable = api.id !== props.mainWindowId
+  return (
+    <div className="ui-windows__tab">
+      <span className="ui-windows__tab-icon">{kinds.get(kindOf(api.id))?.icon}</span>
+      <span className="ui-windows__tab-title">{api.title}</span>
+      {closable && (
+        <span onPointerDown={e => e.stopPropagation()}>
+          <Button size="xs" variant="ghost" icon={<TbX />} aria-label={props.labels.close} title={props.labels.close} onClick={() => api.close()} />
+        </span>
+      )}
+    </div>
+  )
+}
+
+function WindowActions({ group, containerApi, location }: IDockviewHeaderActionsProps) {
+  const { kinds, props, popOutGroup } = useLayoutContext()
+  if (!groupCanPopOut(group, kinds)) return null
+  const poppedOut = location?.type === 'popout'
+  const label = poppedOut ? props.labels.returnToMain : props.labels.popOut
+  const onClick = () => { if (poppedOut) group.api.moveTo({ position: 'right' }); else popOutGroup(containerApi, group) }
+  return (
+    <div className="ui-windows__actions">
+      <Button size="xs" variant="ghost" icon={poppedOut ? <TbArrowBackUp /> : <TbExternalLink />} aria-label={label} title={label} onClick={onClick} />
+    </div>
+  )
+}
+
+const COMPONENTS = { window: WindowContent }
+
+/** Pops a group out; a refused window is reported once through `onPopoutBlocked`. */
+function usePopOut(props: WindowLayoutProps) {
+  const { popoutUrl, onPopoutBlocked } = props
+  return useCallback((api: DockviewApi, group: DockviewGroupPanel) => {
+    api.addPopoutGroup(group, { popoutUrl, onDidOpen: ({ window: w }) => followTheme(w) })
+      .then(opened => { if (!opened) onPopoutBlocked() })
+      .catch(() => onPopoutBlocked())
+  }, [popoutUrl, onPopoutBlocked])
+}
+
+/** With a hidden main tab strip, a drop onto the main window may only tile beside it. */
+function guardMainWindow(api: DockviewApi, props: WindowLayoutProps) {
+  if (!props.hideMainHeader) return
+  const main = api.getPanel(props.mainWindowId)
+  if (!main) return
+  main.group.header.hidden = true
+  api.onWillShowOverlay(e => {
+    if (e.group?.id === main.group.id && (e.kind !== 'content' || e.position === 'center')) e.preventDefault()
+  })
+}
+
+/** Builds or restores the layout once; later layout changes reach the latest `onLayoutChange`. */
+function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowKind>, popOutGroup: LayoutContext['popOutGroup']) {
+  const latest = useRef(props)
+  useEffect(() => { latest.current = props }, [props])
+  return useCallback((e: DockviewReadyEvent) => {
+    const first = latest.current
+    const api = makeWindowApi({ raw: e.api, kinds, maxMaps: first.maxMaps, popOutGroup: g => popOutGroup(e.api, g) })
+    if (first.saved) e.api.fromJSON(first.saved)
+    else first.defaultLayout(api)
+    guardMainWindow(e.api, first)
+    e.api.onDidLayoutChange(() => latest.current.onLayoutChange(e.api.toJSON()))
+    first.onReady?.(api)
+  }, [kinds, popOutGroup])
+}
+
+export function WindowLayout(props: WindowLayoutProps) {
+  const kinds = useMemo(() => new Map(props.kinds.map(k => [k.id, k])), [props.kinds])
+  const popOutGroup = usePopOut(props)
+  const onReady = useOnReady(props, kinds, popOutGroup)
+  const ctx = useMemo(() => ({ props, kinds, popOutGroup }), [props, kinds, popOutGroup])
+  return (
+    <Ctx.Provider value={ctx}>
+      <DockviewReact
+        theme={THEME}
+        components={COMPONENTS}
+        defaultTabComponent={WindowTab}
+        rightHeaderActionsComponent={WindowActions}
+        disableFloatingGroups
+        popoutUrl={props.popoutUrl}
+        nonce={getCspNonce()}
+        onReady={onReady}
+      />
+    </Ctx.Provider>
+  )
+}

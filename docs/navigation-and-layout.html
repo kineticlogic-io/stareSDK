@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-Cn40a5U5.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-CRMqwTPd.css">
+  <script type="module" crossorigin src="./assets/main-D3lC-pHe.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-oD2aG4vl.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.65</span>
+  <span class="guide-version">v0.2.66</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -88,6 +88,20 @@
   <li>It reserves page width through <code>--assistant-width</code> / <code>--dock-left-width</code> and must sit inside a <code>DockProvider</code>.</li>
 </ul>
 <details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>side</code></td><td><code>'left' | 'right'</code></td><td>Which edge to dock on. Default 'right' (existing behavior unchanged).</td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>Initial / fallback width in px. Default 380 (matches the AI assistant).</td></tr><tr><td><code>order</code></td><td><code>number</code></td><td>Dock order — lower = closer to that side's own edge. Default 10 (assistant is 0).</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td>localStorage key for the user-resized width. Omit to disable persistence.</td></tr><tr><td><code>minWidth</code></td><td><code>number</code></td><td>Resize clamps (px). Defaults 280–720.</td></tr><tr><td><code>maxWidth</code></td><td><code>number</code></td><td></td></tr><tr><td><code>dockRegister</code></td><td><code>boolean</code></td><td>When <code>false</code>, skips <code>DockContext</code> registration entirely so this panel does not reserve <code>--dock-left-width</code>/<code>--dock-right-width</code> — see the module doc above. Default <code>true</code> (today's exact behavior).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="windowlayout" class="guide-heading">WindowLayout <span class="since">since 0.2.66</span><a class="guide-anchor" href="#windowlayout" aria-label="Link to this section">#</a></h2>
+<p class="summary">An app's windows tiled and stacked around one main window, with pane windows that pop out to a second browser window.</p>
+<div class="example" data-demo="windowlayout"></div>
+<ul class="notes">
+  <li>Import it from <code>@kineticlogic/staresdk/windows</code> (optional peer <code>dockview-react</code>) and import <code>dockview-react/dist/styles/dockview.css</code> once.</li>
+  <li>Drag a tab onto a window's edge to tile it, or onto a tab strip to stack it. With <code>hideMainHeader</code> the main window has no tab strip and windows only tile around it.</li>
+  <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out.</li>
+  <li>Each window's <code>render</code> receives <code>visible</code>: a map behind another tab drops its layers instead of remounting.</li>
+  <li>The app persists the layout: <code>onLayoutChange</code> reports it and <code>saved</code> restores it. A popped-out window restores docked.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kinds</code> <span class="required">required</span></td><td><code>readonly WindowKind[]</code></td><td></td></tr><tr><td><code>mainWindowId</code> <span class="required">required</span></td><td><code>string</code></td><td>The window that is always present: it never closes or pops out.</td></tr><tr><td><code>hideMainHeader</code></td><td><code>boolean</code></td><td>No tab strip on the main window; other windows tile around it and never stack onto it.</td></tr><tr><td><code>saved</code> <span class="required">required</span></td><td><code>SavedWindowLayout | null</code></td><td>The layout to restore, or null to build <code>defaultLayout</code>.</td></tr><tr><td><code>defaultLayout</code> <span class="required">required</span></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr><tr><td><code>onLayoutChange</code> <span class="required">required</span></td><td><code>(layout: SavedWindowLayout) =&gt; void</code></td><td></td></tr><tr><td><code>maxMaps</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>popoutUrl</code> <span class="required">required</span></td><td><code>string</code></td><td>A same-origin blank page the app serves for pop-out windows.</td></tr><tr><td><code>labels</code> <span class="required">required</span></td><td><code>WindowLayoutLabels</code></td><td></td></tr><tr><td><code>onPopoutBlocked</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td>The browser refused to open the pop-out window.</td></tr><tr><td><code>onReady</code></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -144,7 +158,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.65 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.66 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

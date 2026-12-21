@@ -1783,3 +1783,40 @@ html::after {
 .ui-notebook-output__html a {
   color: var(--color-accent);
 }
+
+/* === `.ui-windows` — WindowLayout (`@kineticlogic/staresdk/windows`): dockview's variables on the
+   tokens. The consumer imports dockview's own `dockview.css` for structure. A drop target is the
+   strong highlight lift, never an accent wash. === */
+.ui-windows {
+  --dv-group-view-background-color: var(--color-bg-primary);
+  --dv-tabs-and-actions-container-background-color: var(--color-bg-secondary);
+  --dv-tabs-and-actions-container-height: 32px;
+  --dv-tabs-and-actions-container-font-size: 12px;
+  --dv-activegroup-visiblepanel-tab-background-color: var(--color-bg-primary);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--color-bg-secondary);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--color-bg-primary);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--color-bg-secondary);
+  --dv-activegroup-visiblepanel-tab-color: var(--color-text-primary);
+  --dv-activegroup-hiddenpanel-tab-color: var(--color-text-secondary);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--color-text-primary);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--color-text-secondary);
+  --dv-tab-divider-color: var(--color-glass-border);
+  --dv-separator-border: var(--color-glass-border);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--border-strong);
+  --dv-drag-over-background-color: color-mix(in srgb, var(--highlight-bg-strong) 85%, transparent);
+  --dv-drag-over-border-color: var(--border-strong);
+  --dv-icon-hover-background-color: var(--color-glass-bg);
+  --dv-scrollbar-background-color: var(--color-glass-border);
+  --dv-border-radius: var(--radius-md);
+  background: var(--color-glass-border);
+  font-family: var(--font-sans);
+}
+.ui-windows .dv-groupview { border: 1px solid var(--color-glass-border); border-radius: var(--radius-md); overflow: hidden; }
+.ui-windows .dv-tab { padding: 0; }
+.ui-windows .dv-tab.dv-active-tab { box-shadow: inset 0 -2px 0 var(--color-accent); }
+.ui-windows__tab { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 4px 0 10px; font-size: 12px; font-weight: 500; }
+.ui-windows__tab-icon { display: flex; font-size: 14px; color: var(--color-text-secondary); }
+.ui-windows__tab-title { white-space: nowrap; }
+.ui-windows__actions { display: flex; align-items: center; height: 100%; padding: 0 4px; }
+.ui-windows__content { position: relative; height: 100%; overflow: hidden; }

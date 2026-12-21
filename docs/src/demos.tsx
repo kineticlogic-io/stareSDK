@@ -1743,6 +1743,7 @@ const FlowCanvasDemo = lazy(() => import('./views').then(m => ({ default: m.Flow
 const MapViewDemo = lazy(() => import('./views').then(m => ({ default: m.MapViewDemo })))
 const NotebookOutputDemo = lazy(() => import('./views').then(m => ({ default: m.NotebookOutputDemo })))
 const CodeEditorDemo = lazy(() => import('./views').then(m => ({ default: m.CodeEditorDemo })))
+const WindowLayoutDemo = lazy(() => import('./views').then(m => ({ default: m.WindowLayoutDemo })))
 
 // ---------------------------------------------------------------- page anatomy
 
@@ -1866,4 +1867,5 @@ export const DEMOS: Record<string, ComponentType> = {
   mapview: MapViewDemo,
   notebookoutput: NotebookOutputDemo,
   codeeditor: CodeEditorDemo,
+  windowlayout: WindowLayoutDemo,
 }

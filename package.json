@@ -1,6 +1,6 @@
 {
   "name": "@kineticlogic/staresdk",
-  "version": "0.2.65",
+  "version": "0.2.66",
   "description": "React UI components, theming and design tokens for mission and geospatial applications: the design system behind OpenStare and OpenTrack.",
   "license": "MIT",
   "author": "kineticlogic.io <admin@kineticlogic.io>",
@@ -57,6 +57,10 @@
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js"
     },
+    "./windows": {
+      "types": "./dist/windows.d.ts",
+      "import": "./dist/windows.js"
+    },
     "./eslint/colorLiteralGate.js": "./eslint/colorLiteralGate.js"
   },
   "files": [
@@ -95,6 +99,7 @@
     "@xyflow/react": "^12.12.0",
     "d3-selection": "^3.0.0",
     "d3-zoom": "^3.0.0",
+    "dockview-react": "^8.11.1",
     "dompurify": "^3.4.16",
     "framer-motion": "^12.38.0",
     "maplibre-gl": "^6.11.2",
@@ -152,6 +157,9 @@
     "d3-zoom": {
       "optional": true
     },
+    "dockview-react": {
+      "optional": true
+    },
     "dompurify": {
       "optional": true
     },
@@ -201,6 +209,7 @@
     "@xyflow/react": "^12.12.0",
     "d3-selection": "^3.0.0",
     "d3-zoom": "^3.0.0",
+    "dockview-react": "^8.11.1",
     "dompurify": "^3.5.1",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "7.0.1",
