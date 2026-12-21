@@ -1,22 +1,23 @@
 // The optional-entry-point examples: TimeSeriesChart (uplot), GraphView (React Flow + dagre),
-// FlowCanvas (React Flow),
-// MapView (MapLibre) and CodeEditor (CodeMirror). Loaded on demand from demos.tsx, the way an app
+// FlowCanvas (React Flow), MapView (MapLibre), CodeEditor (CodeMirror) and WindowLayout (dockview). Loaded on demand from demos.tsx, the way an app
 // imports them from their own subpaths.
 import 'uplot/dist/uPlot.min.css'
 import '@xyflow/react/dist/style.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import 'dockview-react/dist/styles/dockview.css'
 import { useCallback, useMemo, useState } from 'react'
 import { setWorkerUrl } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { TbArrowsShuffle, TbFocusCentered, TbPlugConnected, TbStack2 } from 'react-icons/tb'
+import { TbArrowsShuffle, TbBellRinging, TbFocusCentered, TbMap, TbMessages, TbPlugConnected, TbStack2 } from 'react-icons/tb'
 import { addEdge, applyEdgeChanges, applyNodeChanges, Handle, Position, type Connection, type EdgeChange, type NodeChange, type NodeProps } from '@xyflow/react'
-import { Badge, Button } from '../../src/index'
+import { Badge, Button, useToast } from '../../src/index'
 import { TimeSeriesChart } from '../../src/chart'
 import { GraphView, type GraphViewEdge, type GraphViewNode } from '../../src/graph-view'
 import { FlowCanvas, type FlowCanvasEdge, type FlowCanvasNode, type FlowPaletteItem } from '../../src/flow-canvas'
 import { MapView, type MapArea, type MapLine, type MapPoint } from '../../src/map-view'
 import { NotebookOutput, type NotebookOutputData } from '../../src/notebook-output'
 import { CodeEditor, type CodeEditorDiagnostic } from '../../src/code-editor'
+import { WindowLayout, type WindowKind, type WindowLayoutApi } from '../../src/windows'
 
 setWorkerUrl(maplibreWorkerUrl)
 
@@ -263,4 +264,41 @@ function fieldCompletions({ text, pos }: { text: string; pos: number }) {
   const m = /\{(\w*)$/.exec(text.slice(0, pos))
   if (!m) return null
   return { from: pos - m[1].length, options: FIELDS.map(f => ({ ...f, apply: `${f.label}}` })) }
+}
+
+// ---------------------------------------------------------------- WindowLayout
+
+const paneBody = { padding: 'var(--space-md)', fontSize: 13, color: 'var(--color-text-primary)' }
+const WINDOW_KINDS: WindowKind[] = [
+  { id: 'map', title: 'Map', icon: <TbMap />, role: 'map', render: () => <div style={{ height: '100%', background: 'var(--color-bg-secondary)' }} /> },
+  { id: 'layers', title: 'Map Layers', icon: <TbStack2 />, role: 'pane', render: () => <div style={paneBody}>Live AIS, ADS-B, Fences</div> },
+  { id: 'log', title: 'Log', icon: <TbMessages />, role: 'pane', render: () => <div style={paneBody}>18:02 CVN-76 steady on 040.</div> },
+  { id: 'alerts', title: 'Alerts', icon: <TbBellRinging />, role: 'pane', render: () => <div style={paneBody}>Loiter in Fence B: FV 2231.</div> },
+]
+
+function windowDefaults(api: WindowLayoutApi) {
+  api.open('map')
+  api.open('layers', { beside: 'map:1', side: 'left' })
+  api.open('log', { beside: 'map:1', side: 'right' })
+  api.open('alerts', { stackWith: 'log' })
+}
+
+export function WindowLayoutDemo() {
+  const { toast } = useToast()
+  return (
+    <div style={{ height: 380 }}>
+      <WindowLayout
+        kinds={WINDOW_KINDS}
+        mainWindowId="map:1"
+        hideMainHeader
+        saved={null}
+        defaultLayout={windowDefaults}
+        onLayoutChange={() => {}}
+        maxMaps={1}
+        popoutUrl="./popout/"
+        labels={{ popOut: 'Pop out to a new window', returnToMain: 'Return to the main window', close: 'Close' }}
+        onPopoutBlocked={() => toast({ variant: 'error', title: 'Pop-out blocked', message: 'The browser blocked the new window. Allow pop-ups for this site and try again.' })}
+      />
+    </div>
+  )
 }

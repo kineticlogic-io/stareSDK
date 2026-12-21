@@ -90,7 +90,10 @@ const EXTENDED: Token[] = [
   { name: '--text-inverse', field: 'textInverse', role: 'Text on accent fills' },
   { name: '--brand-primary-hover', field: 'brandPrimaryHover', role: 'Primary button hover' },
   { name: '--brand-primary-active', field: 'brandPrimaryActive', role: 'Primary button pressed' },
-  { name: '--brand-subtle', field: 'brandSubtle', role: 'Accent wash (code chips, selection)' },
+  { name: '--brand-subtle', field: 'brandSubtle', role: 'Accent wash (code chips, avatar fallback)' },
+  { name: '--highlight-bg', field: 'highlightBg', role: 'Selected row or item, open header control' },
+  { name: '--highlight-bg-strong', field: 'highlightBgStrong', role: 'On toggle button, selected card' },
+  { name: '--highlight-fg', field: 'highlightFg', role: 'Icon and label of an on toggle button' },
 ]
 
 const STATUS: Token[] = [

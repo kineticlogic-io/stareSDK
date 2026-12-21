@@ -72,6 +72,12 @@ export interface ChromeTheme {
   brandPrimaryHover: string
   brandPrimaryActive: string
   brandSubtle: string
+  /** Opaque lift behind a selected or highlighted item (a row, menu entry, open header control). */
+  highlightBg: string
+  /** Opaque fill of an on toggle button. */
+  highlightBgStrong: string
+  /** Icon and label colour of an on toggle button. */
+  highlightFg: string
   shadowStandard: string
   shadowDeep: string
   statusWarning: string
@@ -228,6 +234,9 @@ export const DARK_THEME: ChromeTheme = {
   brandPrimaryHover: '#14C987',
   brandPrimaryActive: '#0B8C5C',
   brandSubtle: 'rgba(15, 175, 115, 0.12)',
+  highlightBg: '#1C2530',
+  highlightBgStrong: '#263241',
+  highlightFg: '#0FAF73',
   shadowStandard: '0 4px 12px rgba(0, 0, 0, 0.35)',
   shadowDeep: '0 12px 32px rgba(0, 0, 0, 0.45)',
   statusWarning: '#F5A623',
@@ -327,6 +336,9 @@ export const LIGHT_THEME: ChromeTheme = {
   brandPrimaryHover: '#085838',
   brandPrimaryActive: '#064A2F',
   brandSubtle: 'rgba(15, 175, 115, 0.16)',
+  highlightBg: '#E3DED8',
+  highlightBgStrong: '#D6D0C8',
+  highlightFg: '#0A6440',
   shadowStandard: '0 4px 12px rgba(23, 21, 15, 0.10)',
   shadowDeep: '0 12px 32px rgba(23, 21, 15, 0.16)',
   statusWarning: '#9A5A0A',
@@ -445,6 +457,9 @@ export const VAPORWAVE_DARK: ChromeTheme = {
   brandPrimaryHover: '#FF9BDC',
   brandPrimaryActive: '#FF4FBF',
   brandSubtle: 'rgba(255, 113, 206, 0.14)',
+  highlightBg: 'rgba(255, 113, 206, 0.14)',
+  highlightBgStrong: '#FF4FBF',
+  highlightFg: '#FFFFFF',
   shadowStandard: '0 4px 12px rgba(5, 0, 15, 0.55), 0 0 14px rgba(255, 113, 206, 0.22)',
   shadowDeep: '0 12px 32px rgba(5, 0, 15, 0.65), 0 0 28px rgba(1, 205, 254, 0.22)',
   statusWarning: '#FFFB96',
@@ -535,6 +550,9 @@ export const VAPORWAVE_LIGHT: ChromeTheme = {
   brandPrimaryHover: '#8E0F60',
   brandPrimaryActive: '#760C50',
   brandSubtle: 'rgba(163, 19, 111, 0.10)',
+  highlightBg: 'rgba(163, 19, 111, 0.10)',
+  highlightBgStrong: '#760C50',
+  highlightFg: '#FFFFFF',
   shadowStandard: '0 4px 14px rgba(90, 30, 110, 0.14), 0 0 12px rgba(255, 113, 206, 0.18)',
   shadowDeep: '0 12px 32px rgba(90, 30, 110, 0.20), 0 0 24px rgba(1, 205, 254, 0.18)',
   statusWarning: '#825300',
@@ -627,6 +645,9 @@ export const VICE_DARK: ChromeTheme = {
   brandPrimaryHover: '#FF6FA6',
   brandPrimaryActive: '#FF2A7A',
   brandSubtle: 'rgba(255, 62, 138, 0.16)',
+  highlightBg: 'rgba(255, 62, 138, 0.16)',
+  highlightBgStrong: '#FF2A7A',
+  highlightFg: '#FFFFFF',
   shadowStandard: '0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 62, 138, 0.35)',
   shadowDeep: '0 12px 32px rgba(0, 0, 0, 0.7), 0 0 32px rgba(45, 226, 230, 0.32)',
   statusWarning: '#FFD319',
@@ -717,6 +738,9 @@ export const VICE_LIGHT: ChromeTheme = {
   brandPrimaryHover: '#9A0F4D',
   brandPrimaryActive: '#800C40',
   brandSubtle: 'rgba(179, 18, 90, 0.10)',
+  highlightBg: 'rgba(179, 18, 90, 0.10)',
+  highlightBgStrong: '#800C40',
+  highlightFg: '#FFFFFF',
   shadowStandard: '0 4px 14px rgba(120, 30, 70, 0.16), 0 0 14px rgba(255, 62, 138, 0.22)',
   shadowDeep: '0 12px 32px rgba(120, 30, 70, 0.22), 0 0 28px rgba(0, 191, 179, 0.24)',
   statusWarning: '#7F5200',

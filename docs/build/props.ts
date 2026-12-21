@@ -12,7 +12,7 @@ export interface PropRow {
 }
 
 /** The package's entry points: the main entry and every subpath export. */
-const ENTRIES = ['index', 'chart', 'code-editor', 'flow-canvas', 'graph-view', 'map-view', 'notebook-output']
+const ENTRIES = ['index', 'chart', 'code-editor', 'flow-canvas', 'graph-view', 'map-view', 'notebook-output', 'windows']
 
 /** A type written longer than this shows as the checker's shorter name for it. */
 const MAX_TYPE_LENGTH = 90

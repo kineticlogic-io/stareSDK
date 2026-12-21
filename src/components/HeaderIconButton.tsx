@@ -16,7 +16,8 @@ export interface HeaderIconButtonProps {
 
 /**
  * The header's square icon control that opens a popover (the app launcher, notifications): the
- * shared header-control height, glass surface, and an accent border and icon while hovered or open.
+ * shared header-control height, glass surface, an accent border and icon while hovered, and the
+ * `--highlight-bg` lift with a `--highlight-fg` icon while open.
  */
 export function HeaderIconButton({ ref, label, open, haspopup, onClick, children }: HeaderIconButtonProps) {
   const [hovered, setHovered] = useState(false)
@@ -38,9 +39,9 @@ export function HeaderIconButton({ ref, label, open, haspopup, onClick, children
         width: HEADER_CONTROL_HEIGHT,
         padding: 0,
         justifyContent: 'center',
-        background: open ? 'var(--brand-subtle)' : 'var(--color-glass-bg)',
-        border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-glass-border)'}`,
-        color: active ? 'var(--color-accent)' : 'var(--color-text-primary)',
+        background: open ? 'var(--highlight-bg)' : 'var(--color-glass-bg)',
+        border: `1px solid ${hovered && !open ? 'var(--color-accent)' : 'var(--color-glass-border)'}`,
+        color: open ? 'var(--highlight-fg)' : active ? 'var(--color-accent)' : 'var(--color-text-primary)',
         cursor: 'pointer',
         pointerEvents: 'auto',
         transition: 'border-color 0.15s, color 0.15s',

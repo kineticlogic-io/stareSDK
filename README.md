@@ -29,6 +29,7 @@ The optional views need their own peer dependencies, installed only if you use t
 | `@kineticlogic/staresdk/flow-canvas` | `@xyflow/react` |
 | `@kineticlogic/staresdk/chart` | `uplot` |
 | `@kineticlogic/staresdk/code-editor` | `@codemirror/*` and `@lezer/highlight` |
+| `@kineticlogic/staresdk/windows` | `dockview-react` |
 | Mermaid diagrams (`MDText`, `MermaidDiagram`) | `mermaid d3-zoom d3-selection` |
 
 ## Usage
@@ -438,6 +439,7 @@ peer dependencies:
 | `@kineticlogic/staresdk/graph-view` | `GraphView` — directed graph (lineage, provenance, pipelines) in layers: React Flow rendering, dagre layout, token-styled nodes and edges, ended edges dashed, `animated` edges with moving dashes for flows | `@xyflow/react`, `@dagrejs/dagre` (also import `@xyflow/react/dist/base.css`) |
 | `@kineticlogic/staresdk/flow-canvas` | `FlowCanvas` (0.2.22) — editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour variable on tokens, consumer-supplied node renderers, a palette (drag a step on or press Enter on it; `onDropNode(type, position)`; since 0.2.24 an item's optional `group` lists it under a quiet uppercase section heading, groups in first-appearance order, ungrouped items without one), `isValidConnection`, zoom/fit controls, optional minimap, Delete removes the selection, `readOnly` | `@xyflow/react` (also import `@xyflow/react/dist/style.css`) |
 | `@kineticlogic/staresdk/map-view` | `MapView` — MapLibre GL map of points, polylines and (since 0.2.58) polygon `areas`, styled as the offline basemap (theme- and, since 0.2.62, look-aware: glowing borders and selection ring, no vice scanlines) or drawn over the app's own MapLibre `basemap` style (0.2.58), with selection, fit-to-points and parent-driven `fitTo` | `maplibre-gl` (also import `maplibre-gl/dist/maplibre-gl.css`) |
+| `@kineticlogic/staresdk/windows` | `WindowLayout` (0.2.66) — an app's windows tiled and stacked around one main window (drag a tab onto an edge to tile, onto a tab strip to stack), pane windows popped out to a same-origin browser window that shares the page's React tree and memory, a map-window limit, `visible` passed to each window so a hidden map can drop its layers, and the layout reported through `onLayoutChange` and restored from `saved` | `dockview-react` (also import `dockview-react/dist/styles/dockview.css`) |
 | `@kineticlogic/staresdk/notebook-output` | `NotebookOutput` (0.2.58) — one Jupyter (nbformat 4) cell output: stream text, an error, or a display's richest MIME representation: a Vega-Lite chart (expressions interpreted, so no `unsafe-eval`), GeoJSON on a `MapView` with its table, a Table Schema table in a `DataTable` with the rows it shows of the total, PNG/JPEG/SVG images, sanitized HTML, Markdown, JSON, plain text | `vega`, `vega-lite`, `vega-embed`, `vega-interpreter`, `dompurify`, `maplibre-gl` (set up as for `MapView`) |
 
 ```tsx
@@ -450,6 +452,8 @@ import { FlowCanvas } from '@kineticlogic/staresdk/flow-canvas'
 import '@xyflow/react/dist/style.css' // FlowCanvas (a superset of base.css)
 import { TimeSeriesChart } from '@kineticlogic/staresdk/chart'
 import 'uplot/dist/uPlot.min.css'
+import { WindowLayout } from '@kineticlogic/staresdk/windows'
+import 'dockview-react/dist/styles/dockview.css'
 ```
 
 `MapView` also needs MapLibre's worker URL set once by the app, because MapLibre resolves its worker
@@ -478,7 +482,8 @@ The eight canonical token roles are `--color-bg-primary`, `--color-bg-secondary`
 `--color-accent`, `--color-text-primary`, `--color-text-secondary`, `--color-destructive`,
 `--color-glass-bg`, and `--color-glass-border`. Beyond that canonical set, every other
 stareSDK token in `styles.css` is itself canonical with no duplicate alias — `--brand-subtle`,
-`--brand-primary-hover`, `--brand-primary-active`, the `--status-warning`/`--status-success`/
+`--brand-primary-hover`, `--brand-primary-active`, the `--highlight-bg`/`--highlight-bg-strong`/
+`--highlight-fg` set (the opaque lift behind selected, highlighted and on states), the `--status-warning`/`--status-success`/
 `--status-info` set, the `--intel-cyan`/`--intel-purple`/`--intel-lime`/`--intel-heat` set, the
 eight `ChatLog` author colours (`--chat-amber` … `--chat-pink`, themed, 4.5:1 on every surface),
 `--surface-layer-2`, `--border-strong`, `--text-muted`, `--text-inverse`, `--color-link`, plus the

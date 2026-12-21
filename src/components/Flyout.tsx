@@ -352,7 +352,7 @@ function FlyoutRow({ domId, item, active, onSelect, onHover, onToggleFavourite }
         padding: 'var(--space-xs) var(--space-md)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.5 : 1,
-        background: active && !disabled ? 'var(--brand-subtle)' : 'transparent',
+        background: active && !disabled ? 'var(--highlight-bg)' : 'transparent',
       }}
     >
       {icon && (

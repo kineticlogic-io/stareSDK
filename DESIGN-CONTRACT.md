@@ -91,6 +91,7 @@ Every page is a full-height column, top to bottom:
 | A section of a page | `CollapsiblePanel` (with `persistKey` if the user will want it to stay closed) | bordered `<section>`s, cards |
 | A panel's own compact controls (a table's search, a filter) | `CollapsiblePanel` `titleActions` (the search, directly after the title) and `actions` (filters, right-aligned); `Input`/`FieldSelect` at compact width | a toolbar row above the table for a single search box |
 | Detail of a selected item | `SideNav` (`side="right"`, `storageKey` for width) | a split column, a modal |
+| Several panes beside a map: tiled, stacked as tabs, popped out to a second monitor | `WindowLayout` (`@kineticlogic/staresdk/windows`) | a second app tab, hand-built splitters, floating `DraggablePopup`s |
 | Confirm / short form | `Modal`, `useToast().confirm()` | `window.confirm`, custom overlays |
 | Admin-only form dialog | `AdminModal` | |
 | Transient result or error | `useToast().toast({ variant, message })` | inline banners that never clear |
@@ -152,6 +153,11 @@ Icon-only buttons are `variant="ghost"`, `size="xs"`, and always carry `aria-lab
 - **Accent (`--color-accent`)** marks interaction and structure titles: the selected tab, panel
   and page titles, focus, primary buttons. Never use it for body text, table headers or large
   fills; a screen of green text is wrong.
+- **Highlights are a neutral lift.** A selected row, active menu or tree item and an open header
+  control sit on `--highlight-bg`; an on toggle button and a selected card on
+  `--highlight-bg-strong`, with the on button's icon and label in `--highlight-fg`. Both are
+  opaque grey steps up from the surface: never a translucent accent wash and never an accent
+  outline around an on or selected state.
 - **Status** uses `--status-success`, `--status-warning`, `--status-info` and
   `--color-destructive`, through `Badge` colours `success`, `warning`, `blue`, `danger`. Grey
   (`grey`) is the neutral default; `brand` is for brand affordances, not status.

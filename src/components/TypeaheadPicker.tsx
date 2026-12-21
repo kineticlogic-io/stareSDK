@@ -171,7 +171,7 @@ export function TypeaheadPicker<T>({
               }}
               onMouseLeave={() => setHoveredKey(prev => (prev === key ? null : prev))}
               onClick={() => onSelect(item)}
-              style={{ ...rowStyle, background: highlighted ? 'var(--brand-subtle)' : 'transparent' }}
+              style={{ ...rowStyle, background: highlighted ? 'var(--highlight-bg)' : 'transparent' }}
             >
               {renderRow(item, { highlighted, hovered })}
             </div>

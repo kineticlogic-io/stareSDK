@@ -31,6 +31,9 @@
   --brand-primary-hover: #14C987;
   --brand-primary-active: #0B8C5C;
   --brand-subtle: rgba(15, 175, 115, 0.12);
+  --highlight-bg: #1C2530;
+  --highlight-bg-strong: #263241;
+  --highlight-fg: #0FAF73;
   /* The `.wiki-md code` chip border: --color-accent at 0.25 alpha (no alpha variant of the
      accent exists as a token). */
   --wiki-code-border: rgba(15, 175, 115, 0.25);
@@ -184,6 +187,9 @@
   --brand-primary-hover: #085838;
   --brand-primary-active: #064A2F;
   --brand-subtle: rgba(15, 175, 115, 0.16);
+  --highlight-bg: #E3DED8;
+  --highlight-bg-strong: #D6D0C8;
+  --highlight-fg: #0A6440;
   --wiki-code-border: rgba(10, 100, 64, 0.25);
   --shadow-standard: 0 4px 12px rgba(23, 21, 15, 0.10);
   --shadow-deep: 0 12px 32px rgba(23, 21, 15, 0.16);
@@ -247,6 +253,9 @@
   --brand-primary-hover: #14C987;
   --brand-primary-active: #0B8C5C;
   --brand-subtle: rgba(15, 175, 115, 0.12);
+  --highlight-bg: #1C2530;
+  --highlight-bg-strong: #263241;
+  --highlight-fg: #0FAF73;
   --wiki-code-border: rgba(15, 175, 115, 0.25);
   --shadow-standard: 0 4px 12px rgba(0, 0, 0, 0.35);
   --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -327,6 +336,9 @@
   --brand-primary-hover: #085838;
   --brand-primary-active: #064A2F;
   --brand-subtle: rgba(15, 175, 115, 0.16);
+  --highlight-bg: #E3DED8;
+  --highlight-bg-strong: #D6D0C8;
+  --highlight-fg: #0A6440;
   --wiki-code-border: rgba(10, 100, 64, 0.25);
   --shadow-standard: 0 4px 12px rgba(23, 21, 15, 0.10);
   --shadow-deep: 0 12px 32px rgba(23, 21, 15, 0.16);
@@ -410,6 +422,9 @@
   --brand-primary-hover: #FF9BDC;
   --brand-primary-active: #FF4FBF;
   --brand-subtle: rgba(255, 113, 206, 0.14);
+  --highlight-bg: rgba(255, 113, 206, 0.14);
+  --highlight-bg-strong: #FF4FBF;
+  --highlight-fg: #FFFFFF;
   --wiki-code-border: rgba(255, 113, 206, 0.30);
   --shadow-standard: 0 4px 12px rgba(5, 0, 15, 0.55), 0 0 14px rgba(255, 113, 206, 0.22);
   --shadow-deep: 0 12px 32px rgba(5, 0, 15, 0.65), 0 0 28px rgba(1, 205, 254, 0.22);
@@ -490,6 +505,9 @@
   --brand-primary-hover: #8E0F60;
   --brand-primary-active: #760C50;
   --brand-subtle: rgba(163, 19, 111, 0.10);
+  --highlight-bg: rgba(163, 19, 111, 0.10);
+  --highlight-bg-strong: #760C50;
+  --highlight-fg: #FFFFFF;
   --wiki-code-border: rgba(163, 19, 111, 0.25);
   --shadow-standard: 0 4px 14px rgba(90, 30, 110, 0.14), 0 0 12px rgba(255, 113, 206, 0.18);
   --shadow-deep: 0 12px 32px rgba(90, 30, 110, 0.20), 0 0 24px rgba(1, 205, 254, 0.18);
@@ -573,6 +591,9 @@
   --brand-primary-hover: #FF6FA6;
   --brand-primary-active: #FF2A7A;
   --brand-subtle: rgba(255, 62, 138, 0.16);
+  --highlight-bg: rgba(255, 62, 138, 0.16);
+  --highlight-bg-strong: #FF2A7A;
+  --highlight-fg: #FFFFFF;
   --wiki-code-border: rgba(255, 62, 138, 0.35);
   --shadow-standard: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 62, 138, 0.35);
   --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 32px rgba(45, 226, 230, 0.32);
@@ -653,6 +674,9 @@
   --brand-primary-hover: #9A0F4D;
   --brand-primary-active: #800C40;
   --brand-subtle: rgba(179, 18, 90, 0.10);
+  --highlight-bg: rgba(179, 18, 90, 0.10);
+  --highlight-bg-strong: #800C40;
+  --highlight-fg: #FFFFFF;
   --wiki-code-border: rgba(179, 18, 90, 0.25);
   --shadow-standard: 0 4px 14px rgba(120, 30, 70, 0.16), 0 0 14px rgba(255, 62, 138, 0.22);
   --shadow-deep: 0 12px 32px rgba(120, 30, 70, 0.22), 0 0 28px rgba(0, 191, 179, 0.24);
@@ -1759,3 +1783,40 @@ html::after {
 .ui-notebook-output__html a {
   color: var(--color-accent);
 }
+
+/* === `.ui-windows` — WindowLayout (`@kineticlogic/staresdk/windows`): dockview's variables on the
+   tokens. The consumer imports dockview's own `dockview.css` for structure. A drop target is the
+   strong highlight lift, never an accent wash. === */
+.ui-windows {
+  --dv-group-view-background-color: var(--color-bg-primary);
+  --dv-tabs-and-actions-container-background-color: var(--color-bg-secondary);
+  --dv-tabs-and-actions-container-height: 32px;
+  --dv-tabs-and-actions-container-font-size: 12px;
+  --dv-activegroup-visiblepanel-tab-background-color: var(--color-bg-primary);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--color-bg-secondary);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--color-bg-primary);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--color-bg-secondary);
+  --dv-activegroup-visiblepanel-tab-color: var(--color-text-primary);
+  --dv-activegroup-hiddenpanel-tab-color: var(--color-text-secondary);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--color-text-primary);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--color-text-secondary);
+  --dv-tab-divider-color: var(--color-glass-border);
+  --dv-separator-border: var(--color-glass-border);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--border-strong);
+  --dv-drag-over-background-color: color-mix(in srgb, var(--highlight-bg-strong) 85%, transparent);
+  --dv-drag-over-border-color: var(--border-strong);
+  --dv-icon-hover-background-color: var(--color-glass-bg);
+  --dv-scrollbar-background-color: var(--color-glass-border);
+  --dv-border-radius: var(--radius-md);
+  background: var(--color-glass-border);
+  font-family: var(--font-sans);
+}
+.ui-windows .dv-groupview { border: 1px solid var(--color-glass-border); border-radius: var(--radius-md); overflow: hidden; }
+.ui-windows .dv-tab { padding: 0; }
+.ui-windows .dv-tab.dv-active-tab { box-shadow: inset 0 -2px 0 var(--color-accent); }
+.ui-windows__tab { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 4px 0 10px; font-size: 12px; font-weight: 500; }
+.ui-windows__tab-icon { display: flex; font-size: 14px; color: var(--color-text-secondary); }
+.ui-windows__tab-title { white-space: nowrap; }
+.ui-windows__actions { display: flex; align-items: center; height: 100%; padding: 0 4px; }
+.ui-windows__content { position: relative; height: 100%; overflow: hidden; }

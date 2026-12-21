@@ -81,7 +81,7 @@ describe('DataTable', () => {
     )
     const rows = c.querySelectorAll<HTMLTableRowElement>('tbody tr')
     expect(rows[2].getAttribute('aria-selected')).toBe('true')
-    expect(rows[2].style.background).toBe('var(--brand-subtle)')
+    expect(rows[2].style.background).toBe('var(--highlight-bg)')
     act(() => rows[0].click())
     expect(onRowClick).toHaveBeenLastCalledWith(ROWS[0], { shiftKey: false, ctrlKey: false, metaKey: false })
     act(() => {
@@ -174,7 +174,7 @@ describe('DataTable', () => {
       expect(Number(td.style.zIndex)).toBeGreaterThan(0)
       expect(Number(td.style.zIndex)).toBeLessThan(Number(th[1].style.zIndex))
     }
-    expect(firstCells[1].style.backgroundImage).toContain('var(--brand-subtle)')
+    expect(firstCells[1].style.backgroundImage).toContain('var(--highlight-bg)')
     const other = c.querySelector('tbody tr')!.querySelectorAll('td')[1]
     expect(other.style.position).toBe('')
     expect(c.querySelector('table')!.style.minWidth).toBe('900px')

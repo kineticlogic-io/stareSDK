@@ -131,7 +131,7 @@ interface BodyRowProps {
 }
 
 function BodyRow({ row: r, index, columns, flat, selected, onRowClick, maxCellWidth }: BodyRowProps) {
-  const rowBg = selected ? 'color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-primary))' : 'var(--color-bg-primary)'
+  const rowBg = selected ? 'var(--highlight-bg)' : 'var(--color-bg-primary)'
   const onKey = (e: ReactKeyboardEvent<HTMLTableRowElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -157,7 +157,6 @@ function BodyRow({ row: r, index, columns, flat, selected, onRowClick, maxCellWi
           fontFamily: 'var(--font-sans)',
           fontWeight: 600,
           color: 'var(--color-text-secondary)',
-          boxShadow: selected ? 'inset 2px 0 0 var(--color-accent)' : undefined,
         }}
       >
         {r.label ?? `#${index + 1}`}

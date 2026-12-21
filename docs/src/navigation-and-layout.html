@@ -48,6 +48,19 @@
 </ul>
 </section>
 
+<section class="component" data-component="WindowLayout">
+<h2>WindowLayout <span class="since">since 0.2.66</span></h2>
+<p class="summary">An app's windows tiled and stacked around one main window, with pane windows that pop out to a second browser window.</p>
+<div class="example" data-demo="windowlayout"></div>
+<ul class="notes">
+  <li>Import it from <code>@kineticlogic/staresdk/windows</code> (optional peer <code>dockview-react</code>) and import <code>dockview-react/dist/styles/dockview.css</code> once.</li>
+  <li>Drag a tab onto a window's edge to tile it, or onto a tab strip to stack it. With <code>hideMainHeader</code> the main window has no tab strip and windows only tile around it.</li>
+  <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out.</li>
+  <li>Each window's <code>render</code> receives <code>visible</code>: a map behind another tab drops its layers instead of remounting.</li>
+  <li>The app persists the layout: <code>onLayoutChange</code> reports it and <code>saved</code> restores it. A popped-out window restores docked.</li>
+</ul>
+</section>
+
 <section class="component" data-component="CollapsiblePanel">
 <h2>CollapsiblePanel <span class="since">since 0.2.0</span></h2>
 <p class="summary">The titled, collapsible section every page is built from.</p>
