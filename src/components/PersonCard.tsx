@@ -15,7 +15,7 @@ import { CardBanner, ChipList, cardKeyDownHandler, cardShellStyle, ellipsis } fr
  *   with `overflow: clip` (see `ItemCard` for why never `hidden`).
  *
  * Interaction is ItemCard's: `onClick` makes the whole card one control (`role="button"`,
- * focusable, Enter/Space activate); `selected` marks it current (`aria-current`, the `--highlight-bg-strong` lift);
+ * focusable, Enter/Space activate); `selected` marks it current (`aria-current`, the `--highlight-bg` lift);
  * with `onSkillClick` each skill is a button whose clicks and keys never reach `onClick`.
  * `banner` is a strip across the top edge in both layouts. Every value is a prop; design tokens
  * only, so it follows the dark and light themes.

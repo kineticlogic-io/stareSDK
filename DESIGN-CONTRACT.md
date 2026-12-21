@@ -153,11 +153,13 @@ Icon-only buttons are `variant="ghost"`, `size="xs"`, and always carry `aria-lab
 - **Accent (`--color-accent`)** marks interaction and structure titles: the selected tab, panel
   and page titles, focus, primary buttons. Never use it for body text, table headers or large
   fills; a screen of green text is wrong.
-- **Highlights are a neutral lift.** A selected row, active menu or tree item and an open header
-  control sit on `--highlight-bg`; an on toggle button and a selected card on
-  `--highlight-bg-strong`, with the on button's icon and label in `--highlight-fg`. Both are
-  opaque grey steps up from the surface: never a translucent accent wash and never an accent
-  outline around an on or selected state.
+- **Highlights are a neutral lift.** A selected row, card or graph node, an active menu or tree
+  item and an open header control sit on `--highlight-bg`; an on toggle button and a code
+  selection on `--highlight-bg-strong`, with the on button's icon and label in `--highlight-fg`.
+  Both are opaque grey steps up from the surface: never a translucent accent wash and never an
+  accent outline around an on or selected state. Because the lift alone is faint on a glass
+  surface, a row the keyboard moves through also carries a 2px rail, and a selected card or graph
+  node a 1px border, in `--color-text-primary`.
 - **Status** uses `--status-success`, `--status-warning`, `--status-info` and
   `--color-destructive`, through `Badge` colours `success`, `warning`, `blue`, `danger`. Grey
   (`grey`) is the neutral default; `brand` is for brand affordances, not status.

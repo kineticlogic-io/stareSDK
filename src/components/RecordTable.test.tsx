@@ -80,6 +80,7 @@ describe('RecordTable', () => {
       ['x', 'removed'],
     ])
     expect(first[3].style.textDecoration).toBe('line-through')
+    expect(first[2].style.background).toContain('linear-gradient')
     expect(c.querySelectorAll('tbody tr')[1].querySelector('th')?.textContent).toBe('#2')
   })
 
@@ -102,6 +103,8 @@ describe('RecordTable', () => {
     const c = render({ rows: [{ id: 'a', value: { k: 1 } }, { id: 'b', value: { k: 2 } }], onRowClick: pick, selectedId: 'b' })
     const rows = c.querySelectorAll<HTMLTableRowElement>('tbody tr')
     expect(rows[1].getAttribute('aria-selected')).toBe('true')
+    expect(rows[1].querySelector('td')?.style.background).toContain('var(--highlight-bg)')
+    expect(rows[1].querySelector('td')?.style.background).toContain('var(--color-bg-primary)')
     act(() => rows[0].click())
     act(() => {
       rows[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))

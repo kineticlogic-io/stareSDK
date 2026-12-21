@@ -1,4 +1,4 @@
-import type { DockviewApi, DockviewGroupPanel } from 'dockview-react'
+import type { DockviewApi, DockviewGroupPanel, PanelTransfer, SerializedDockview } from 'dockview-react'
 import type { WindowKind } from './WindowLayout.js'
 
 /** Where `open` puts a new window: beside another window, or stacked as a tab with it. */
@@ -23,39 +23,59 @@ export function kindOf(windowId: string): string {
   return i === -1 ? windowId : windowId.slice(0, i)
 }
 
-/** Whether every window in the group is a pane, so the group may pop out. */
-export function groupCanPopOut(group: DockviewGroupPanel, kinds: ReadonlyMap<string, WindowKind>): boolean {
-  return group.panels.length > 0 && group.panels.every(p => kinds.get(kindOf(p.id))?.role === 'pane')
+/** Whether the group may pop out: every window in it is a pane, and the main window is not in it. */
+export function groupCanPopOut(group: DockviewGroupPanel, kinds: ReadonlyMap<string, WindowKind>, mainWindowId: string): boolean {
+  return group.panels.length > 0 && group.panels.every(p => p.id !== mainWindowId && kinds.get(kindOf(p.id))?.role === 'pane')
+}
+
+/** What the API reads on each call, so a later render's kinds, map limit and pop-out reach it. */
+export interface ApiDeps {
+  raw: DockviewApi
+  current: () => {
+    kinds: ReadonlyMap<string, WindowKind>
+    mainWindowId: string
+    hideMainHeader: boolean
+    maxMaps: number
+    popOutGroup: (group: DockviewGroupPanel) => void
+  }
 }
 
 const DIRECTION = { left: 'left', right: 'right', above: 'above', below: 'below' } as const
 
-function positionFor(at: WindowPlacement | undefined) {
-  if (!at) return undefined
-  if ('stackWith' in at) return { referencePanel: at.stackWith, direction: 'within' as const }
-  return { referencePanel: at.beside, direction: DIRECTION[at.side] }
+/** Beside the main window, where a window goes when its asked-for place cannot take it. */
+function besideMain(d: ApiDeps) {
+  const main = d.current().mainWindowId
+  return d.raw.getPanel(main) ? { referencePanel: main, direction: 'right' as const } : undefined
 }
 
-interface ApiDeps {
-  raw: DockviewApi
-  kinds: ReadonlyMap<string, WindowKind>
-  maxMaps: number
-  popOutGroup: (group: DockviewGroupPanel) => void
+/**
+ * The asked-for place, unless it names a window that is not open, sits in a pop-out window, or
+ * stacks onto a main window with no tab strip: then beside the main window.
+ */
+function positionFor(d: ApiDeps, at: WindowPlacement | undefined) {
+  if (!at) return besideMain(d)
+  const ref = 'stackWith' in at ? at.stackWith : at.beside
+  const panel = d.raw.getPanel(ref)
+  const { mainWindowId, hideMainHeader } = d.current()
+  const stacksOnHiddenMain = 'stackWith' in at && ref === mainWindowId && hideMainHeader
+  if (!panel || panel.group.api.location.type === 'popout' || stacksOnHiddenMain) return besideMain(d)
+  return 'stackWith' in at ? { referencePanel: ref, direction: 'within' as const } : { referencePanel: ref, direction: DIRECTION[at.side] }
 }
 
 function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined): boolean {
-  const kind = d.kinds.get(kindId)
+  const { kinds, maxMaps } = d.current()
+  const kind = kinds.get(kindId)
   if (!kind) return false
   const same = d.raw.panels.filter(p => kindOf(p.id) === kindId)
   if (kind.role === 'pane' && same.length > 0) {
     same[0].api.setActive()
     return true
   }
-  if (kind.role === 'map' && countMaps(d) >= d.maxMaps) return false
+  if (kind.role === 'map' && countMaps(d) >= maxMaps) return false
   const n = nextNumber(same.map(p => p.id))
   const id = kind.role === 'map' ? `${kindId}:${n}` : kindId
   const title = kind.role === 'map' ? `${kind.title} ${n}` : kind.title
-  d.raw.addPanel({ id, title, component: 'window', position: positionFor(at) })
+  d.raw.addPanel({ id, title, component: 'window', position: positionFor(d, at) })
   return true
 }
 
@@ -67,21 +87,93 @@ function nextNumber(ids: readonly string[]): number {
   return n
 }
 
+function mapWindows(d: ApiDeps) {
+  const { kinds } = d.current()
+  return d.raw.panels.filter(p => kinds.get(kindOf(p.id))?.role === 'map')
+}
+
 function countMaps(d: ApiDeps): number {
-  return d.raw.panels.filter(p => d.kinds.get(kindOf(p.id))?.role === 'map').length
+  return mapWindows(d).length
 }
 
 export function makeWindowApi(d: ApiDeps): WindowLayoutApi {
   return {
     open: (kindId, at) => openWindow(d, kindId, at),
-    close: id => d.raw.getPanel(id)?.api.close(),
+    close: id => { if (id !== d.current().mainWindowId) d.raw.getPanel(id)?.api.close() },
     isOpen: kindId => d.raw.panels.some(p => kindOf(p.id) === kindId),
     mapCount: () => countMaps(d),
     popOut: id => {
       const group = d.raw.getPanel(id)?.group
-      if (group && groupCanPopOut(group, d.kinds)) d.popOutGroup(group)
+      const { kinds, mainWindowId, popOutGroup } = d.current()
+      if (group && groupCanPopOut(group, kinds, mainWindowId)) popOutGroup(group)
     },
   }
+}
+
+/** Whether the restored layout holds the main window and only windows of kinds the app has. */
+function restoredIsUsable(d: ApiDeps): boolean {
+  const { kinds, mainWindowId } = d.current()
+  return d.raw.getPanel(mainWindowId) !== undefined && d.raw.panels.every(p => kinds.has(kindOf(p.id)))
+}
+
+/** Docks the windows the saved layout had popped out, since a browser opens a window only on a click. */
+function dockSavedPopouts(d: ApiDeps, saved: SerializedDockview): void {
+  const { kinds } = d.current()
+  for (const [id, state] of Object.entries(saved.panels)) {
+    if (d.raw.getPanel(id) || !kinds.has(kindOf(id))) continue
+    d.raw.addPanel({ id, title: state.title ?? id, component: 'window', position: besideMain(d) })
+  }
+}
+
+/** With a hidden main tab strip, moves any window stacked with the main window out beside it. */
+function unstackMain(d: ApiDeps): void {
+  const { mainWindowId, hideMainHeader } = d.current()
+  const main = d.raw.getPanel(mainWindowId)
+  if (!hideMainHeader || !main) return
+  for (const panel of main.group.panels.filter(p => p.id !== mainWindowId)) {
+    const title = panel.title ?? panel.id
+    d.raw.removePanel(panel)
+    d.raw.addPanel({ id: panel.id, title, component: 'window', position: besideMain(d) })
+  }
+  main.api.setActive()
+}
+
+/** Closes the newest map windows past the map limit, never the main window. */
+function trimMaps(d: ApiDeps): void {
+  const { maxMaps, mainWindowId } = d.current()
+  const extra = mapWindows(d).filter(p => p.id !== mainWindowId).reverse()
+  while (countMaps(d) > maxMaps && extra.length > 0) extra.shift()?.api.close()
+}
+
+/**
+ * Restores a saved layout, docked and within the map limit. Returns false, with the layout left
+ * empty, when the saved layout cannot be read or lacks the main window; the caller then builds
+ * the default layout, so a stale saved layout costs the user only their arrangement.
+ */
+export function restoreLayout(d: ApiDeps, saved: SerializedDockview): boolean {
+  const docked: SerializedDockview = { ...saved, popoutGroups: undefined }
+  try {
+    d.raw.fromJSON(docked)
+  } catch {
+    d.raw.clear()
+    return false
+  }
+  if (!restoredIsUsable(d)) {
+    d.raw.clear()
+    return false
+  }
+  unstackMain(d)
+  dockSavedPopouts(d, saved)
+  trimMaps(d)
+  return true
+}
+
+/** Whether a drag would carry a map window or the main window into a pop-out window. */
+export function dropsAnchorIntoPopout(d: ApiDeps, target: DockviewGroupPanel | undefined, data: PanelTransfer | undefined): boolean {
+  if (!target || target.api.location.type !== 'popout' || !data) return false
+  const { kinds, mainWindowId } = d.current()
+  const dragged = data.panelId !== null ? [data.panelId] : (d.raw.getGroup(data.groupId)?.panels.map(p => p.id) ?? [])
+  return dragged.some(id => id === mainWindowId || kinds.get(kindOf(id))?.role === 'map')
 }
 
 const THEME_ATTRIBUTES = ['data-theme', 'data-look']

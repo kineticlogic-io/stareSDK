@@ -92,7 +92,7 @@ const EXTENDED: Token[] = [
   { name: '--brand-primary-active', field: 'brandPrimaryActive', role: 'Primary button pressed' },
   { name: '--brand-subtle', field: 'brandSubtle', role: 'Accent wash (code chips, avatar fallback)' },
   { name: '--highlight-bg', field: 'highlightBg', role: 'Selected row or item, open header control' },
-  { name: '--highlight-bg-strong', field: 'highlightBgStrong', role: 'On toggle button, selected card' },
+  { name: '--highlight-bg-strong', field: 'highlightBgStrong', role: 'On toggle button, code selection' },
   { name: '--highlight-fg', field: 'highlightFg', role: 'Icon and label of an on toggle button' },
 ]
 

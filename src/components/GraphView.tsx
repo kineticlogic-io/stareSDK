@@ -142,7 +142,7 @@ function Box({ data }: NodeProps<Node<BoxData>>) {
         gap: 2,
         border: `1px solid ${data.selected ? 'var(--color-text-primary)' : BORDER[tone]}`,
         boxShadow: data.selected ? '0 0 0 1px var(--color-text-primary)' : 'none',
-        background: data.selected ? 'var(--highlight-bg-strong)' : 'var(--color-bg-secondary)',
+        background: data.selected ? 'var(--highlight-bg)' : 'var(--color-bg-secondary)',
         borderRadius: 'var(--radius-md)',
         opacity: tone === 'muted' ? 0.6 : 1,
         fontFamily: 'var(--font-sans)',
