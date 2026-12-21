@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, Ref, RefObject, SyntheticEvent } from 'react'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
 import { assignRef } from '../internal/assignRef.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * ButtonPalettePopover — the flyout a `ButtonPalette` button opens beside its toolbar. Separate
@@ -195,6 +196,8 @@ interface PlaceOptions {
  * would clip anything its content positions outside it.
  */
 function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, align, gap, alignTo }: PlaceOptions) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [placement, setPlacement] = useState<PalettePlacement | null>(null)
   const [entered, setEntered] = useState(false)
   const [scrolls, setScrolls] = useState(false)
@@ -225,9 +228,9 @@ function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, 
       )
     }
     place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [open, side, align, gap, alignTo, wrapRef, panelRef])
+    win.addEventListener('resize', place)
+    return () => win.removeEventListener('resize', place)
+  }, [open, side, align, gap, alignTo, wrapRef, panelRef, win])
 
   // Entrance once placed (opacity + transform only).
   useEffect(() => {
@@ -243,6 +246,7 @@ function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, 
  * mousedown handler sets, which also sees presses inside portals its children open.
  */
 function useDismiss(open: boolean, onClose: () => void, wrapRef: DivRef, closeOnEscape: boolean, closeOnOutsideClick: boolean) {
+  const doc = useHostDocument()
   const pressInsideRef = useRef(false)
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -264,13 +268,13 @@ function useDismiss(open: boolean, onClose: () => void, wrapRef: DivRef, closeOn
       if (el?.closest?.('[data-portal-overlay]')) return
       onCloseRef.current()
     }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
+    doc.addEventListener('keydown', onKeyDown)
+    doc.addEventListener('mousedown', onMouseDown)
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
+      doc.removeEventListener('keydown', onKeyDown)
+      doc.removeEventListener('mousedown', onMouseDown)
     }
-  }, [open, closeOnEscape, closeOnOutsideClick, wrapRef])
+  }, [open, closeOnEscape, closeOnOutsideClick, wrapRef, doc])
   return pressInsideRef
 }
 

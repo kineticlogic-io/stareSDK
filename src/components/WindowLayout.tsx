@@ -12,7 +12,8 @@
  *   through a portal: the pane keeps its state and the page's memory, and no second app loads. The
  *   page's stylesheets are copied in with the nonce from the pop-out page's own
  *   `<meta property="csp-nonce">` (its policy is its own), and the window follows theme and look.
- *   Map windows never pop out.
+ *   Map windows never pop out. Overlays opened inside a popped-out window (popovers, menus,
+ *   dialogs, tooltips) render into and listen on that window's document.
  * - Persistence belongs to the app: `onLayoutChange` reports the layout and `saved` restores it.
  *   A pop-out restores docked, because a browser opens a new window only on a click. A saved layout
  *   that cannot be read, or lacks the main window, gives way to `defaultLayout`; one with more maps
@@ -28,6 +29,7 @@ import {
 import { TbArrowBackUp, TbExternalLink, TbX } from 'react-icons/tb'
 import { getCspNonce, metaNonce } from '../csp/cspNonce.js'
 import { Button } from './Button.js'
+import { HostDocumentContext } from '../internal/hostDocument.js'
 import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
 
 export type { WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
@@ -119,7 +121,11 @@ function useWindowState(api: IDockviewPanelProps['api']) {
 function WindowContent({ api }: IDockviewPanelProps) {
   const { kinds } = useLayoutContext()
   const state = useWindowState(api)
-  return <div className="ui-windows__content">{kinds.get(kindOf(api.id))?.render({ windowId: api.id, ...state })}</div>
+  return (
+    <HostDocumentContext.Provider value={state.poppedOut ? api.getWindow().document : null}>
+      <div className="ui-windows__content">{kinds.get(kindOf(api.id))?.render({ windowId: api.id, ...state })}</div>
+    </HostDocumentContext.Provider>
+  )
 }
 
 function WindowTab({ api }: IDockviewPanelHeaderProps) {

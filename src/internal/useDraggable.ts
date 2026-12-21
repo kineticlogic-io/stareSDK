@@ -13,6 +13,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { hostWindow, useHostDocument } from './hostDocument.js'
 
 export interface DragPos { x: number; y: number }
 
@@ -28,6 +29,8 @@ function clampPos(v: number, lo: number, hi: number): number {
 }
 
 export function useDraggable(storageKey: string, getDefault: () => DragPos) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [pos, setPos] = useState<DragPos>(() => {
     try {
       const raw = localStorage.getItem(storageKey)
@@ -35,8 +38,8 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
         const p = JSON.parse(raw) as DragPos
         if (typeof p?.x === 'number' && typeof p?.y === 'number') {
           return {
-            x: clampPos(p.x, 0, window.innerWidth - 80),
-            y: clampPos(p.y, HEADER_OFFSET, window.innerHeight - 40),
+            x: clampPos(p.x, 0, win.innerWidth - 80),
+            y: clampPos(p.y, HEADER_OFFSET, win.innerHeight - 40),
           }
         }
       }
@@ -56,10 +59,10 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
     if (!draggingRef.current) return
-    const x = clampPos(e.clientX - offsetRef.current.dx, 0, window.innerWidth - 80)
-    const y = clampPos(e.clientY - offsetRef.current.dy, HEADER_OFFSET, window.innerHeight - 40)
+    const x = clampPos(e.clientX - offsetRef.current.dx, 0, win.innerWidth - 80)
+    const y = clampPos(e.clientY - offsetRef.current.dy, HEADER_OFFSET, win.innerHeight - 40)
     setPos({ x, y })
-  }, [])
+  }, [win])
 
   const onPointerUp = useCallback((e: React.PointerEvent) => {
     if (!draggingRef.current) return
@@ -75,13 +78,13 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
   useEffect(() => {
     function onResize() {
       setPos(p => ({
-        x: clampPos(p.x, 0, window.innerWidth - 80),
-        y: clampPos(p.y, HEADER_OFFSET, window.innerHeight - 40),
+        x: clampPos(p.x, 0, win.innerWidth - 80),
+        y: clampPos(p.y, HEADER_OFFSET, win.innerHeight - 40),
       }))
     }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
+    win.addEventListener('resize', onResize)
+    return () => win.removeEventListener('resize', onResize)
+  }, [win])
 
   const dragHandleProps = {
     onPointerDown,

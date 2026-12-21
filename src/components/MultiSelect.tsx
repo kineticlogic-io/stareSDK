@@ -17,6 +17,7 @@ import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { TbChevronDown } from 'react-icons/tb'
 import { Button } from './Button.js'
 import { Popover } from './Popover.js'
+import { useHostDocument } from '../internal/hostDocument.js'
 
 export interface MultiSelectOption {
   value: string
@@ -112,6 +113,7 @@ function OptionRows({ options, value, onChange }: Pick<MultiSelectProps, 'option
 
 /** Icon mode closes itself on a press outside or Escape (closing the list, not a modal around it). */
 function useIconListDismiss(open: boolean, rootRef: RefObject<HTMLDivElement | null>, close: () => void) {
+  const doc = useHostDocument()
   useEffect(() => {
     if (!open) return
     const root = rootRef.current
@@ -124,13 +126,13 @@ function useIconListDismiss(open: boolean, rootRef: RefObject<HTMLDivElement | n
         close()
       }
     }
-    document.addEventListener('pointerdown', onPointer)
+    doc.addEventListener('pointerdown', onPointer)
     root?.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('pointerdown', onPointer)
+      doc.removeEventListener('pointerdown', onPointer)
       root?.removeEventListener('keydown', onKey)
     }
-  }, [open, rootRef, close])
+  }, [open, rootRef, close, doc])
 }
 
 function IconMultiSelect(props: MultiSelectProps & { icon: ReactNode }) {

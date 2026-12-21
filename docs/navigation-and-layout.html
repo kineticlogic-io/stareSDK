@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BRbUhCio.js"></script>
+  <script type="module" crossorigin src="./assets/main-CYXmrb3e.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-oD2aG4vl.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.67</span>
+  <span class="guide-version">v0.2.68</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -97,7 +97,7 @@
 <ul class="notes">
   <li>Import it from <code>@kineticlogic/staresdk/windows</code> (optional peer <code>dockview-react</code>) and import <code>dockview-react/dist/styles/dockview.css</code> once.</li>
   <li>Drag a tab onto a window's edge to tile it, or onto a tab strip to stack it. With <code>hideMainHeader</code> the main window has no tab strip and windows only tile around it.</li>
-  <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out.</li>
+  <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out. Popovers, menus, dialogs and tooltips opened inside a popped-out window appear in that window and close on its Escape and outside presses (since 0.2.68).</li>
   <li>Each window's <code>render</code> receives <code>visible</code>: a map behind another tab drops its layers instead of remounting.</li>
   <li>The app persists the layout: <code>onLayoutChange</code> reports it and <code>saved</code> restores it. A popped-out window restores docked.</li>
 </ul>
@@ -158,7 +158,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.67 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.68 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

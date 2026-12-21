@@ -19,6 +19,7 @@ import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, Ref
 import { createPortal } from 'react-dom'
 import { TbBookmark, TbBookmarkFilled } from 'react-icons/tb'
 import { SEARCH_DEBOUNCE_MS } from './TypeaheadPicker.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 /** A single row in a `Flyout`. Data-only — `Flyout` owns all rendering. */
 export interface FlyoutItem {
@@ -126,6 +127,7 @@ function useFilter(open: boolean, items: FlyoutItem[], filterable: boolean, anch
 
 /** Escape and a press outside the panel and its trigger close it. */
 function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLElement>, panelRef: ElRef<HTMLDivElement>) {
+  const doc = useHostDocument()
   useEffect(() => {
     if (!open) return undefined
     function onKeyDown(e: KeyboardEvent) {
@@ -140,13 +142,13 @@ function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLEle
       if (targetEl?.closest?.('[data-portal-overlay]')) return
       onClose()
     }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
+    doc.addEventListener('keydown', onKeyDown)
+    doc.addEventListener('mousedown', onMouseDown)
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
+      doc.removeEventListener('keydown', onKeyDown)
+      doc.removeEventListener('mousedown', onMouseDown)
     }
-  }, [open, onClose, anchorRef, panelRef])
+  }, [open, onClose, anchorRef, panelRef, doc])
 }
 
 /** The active item, moved through enabled items with the arrow keys and activated with Enter. */
@@ -241,6 +243,8 @@ export function Flyout({
   width = 260,
   estimatedHeight = 360,
 }: FlyoutProps) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const panelRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const panelIdRef = useRef<string>('')
@@ -257,8 +261,8 @@ export function Flyout({
   if (!open) return null
 
   const anchorRect = anchorRef.current?.getBoundingClientRect()
-  const vpW = window.innerWidth
-  const vpH = window.innerHeight
+  const vpW = win.innerWidth
+  const vpH = win.innerHeight
   const baseLeft = anchorRect ? anchorRect.right + 6 : 8
   const baseTop = anchorRect ? anchorRect.top : 8
   const left = baseLeft + width > vpW ? Math.max((anchorRect?.left ?? 0) - width - 6, 8) : baseLeft
@@ -320,7 +324,7 @@ export function Flyout({
     </div>
   )
 
-  return createPortal(panel, document.body)
+  return createPortal(panel, doc.body)
 }
 
 interface FlyoutRowProps {

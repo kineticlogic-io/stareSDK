@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * Popover — an anchored floating panel: kebab menus, picker dropdowns, small option panels.
@@ -117,6 +118,8 @@ function usePlacement(
   panelRef: PanelRef,
   anchorRectRef: RefObject<{ left: number; right: number } | null>,
 ): Placement | null {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [placement, setPlacement] = useState<Placement | null>(null)
   // Place once per open (computed from the anchor's rect before paint).
   useLayoutEffect(() => {
@@ -133,7 +136,7 @@ function usePlacement(
     if (!rect) return
     anchorRectRef.current = rect
     setPlacement(
-      placePopover(rect, { width: window.innerWidth, height: window.innerHeight }, { align, gap, minWidth, estimatedHeight }),
+      placePopover(rect, { width: win.innerWidth, height: win.innerHeight }, { align, gap, minWidth, estimatedHeight }),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placed once per open: the anchor or point at that moment decides (a menu, not a tooltip)
   }, [open])
@@ -146,9 +149,9 @@ function usePlacement(
     if (!open || !placement || !panel || !rect) return
     const width = panel.getBoundingClientRect().width
     const want = align === 'end' ? rect.right - width : placement.left
-    const left = Math.max(MARGIN, Math.min(want, window.innerWidth - width - MARGIN))
+    const left = Math.max(MARGIN, Math.min(want, win.innerWidth - width - MARGIN))
     if (left !== placement.left) setPlacement({ ...placement, left })
-  }, [open, placement, align, panelRef, anchorRectRef])
+  }, [open, placement, align, panelRef, anchorRectRef, win])
   return placement
 }
 
@@ -165,6 +168,7 @@ function useDismiss(
   panelRef: PanelRef,
   closeOnScroll: boolean,
 ) {
+  const doc = useHostDocument()
   const pressInsideRef = useRef(false)
   // The latest onClose, so the listeners stay attached for the whole open period.
   const onCloseRef = useRef(onClose)
@@ -196,15 +200,15 @@ function useDismiss(
       if (panelRef.current?.contains(e.target)) return
       if (e.target.contains(anchor)) onCloseRef.current()
     }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onPointerDown)
-    if (closeOnScroll) document.addEventListener('scroll', onScroll, true)
+    doc.addEventListener('keydown', onKeyDown)
+    doc.addEventListener('mousedown', onPointerDown)
+    if (closeOnScroll) doc.addEventListener('scroll', onScroll, true)
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('scroll', onScroll, true)
+      doc.removeEventListener('keydown', onKeyDown)
+      doc.removeEventListener('mousedown', onPointerDown)
+      doc.removeEventListener('scroll', onScroll, true)
     }
-  }, [open, closeOnScroll, anchorRef, panelRef, pressInsideRef])
+  }, [open, closeOnScroll, anchorRef, panelRef, pressInsideRef, doc])
   return pressInsideRef
 }
 
@@ -216,17 +220,18 @@ function usePopoverFocus(
   anchorRef: RefObject<HTMLElement | null> | undefined,
   panelRef: PanelRef,
 ) {
+  const doc = useHostDocument()
   useEffect(() => {
     if (!open || unplaced) return
     const panel = panelRef.current
     const anchor = anchorRef?.current ?? null
     if (autoFocus) panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
     return () => {
-      const active = document.activeElement
-      const focusWasInside = !active || active === document.body || (panel?.contains(active) ?? false)
+      const active = doc.activeElement
+      const focusWasInside = !active || active === doc.body || (panel?.contains(active) ?? false)
       if (focusWasInside && anchor && anchor.isConnected) anchor.focus()
     }
-  }, [open, unplaced, autoFocus, anchorRef, panelRef])
+  }, [open, unplaced, autoFocus, anchorRef, panelRef, doc])
 }
 
 export function Popover({
@@ -249,6 +254,7 @@ export function Popover({
   className,
   children,
 }: PopoverProps) {
+  const doc = useHostDocument()
   const panelRef = useRef<HTMLDivElement>(null)
   // The anchor's rect when it opened — the measured-width pass lines `align="end"` up with it.
   const anchorRectRef = useRef<{ left: number; right: number } | null>(null)
@@ -290,6 +296,6 @@ export function Popover({
     >
       {children}
     </div>,
-    document.body,
+    doc.body,
   )
 }

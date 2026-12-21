@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TbInfoCircle } from 'react-icons/tb'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * InfoTip — a small ⓘ beside a label that explains it, in a padded popover shown on hover or
@@ -60,6 +61,8 @@ export function infoTipPosition(
 
 /** The bubble's position, hover state and pinning, and the handlers that change them. */
 function useInfoTip(width: number, interactive: boolean) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [at, setAt] = useState<{ left: number; top: number } | null>(null)
   const [hot, setHot] = useState(false)
   const [pinned, setPinned] = useState(false)
@@ -80,7 +83,7 @@ function useInfoTip(width: number, interactive: boolean) {
   const show = (el: HTMLElement) => {
     cancelLeave()
     setHot(true)
-    setAt(infoTipPosition(el.getBoundingClientRect(), width, window.innerWidth))
+    setAt(infoTipPosition(el.getBoundingClientRect(), width, win.innerWidth))
   }
   const close = () => {
     cancelLeave()
@@ -113,11 +116,12 @@ type InfoTipState = ReturnType<typeof useInfoTip>
 
 /** An open interactive bubble closes on Escape or a press outside both the icon and the bubble. */
 function useInteractiveDismiss(interactive: boolean, { at, iconRef, bubbleRef, refocusing, close }: InfoTipState) {
+  const doc = useHostDocument()
   useEffect(() => {
     if (!interactive || !at) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      const focusInBubble = bubbleRef.current?.contains(document.activeElement) ?? false
+      const focusInBubble = bubbleRef.current?.contains(doc.activeElement) ?? false
       close()
       // Return focus from the bubble to the icon without that focus reopening it.
       if (focusInBubble) {
@@ -131,11 +135,11 @@ function useInteractiveDismiss(interactive: boolean, { at, iconRef, bubbleRef, r
       if (t && (iconRef.current?.contains(t) || bubbleRef.current?.contains(t))) return
       close()
     }
-    document.addEventListener('keydown', onKey)
-    document.addEventListener('pointerdown', onDown)
+    doc.addEventListener('keydown', onKey)
+    doc.addEventListener('pointerdown', onDown)
     return () => {
-      document.removeEventListener('keydown', onKey)
-      document.removeEventListener('pointerdown', onDown)
+      doc.removeEventListener('keydown', onKey)
+      doc.removeEventListener('pointerdown', onDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- close only touches state setters and refs
   }, [interactive, at, iconRef, bubbleRef, refocusing])
@@ -202,6 +206,7 @@ function Bubble({ interactive, label, style, tip, children }: BubbleProps) {
 }
 
 export function InfoTip({ label, children, width = 320, zIndex = 5100, style, interactive = false }: InfoTipProps) {
+  const doc = useHostDocument()
   const tip = useInfoTip(width, interactive)
   const { at, hot, iconRef, bubbleRef, refocusing, fromIcon, show, hide, togglePin, cancelLeave } = tip
   useInteractiveDismiss(interactive, tip)
@@ -261,7 +266,7 @@ export function InfoTip({ label, children, width = 320, zIndex = 5100, style, in
           <Bubble interactive={interactive} label={label} style={pop} tip={tip}>
             {children}
           </Bubble>,
-          document.body,
+          doc.body,
         )}
     </span>
   )

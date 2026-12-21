@@ -24,6 +24,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TbX } from 'react-icons/tb'
 import { CornerGrip } from '../internal/CornerGrip.js'
 import { Button } from './Button.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 export interface ModalProps {
   onClose: () => void
@@ -49,6 +50,7 @@ const openModals: object[] = []
 
 /** Escape closes only the topmost open modal. */
 function useTopmostEscape(onClose: () => void) {
+  const doc = useHostDocument()
   const [token] = useState(() => ({}))
   useEffect(() => {
     openModals.push(token)
@@ -61,9 +63,9 @@ function useTopmostEscape(onClose: () => void) {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && openModals[openModals.length - 1] === token) onClose()
     }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [onClose, token])
+    doc.addEventListener('keydown', handler)
+    return () => doc.removeEventListener('keydown', handler)
+  }, [onClose, token, doc])
 }
 
 /**
@@ -72,6 +74,8 @@ function useTopmostEscape(onClose: () => void) {
  * size, so the corner follows the pointer exactly.
  */
 function useCornerResize(ref: RefObject<HTMLDivElement | null>) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   // null until the first resize — the dialog stays flex-centered with natural
   // height. After a resize it is pinned (position:fixed at the captured rect)
   // with an explicit width/height so the corner follows the pointer exactly.
@@ -89,18 +93,18 @@ function useCornerResize(ref: RefObject<HTMLDivElement | null>) {
     setBox(start)
 
     const onMove = (ev: PointerEvent) => {
-      const maxW = window.innerWidth - start.left - VIEWPORT_MARGIN
-      const maxH = window.innerHeight - start.top - VIEWPORT_MARGIN
+      const maxW = win.innerWidth - start.left - VIEWPORT_MARGIN
+      const maxH = win.innerHeight - start.top - VIEWPORT_MARGIN
       const w = Math.min(Math.max(start.w + (ev.clientX - startX), MIN_W), Math.max(MIN_W, maxW))
       const h = Math.min(Math.max(start.h + (ev.clientY - startY), MIN_H), Math.max(MIN_H, maxH))
       setBox({ ...start, w, h })
     }
     const onUp = () => {
-      document.removeEventListener('pointermove', onMove)
-      document.removeEventListener('pointerup', onUp)
+      doc.removeEventListener('pointermove', onMove)
+      doc.removeEventListener('pointerup', onUp)
     }
-    document.addEventListener('pointermove', onMove)
-    document.addEventListener('pointerup', onUp)
+    doc.addEventListener('pointermove', onMove)
+    doc.addEventListener('pointerup', onUp)
   }
   return { box, onGripPointerDown }
 }
@@ -139,6 +143,7 @@ function ModalHeader({ title, titleActions, onClose }: { title: string; titleAct
 }
 
 export function Modal({ onClose, title, children, width = 520, titleActions, resizable = true }: ModalProps) {
+  const doc = useHostDocument()
   useTopmostEscape(onClose)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const { box, onGripPointerDown } = useCornerResize(dialogRef)
@@ -221,6 +226,6 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
         </motion.div>
       </motion.div>
     </AnimatePresence>,
-    document.body,
+    doc.body,
   )
 }

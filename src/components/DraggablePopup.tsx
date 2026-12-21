@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom'
 import { CornerGrip } from '../internal/CornerGrip.js'
 import { assignRef } from '../internal/assignRef.js'
 import { useDraggable, type DragPos } from '../internal/useDraggable.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 export interface DraggablePopupProps {
   /** localStorage key — passed straight to useDraggable. */
@@ -103,6 +104,8 @@ function useNativeEventIsolation(ref: RefObject<HTMLDivElement | null>) {
 
 /** The corner-grip resize: an explicit size once resized (null = natural sizing), persisted. */
 function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   // Explicit size once the user has resized; null = natural (caller-styled) sizing. Seeded from
   // localStorage so a resize persists across mounts/reloads (keyed off `storageKey`, same as the
   // drag position — a separate `:size` entry).
@@ -119,16 +122,16 @@ function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
     const start = { w: rect.width, h: rect.height }
 
     const onMove = (ev: PointerEvent) => {
-      const maxW = window.innerWidth - rect.left - VIEWPORT_MARGIN
-      const maxH = window.innerHeight - rect.top - VIEWPORT_MARGIN
+      const maxW = win.innerWidth - rect.left - VIEWPORT_MARGIN
+      const maxH = win.innerHeight - rect.top - VIEWPORT_MARGIN
       setSize({
         w: Math.min(Math.max(start.w + (ev.clientX - startX), MIN_W), Math.max(MIN_W, maxW)),
         h: Math.min(Math.max(start.h + (ev.clientY - startY), MIN_H), Math.max(MIN_H, maxH)),
       })
     }
     const onUp = () => {
-      document.removeEventListener('pointermove', onMove)
-      document.removeEventListener('pointerup', onUp)
+      doc.removeEventListener('pointermove', onMove)
+      doc.removeEventListener('pointerup', onUp)
       // Persist the final size (functional read → latest, not the pointerdown-stale closure).
       setSize(s => {
         if (s) {
@@ -141,8 +144,8 @@ function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
         return s
       })
     }
-    document.addEventListener('pointermove', onMove)
-    document.addEventListener('pointerup', onUp)
+    doc.addEventListener('pointermove', onMove)
+    doc.addEventListener('pointerup', onUp)
   }
   return { size, onGripPointerDown }
 }
@@ -204,6 +207,7 @@ export function DraggablePopup({
   containerRef,
   resizable = true,
 }: DraggablePopupProps) {
+  const doc = useHostDocument()
   const { pos, dragHandleProps } = useDraggable(storageKey, getDefaultPos)
   const localRef = useRef<HTMLDivElement | null>(null)
   const setRefs = (el: HTMLDivElement | null) => {
@@ -245,6 +249,6 @@ export function DraggablePopup({
       )}
       {resizable && <CornerGrip label="Resize popup" inset={1} size={16} iconSize={12} onPointerDown={onGripPointerDown} />}
     </div>,
-    document.body,
+    doc.body,
   )
 }
