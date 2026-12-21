@@ -10,7 +10,8 @@
  *   only tile around it, never stack onto it.
  * - A pop-out is a same-origin window the browser opens on the click, rendering the same React tree
  *   through a portal: the pane keeps its state and the page's memory, and no second app loads. The
- *   page's stylesheets are copied in with the CSP nonce, and the window follows theme and look.
+ *   page's stylesheets are copied in with the nonce from the pop-out page's own
+ *   `<meta property="csp-nonce">` (its policy is its own), and the window follows theme and look.
  *   Map windows never pop out.
  * - Persistence belongs to the app: `onLayoutChange` reports the layout and `saved` restores it.
  *   A pop-out restores docked, because a browser opens a new window only on a click. A saved layout
@@ -25,7 +26,7 @@ import {
   type IDockviewHeaderActionsProps, type IDockviewPanelHeaderProps, type IDockviewPanelProps, type SerializedDockview,
 } from 'dockview-react'
 import { TbArrowBackUp, TbExternalLink, TbX } from 'react-icons/tb'
-import { getCspNonce } from '../csp/cspNonce.js'
+import { getCspNonce, metaNonce } from '../csp/cspNonce.js'
 import { Button } from './Button.js'
 import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
 
@@ -72,7 +73,8 @@ export interface WindowLayoutProps {
   defaultLayout: (api: WindowLayoutApi) => void
   onLayoutChange: (layout: SavedWindowLayout) => void
   maxMaps: number
-  /** A same-origin blank page the app serves for pop-out windows. */
+  /** A same-origin blank page the app serves for pop-out windows. Under a strict policy it carries
+   *  its own nonce in `<meta property="csp-nonce">`, and that nonce styles the copied sheets. */
   popoutUrl: string
   labels: WindowLayoutLabels
   /** The browser refused to open the pop-out window. */
@@ -151,6 +153,11 @@ function WindowActions({ group, containerApi, location }: IDockviewHeaderActions
 
 const COMPONENTS = { window: WindowContent }
 
+/** The nonce for the styles copied into a pop-out: the pop-out page's own, since its policy is its own. */
+function popoutNonce(doc: Document): string | undefined {
+  return metaNonce(doc) ?? getCspNonce()
+}
+
 /** Pops a group out; a refused window is reported once through `onPopoutBlocked`. */
 function usePopOut(props: WindowLayoutProps) {
   const { popoutUrl, onPopoutBlocked } = props
@@ -223,7 +230,7 @@ export function WindowLayout(props: WindowLayoutProps) {
         rightHeaderActionsComponent={WindowActions}
         disableFloatingGroups
         popoutUrl={props.popoutUrl}
-        nonce={getCspNonce()}
+        nonce={popoutNonce}
         onReady={onReady}
       />
     </Ctx.Provider>

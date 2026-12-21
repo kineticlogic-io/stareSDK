@@ -26,7 +26,12 @@ export function setCspNonce(nonce: string | undefined): void {
 export function getCspNonce(): string | undefined {
   if (explicit) return explicit
   if (typeof document === 'undefined') return undefined
-  const meta = document.querySelector<HTMLMetaElement>('meta[property="csp-nonce"]')
+  return metaNonce(document)
+}
+
+/** The nonce a document's `<meta property="csp-nonce">` carries, or `undefined`. */
+export function metaNonce(doc: Document): string | undefined {
+  const meta = doc.querySelector<HTMLMetaElement>('meta[property="csp-nonce"]')
   // Browsers hide a nonce attribute once the element is in the document (HTML's nonce hiding:
   // https://html.spec.whatwg.org/multipage/urls-and-fetching.html#nonce-attributes); the
   // `nonce` property keeps it.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { getCspNonce, mountHtml, mountSvg, setCspNonce, withCspNonce } from './cspNonce.js'
+import { getCspNonce, metaNonce, mountHtml, mountSvg, setCspNonce, withCspNonce } from './cspNonce.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -37,6 +37,17 @@ describe('getCspNonce', () => {
     expect(getCspNonce()).toBe('from-app')
     setCspNonce(undefined)
     expect(getCspNonce()).toBe('from-meta')
+  })
+
+  it("reads another document's own meta tag, as a pop-out page's", () => {
+    meta('main-page')
+    const other = document.implementation.createHTMLDocument('pop-out')
+    expect(metaNonce(other)).toBeUndefined()
+    const tag = other.createElement('meta')
+    tag.setAttribute('property', 'csp-nonce')
+    tag.setAttribute('nonce', 'pop-out-page')
+    other.head.appendChild(tag)
+    expect(metaNonce(other)).toBe('pop-out-page')
   })
 })
 
