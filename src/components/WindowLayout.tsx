@@ -13,7 +13,11 @@
  *   page's stylesheets are copied in with the CSP nonce, and the window follows theme and look.
  *   Map windows never pop out.
  * - Persistence belongs to the app: `onLayoutChange` reports the layout and `saved` restores it.
- *   A pop-out restores docked, because a browser opens a new window only on a click.
+ *   A pop-out restores docked, because a browser opens a new window only on a click. A saved layout
+ *   that cannot be read, or lacks the main window, gives way to `defaultLayout`; one with more maps
+ *   than `maxMaps` loses its newest.
+ * - `open` never stacks onto a main window with no tab strip and never places into a pop-out: a
+ *   place it cannot use becomes beside the main window.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
@@ -23,7 +27,7 @@ import {
 import { TbArrowBackUp, TbExternalLink, TbX } from 'react-icons/tb'
 import { getCspNonce } from '../csp/cspNonce.js'
 import { Button } from './Button.js'
-import { followTheme, groupCanPopOut, kindOf, makeWindowApi, type WindowLayoutApi } from './WindowLayout.helpers.js'
+import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
 
 export type { WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
 
@@ -58,9 +62,10 @@ export interface WindowLayoutLabels {
 
 export interface WindowLayoutProps {
   kinds: readonly WindowKind[]
-  /** The window that is always present: it never closes or pops out. */
+  /** The window that is always present: it never closes or pops out. Read when the layout is built. */
   mainWindowId: string
-  /** No tab strip on the main window; other windows tile around it and never stack onto it. */
+  /** No tab strip on the main window; other windows tile around it and never stack onto it. Read
+   *  when the layout is built. */
   hideMainHeader?: boolean
   /** The layout to restore, or null to build `defaultLayout`. */
   saved: SavedWindowLayout | null
@@ -133,7 +138,7 @@ function WindowTab({ api }: IDockviewPanelHeaderProps) {
 
 function WindowActions({ group, containerApi, location }: IDockviewHeaderActionsProps) {
   const { kinds, props, popOutGroup } = useLayoutContext()
-  if (!groupCanPopOut(group, kinds)) return null
+  if (!groupCanPopOut(group, kinds, props.mainWindowId)) return null
   const poppedOut = location?.type === 'popout'
   const label = poppedOut ? props.labels.returnToMain : props.labels.popOut
   const onClick = () => { if (poppedOut) group.api.moveTo({ position: 'right' }); else popOutGroup(containerApi, group) }
@@ -156,30 +161,52 @@ function usePopOut(props: WindowLayoutProps) {
   }, [popoutUrl, onPopoutBlocked])
 }
 
-/** With a hidden main tab strip, a drop onto the main window may only tile beside it. */
-function guardMainWindow(api: DockviewApi, props: WindowLayoutProps) {
-  if (!props.hideMainHeader) return
-  const main = api.getPanel(props.mainWindowId)
-  if (!main) return
-  main.group.header.hidden = true
-  api.onWillShowOverlay(e => {
-    if (e.group?.id === main.group.id && (e.kind !== 'content' || e.position === 'center')) e.preventDefault()
+/**
+ * Drop rules: a map or the main window never moves into a pop-out window, and with a hidden main
+ * tab strip a drop onto
+ * the main window may only tile beside it.
+ */
+function guardDrops(d: ApiDeps) {
+  d.raw.onWillShowOverlay(e => {
+    if (dropsAnchorIntoPopout(d, e.group, e.getData())) {
+      e.preventDefault()
+      return
+    }
+    const { mainWindowId, hideMainHeader } = d.current()
+    const main = d.raw.getPanel(mainWindowId)
+    if (hideMainHeader && main && e.group?.id === main.group.id && (e.kind !== 'content' || e.position === 'center')) e.preventDefault()
   })
 }
 
-/** Builds or restores the layout once; later layout changes reach the latest `onLayoutChange`. */
+/** Hides the main window's tab strip when asked; it is set again after a restore rebuilds groups. */
+function hideMainTabs(d: ApiDeps) {
+  const { mainWindowId, hideMainHeader } = d.current()
+  const main = d.raw.getPanel(mainWindowId)
+  if (hideMainHeader && main) main.group.header.hidden = true
+}
+
+/** Builds or restores the layout once; every later call reads the latest props. */
 function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowKind>, popOutGroup: LayoutContext['popOutGroup']) {
-  const latest = useRef(props)
-  useEffect(() => { latest.current = props }, [props])
+  const latest = useRef({ props, kinds, popOutGroup })
+  useEffect(() => { latest.current = { props, kinds, popOutGroup } }, [props, kinds, popOutGroup])
   return useCallback((e: DockviewReadyEvent) => {
-    const first = latest.current
-    const api = makeWindowApi({ raw: e.api, kinds, maxMaps: first.maxMaps, popOutGroup: g => popOutGroup(e.api, g) })
-    if (first.saved) e.api.fromJSON(first.saved)
-    else first.defaultLayout(api)
-    guardMainWindow(e.api, first)
-    e.api.onDidLayoutChange(() => latest.current.onLayoutChange(e.api.toJSON()))
-    first.onReady?.(api)
-  }, [kinds, popOutGroup])
+    // The main window and its tab strip are fixed when the layout is built.
+    const { mainWindowId, hideMainHeader = false } = latest.current.props
+    const d: ApiDeps = {
+      raw: e.api,
+      current: () => {
+        const { props: p, kinds: k, popOutGroup: pop } = latest.current
+        return { kinds: k, mainWindowId, hideMainHeader, maxMaps: p.maxMaps, popOutGroup: g => pop(e.api, g) }
+      },
+    }
+    const api = makeWindowApi(d)
+    const { saved, defaultLayout } = latest.current.props
+    if (!saved || !restoreLayout(d, saved)) defaultLayout(api)
+    hideMainTabs(d)
+    guardDrops(d)
+    e.api.onDidLayoutChange(() => latest.current.props.onLayoutChange(e.api.toJSON()))
+    latest.current.props.onReady?.(api)
+  }, [])
 }
 
 export function WindowLayout(props: WindowLayoutProps) {

@@ -203,7 +203,7 @@ export function ContextMenuItem({ onClick, ariaLabel, disabled = false, danger =
   const highlight = (el: HTMLButtonElement, on: boolean) => {
     if (disabled && on) return
     el.style.background = on ? 'var(--highlight-bg)' : 'transparent'
-    el.style.borderLeftColor = on && danger ? 'var(--color-destructive)' : 'transparent'
+    el.style.borderLeftColor = on ? (danger ? 'var(--color-destructive)' : 'var(--color-text-primary)') : 'transparent'
   }
   return (
     <button
@@ -231,7 +231,7 @@ export function ContextMenuItem({ onClick, ariaLabel, disabled = false, danger =
         position: 'relative',
         outline: 'none',
       }}
-      // Hover and keyboard focus look the same (focus outline replaced by the accent rail).
+      // Hover and keyboard focus look the same: the lift plus a left rail (text colour, or red for danger).
       onMouseEnter={e => highlight(e.currentTarget, true)}
       onMouseLeave={e => highlight(e.currentTarget, false)}
       onFocus={e => highlight(e.currentTarget, true)}

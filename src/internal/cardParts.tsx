@@ -108,8 +108,8 @@ export function cardShellStyle({
     gap: tile ? 0 : 'var(--space-sm)',
     padding: tile ? 0 : 'var(--space-md)',
     borderRadius: 8,
-    background: selected ? 'var(--highlight-bg-strong)' : 'var(--color-glass-bg)',
-    border: '1px solid var(--color-glass-border)',
+    background: selected ? 'var(--highlight-bg)' : 'var(--color-glass-bg)',
+    border: `1px solid ${selected ? 'var(--color-text-primary)' : 'var(--color-glass-border)'}`,
     // `clip`, never `hidden`: `hidden` makes a tile a scroll container whose automatic minimum
     // height is zero, so a grid of auto rows in a height-limited scroller squeezes every tile.
     overflow: tile ? 'clip' : undefined,

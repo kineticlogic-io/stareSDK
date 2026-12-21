@@ -109,8 +109,7 @@ function FieldCell({ path, after, before, rowBg, maxCellWidth }: { path: string;
       style={{
         ...cellBase,
         maxWidth: maxCellWidth,
-        backgroundImage: change && TINT[change] ? `linear-gradient(${TINT[change]}, ${TINT[change]})` : undefined,
-        backgroundColor: rowBg,
+        background: change && TINT[change] ? `linear-gradient(${TINT[change]}, ${TINT[change]}), ${rowBg}` : rowBg,
         textDecoration: removed ? 'line-through' : undefined,
         color: removed ? 'var(--text-muted)' : undefined,
       }}
@@ -131,7 +130,8 @@ interface BodyRowProps {
 }
 
 function BodyRow({ row: r, index, columns, flat, selected, onRowClick, maxCellWidth }: BodyRowProps) {
-  const rowBg = selected ? 'var(--highlight-bg)' : 'var(--color-bg-primary)'
+  // The lift is laid over the opaque surface: the sticky label cell must hide what scrolls beneath it.
+  const rowBg = selected ? 'linear-gradient(var(--highlight-bg), var(--highlight-bg)), var(--color-bg-primary)' : 'var(--color-bg-primary)'
   const onKey = (e: ReactKeyboardEvent<HTMLTableRowElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()

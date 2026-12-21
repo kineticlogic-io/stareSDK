@@ -92,11 +92,11 @@ describe('ItemCard', () => {
     expect(card(c).getAttribute('aria-label')).toBe('View details for Port of Rotterdam AIS')
   })
 
-  it('selected marks the card current with the strong highlight lift', () => {
+  it('selected marks the card current with the lift and a neutral border', () => {
     const c = render({ selected: true })
     expect(card(c).getAttribute('aria-current')).toBe('true')
-    expect(card(c).style.background).toBe('var(--highlight-bg-strong)')
-    expect(card(c).style.border).not.toContain('var(--color-accent)')
+    expect(card(c).style.background).toBe('var(--highlight-bg)')
+    expect(card(c).style.border).toContain('var(--color-text-primary)')
     expect(render({}).querySelector('.ui-item-card')!.getAttribute('aria-current')).toBeNull()
   })
 

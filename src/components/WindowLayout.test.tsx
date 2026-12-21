@@ -76,6 +76,28 @@ describe('opening windows', () => {
     act(() => { api.open('map') })
     expect(container.textContent).toContain('Map 2')
   })
+
+  it('reads the map limit at each call, so a later limit applies', () => {
+    const { api, props } = mount()
+    act(() => { expect(api.open('map')).toBe(false) })
+    act(() => root?.render(<WindowLayout {...props} maxMaps={2} />))
+    act(() => { expect(api.open('map')).toBe(true) })
+  })
+
+  it('puts a window beside the main window when its place names a closed window', () => {
+    const { api } = mount()
+    act(() => api.close('log'))
+    act(() => { expect(api.open('alerts', { stackWith: 'log' })).toBe(true) })
+    expect(api.isOpen('alerts')).toBe(true)
+  })
+
+  it('never stacks a window onto a main window with no tab strip', () => {
+    const { api } = mount({ hideMainHeader: true })
+    act(() => { api.open('alerts', { stackWith: 'map:1' }) })
+    act(() => { api.open('map') })
+    expect(seen['map:1'].visible).toBe(true)
+    expect(seen.alerts.visible).toBe(true)
+  })
 })
 
 describe('the main window', () => {
@@ -84,6 +106,12 @@ describe('the main window', () => {
     const tabs = [...container.querySelectorAll('.ui-windows__tab')].map(t => t.textContent)
     expect(tabs).toEqual(['Map 1', 'Log'])
     expect(byLabel('Close')).toHaveLength(1)
+  })
+
+  it('ignores close on the main window', () => {
+    const { api } = mount()
+    act(() => api.close('map:1'))
+    expect(api.isOpen('map')).toBe(true)
   })
 
   it('never offers close, and hides its tab strip with hideMainHeader', () => {
@@ -144,5 +172,77 @@ describe('persistence', () => {
     expect(second.props.defaultLayout).not.toHaveBeenCalled()
     expect(second.api.isOpen('alerts')).toBe(true)
     expect(second.api.isOpen('log')).toBe(true)
+  })
+
+  /** A layout saved after opening Alerts below the Log. */
+  async function savedLayout(): Promise<SavedWindowLayout> {
+    let saved: SavedWindowLayout | null = null
+    const first = mount({ maxMaps: 2, onLayoutChange: l => { saved = l } })
+    await act(async () => {
+      first.api.open('alerts', { beside: 'log', side: 'below' })
+      first.api.open('map', { beside: 'map:1', side: 'below' })
+      await new Promise(r => setTimeout(r, 50))
+    })
+    act(() => root?.unmount())
+    container.remove()
+    if (!saved) throw new Error('no layout was reported')
+    return saved
+  }
+
+  it('builds the default layout when the saved one cannot be read or lacks the main window', async () => {
+    const saved = await savedLayout()
+    for (const bad of [{ ...saved, grid: null } as unknown as SavedWindowLayout, { ...saved, panels: { other: { id: 'other', contentComponent: 'window', title: 'Other' } } } as unknown as SavedWindowLayout]) {
+      const again = mount({ saved: bad, maxMaps: 2 })
+      expect(again.api.isOpen('map')).toBe(true)
+      expect(again.api.isOpen('log')).toBe(true)
+      expect(again.api.isOpen('alerts')).toBe(false)
+      act(() => root?.unmount())
+      container.remove()
+    }
+  })
+
+  it('restores popped-out windows docked', async () => {
+    let saved: SavedWindowLayout | null = null
+    const first = mount({ onLayoutChange: l => { saved = l } })
+    await act(async () => {
+      first.api.close('log')
+      await new Promise(r => setTimeout(r, 50))
+    })
+    act(() => root?.unmount())
+    container.remove()
+    if (!saved) throw new Error('no layout was reported')
+    const base: SavedWindowLayout = saved
+    const popped = {
+      ...base,
+      panels: { ...base.panels, alerts: { id: 'alerts', contentComponent: 'window', title: 'Alerts' } },
+      popoutGroups: [{ data: { id: '99', views: ['alerts'], activeView: 'alerts' }, position: null }],
+    } as unknown as SavedWindowLayout
+    const open = vi.spyOn(window, 'open')
+    const { api } = mount({ saved: popped })
+    expect(open).not.toHaveBeenCalled()
+    expect(api.isOpen('alerts')).toBe(true)
+    expect(api.isOpen('log')).toBe(false)
+    expect(container.textContent).toContain('Alerts body')
+  })
+
+  it('moves windows stacked with the main window beside it when its tab strip is hidden', async () => {
+    let saved: SavedWindowLayout | null = null
+    const first = mount({ onLayoutChange: l => { saved = l } })
+    await act(async () => {
+      first.api.open('alerts', { stackWith: 'map:1' })
+      await new Promise(r => setTimeout(r, 50))
+    })
+    act(() => root?.unmount())
+    container.remove()
+    mount({ saved, hideMainHeader: true })
+    expect(seen['map:1'].visible).toBe(true)
+    expect(seen.alerts.visible).toBe(true)
+  })
+
+  it('closes map windows past the map limit on restore', async () => {
+    const saved = await savedLayout()
+    const { api } = mount({ saved, maxMaps: 1 })
+    expect(api.mapCount()).toBe(1)
+    expect(api.isOpen('alerts')).toBe(true)
   })
 })

@@ -33,7 +33,7 @@ import { CardBanner, ChipList, Isolated, cardKeyDownHandler, cardShellStyle, ell
  *
  * Interaction:
  * - `onClick` makes the whole card one control (`role="button"`, focusable, Enter/Space
- *   activate); `selected` marks it as the current item (`aria-current`) with the `--highlight-bg-strong` lift.
+ *   activate); `selected` marks it as the current item (`aria-current`) with the `--highlight-bg` lift.
  * - Clicks and keys inside the `actions` slot (including anything it portals, such as a kebab
  *   menu's popover), the selection checkbox, the favorite star and the tag buttons never reach
  *   `onClick`.

@@ -353,6 +353,8 @@ function FlyoutRow({ domId, item, active, onSelect, onHover, onToggleFavourite }
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.5 : 1,
         background: active && !disabled ? 'var(--highlight-bg)' : 'transparent',
+        // The rail marks the keyboard's row where the lift alone is faint on the glass surface.
+        boxShadow: active && !disabled ? 'inset 2px 0 0 var(--color-text-primary)' : 'none',
       }}
     >
       {icon && (
