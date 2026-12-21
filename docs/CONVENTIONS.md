@@ -26,6 +26,12 @@ package. This file is about how stareSDK itself is written.
   values themselves are written, and are the only files the gate exempts; anywhere else, a genuine
   domain colour is a per-site `eslint-disable-next-line no-restricted-syntax -- <reason>`. Map,
   track and data-viz colours carry meaning and stay the same in every theme.
+- **Highlights are a neutral lift.** Selected, highlighted, open and on states use the opaque
+  `--highlight-bg` / `--highlight-bg-strong` tokens with `--highlight-fg` for an on button's icon
+  and label, never a translucent accent wash or an accent outline. The accent stays for primary
+  buttons, the selected tab's underline, focus and titles; a coloured glass pane over the content
+  reads as noise and fights the map's own colours. A look may set the three tokens to its own
+  shipped style.
 - **Strict CSP.** stareSDK works under `style-src 'self' 'nonce-…'` with no `'unsafe-inline'`
   ([W3C Content Security Policy Level 3](https://www.w3.org/TR/CSP3/)), because the apps that use
   it run under that policy. Static CSS ships in `styles.css`. Runtime styles are set through CSSOM

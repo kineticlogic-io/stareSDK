@@ -83,7 +83,7 @@ function RampRow({
           height: 16,
           borderRadius: 'var(--radius-sm)',
           background: gradient,
-          border: selected ? '2px solid var(--color-accent)' : '1px solid var(--color-glass-border)',
+          border: selected ? '2px solid var(--color-text-primary)' : '1px solid var(--color-glass-border)',
           boxSizing: 'border-box',
         }}
       />

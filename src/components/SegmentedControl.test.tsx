@@ -90,7 +90,7 @@ describe('SegmentedControl', () => {
   it('the chosen option wears the Button active fill (the ButtonPalette ghost-row look)', () => {
     const c = render()
     const [grid, table] = radios(c)
-    expect(grid.style.background).toBe('var(--brand-primary-active)')
+    expect(grid.style.background).toBe('var(--highlight-bg-strong)')
     expect(table.style.background).toBe('transparent')
     expect(group(c).style.background).toBe('var(--color-glass-bg)')
   })

@@ -62,3 +62,19 @@ describe('Button without floating', () => {
     expect(button.className).toBe('ui-button ui-button--secondary')
   })
 })
+
+describe('Button active', () => {
+  it('lifts to the opaque strong highlight with the highlight colour, and no accent outline', () => {
+    const button = renderButton({ variant: 'ghost', size: 'xs', active: true, icon: <svg />, 'aria-label': 'Map Layers' })
+    expect(button.style.background).toBe('var(--highlight-bg-strong)')
+    expect(button.style.color).toBe('var(--highlight-fg)')
+    expect(button.style.border).toBe('1px solid var(--color-glass-border)')
+  })
+
+  it('keeps the same lift on hover', () => {
+    const button = renderButton({ variant: 'ghost', active: true, children: 'On' })
+    hover(button)
+    expect(button.style.background).toBe('var(--highlight-bg-strong)')
+    expect(button.style.border).toBe('1px solid var(--color-glass-border)')
+  })
+})

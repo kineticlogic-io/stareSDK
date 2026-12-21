@@ -9,9 +9,8 @@ import { cellText } from '../internal/cellText.js'
  * Table chrome follows the neutral-table HARD RULE (CLAUDE.md "Tables — neutral, not branded"):
  * the header row is distinguished by weight, uppercase + `letter-spacing: 0.08em` and a bottom
  * border in `--color-text-secondary` — never a coloured fill or coloured text. The reference
- * implementation is `components/admin/UserManagementTab.tsx`. The brand green appears only on the
- * interactive affordances it is reserved for: the selected row's `--brand-subtle` wash and the
- * keyboard focus ring.
+ * implementation is `components/admin/UserManagementTab.tsx`. A selected row is an opaque neutral
+ * lift (`--highlight-bg`); the brand green appears only on the keyboard focus ring.
  *
  * Dense by default: 28px rows, 12px text,
  * `sm` spacing. `density="comfortable"` gives 34px rows for the few read-mostly lists that want
@@ -57,7 +56,7 @@ import { cellText } from '../internal/cellText.js'
  *     header box whose state the caller gives (`all` / `none` / `some`, shown checked / unchecked /
  *     indeterminate) and whose click asks the caller to select or clear every row. The caller owns
  *     the selection — the table only reports clicks, with the modifier keys held. Rows the caller
- *     reports as selected get the same `--brand-subtle` wash as `selectedKey`. `onRowClick` also
+ *     reports as selected get the same `--highlight-bg` lift as `selectedKey`. `onRowClick` also
  *     receives the modifier keys (Shift / Ctrl / Meta), so a caller can do range and toggle clicks.
  */
 
@@ -431,9 +430,9 @@ const modifiersOf = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean 
   metaKey: e.metaKey,
 })
 
-/** The selected row's wash, layered over an opaque cell so it still reads on a sticky cell. */
+/** The selected row's lift, layered over the cell so it also covers a sticky cell. */
 const selectedWash = (selected: boolean) =>
-  selected ? 'linear-gradient(var(--brand-subtle), var(--brand-subtle))' : undefined
+  selected ? 'linear-gradient(var(--highlight-bg), var(--highlight-bg))' : undefined
 
 function SelectAllHeader<T>({ selection }: { selection: DataTableRowSelection<T> }) {
   // The indeterminate state can only be set on the element.
@@ -667,7 +666,7 @@ function BodyRow<T>({ view, row, index, rowKey, rowHeight, selectedKey, selectio
       style={{
         height: rowHeight,
         cursor: interactive ? 'pointer' : undefined,
-        background: selected ? 'var(--brand-subtle)' : undefined,
+        background: selected ? 'var(--highlight-bg)' : undefined,
       }}
     >
       {selection && <SelectCell row={row} selected={selected} selection={selection} />}

@@ -109,7 +109,7 @@ const theme = EditorView.theme({
   '.cm-activeLine': { backgroundColor: 'var(--color-glass-bg)' },
   '.cm-activeLineGutter': { backgroundColor: 'var(--color-glass-bg)', color: 'var(--color-text-secondary)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
-    backgroundColor: 'var(--brand-subtle) !important',
+    backgroundColor: 'var(--highlight-bg-strong) !important',
   },
   '.cm-cursor': { borderLeftColor: 'var(--color-text-primary)' },
   '.cm-matchingBracket': { backgroundColor: 'var(--surface-layer-2)', outline: '1px solid var(--border-strong)' },

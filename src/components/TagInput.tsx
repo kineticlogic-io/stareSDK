@@ -239,7 +239,7 @@ function SuggestionList({ listId, ariaLabel, list, onPick }: { listId: string; a
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onPick(s)}
           onMouseEnter={() => list.setHighlight(i)}
-          style={{ ...optionStyle, background: i === list.highlight ? 'var(--brand-subtle)' : 'transparent' }}
+          style={{ ...optionStyle, background: i === list.highlight ? 'var(--highlight-bg)' : 'transparent' }}
         >
           {s}
         </li>

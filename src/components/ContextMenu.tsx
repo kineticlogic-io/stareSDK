@@ -202,8 +202,8 @@ export function ContextMenuItem({ onClick, ariaLabel, disabled = false, danger =
   const sm = useContext(ContextMenuSizeContext) === 'sm'
   const highlight = (el: HTMLButtonElement, on: boolean) => {
     if (disabled && on) return
-    el.style.background = on ? 'var(--brand-subtle)' : 'transparent'
-    el.style.borderLeftColor = on ? (danger ? 'var(--color-destructive)' : 'var(--color-accent)') : 'transparent'
+    el.style.background = on ? 'var(--highlight-bg)' : 'transparent'
+    el.style.borderLeftColor = on && danger ? 'var(--color-destructive)' : 'transparent'
   }
   return (
     <button

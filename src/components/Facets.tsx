@@ -203,9 +203,9 @@ function OptionButton({ opt, active, onClick, s }: { opt: FacetOption; active: b
       style={{
         display: 'flex', alignItems: 'center', gap: s.gap, width: '100%',
         padding: s.optionPadding, borderRadius: 4, cursor: 'pointer', textAlign: 'left',
-        background: active ? 'var(--brand-subtle)' : 'transparent',
-        border: `1px solid ${active ? 'var(--color-accent)' : 'transparent'}`,
-        color: active ? 'var(--color-accent)' : 'var(--color-text-primary)',
+        background: active ? 'var(--highlight-bg)' : 'transparent',
+        border: '1px solid transparent',
+        color: 'var(--color-text-primary)',
         fontFamily: 'var(--font-sans)', fontSize: s.optionFontSize,
         transition: 'background 0.12s, border-color 0.12s',
       }}

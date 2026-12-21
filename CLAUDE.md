@@ -60,6 +60,9 @@ Full text and rationale for every Kinetic Logic rule below: `STYLE-GUIDE.md` in
 - **Tokens only:** chrome colours and fonts come from the design tokens: `var(--…)` in styles, the
   `chromeTheme.ts` theme objects in JS render paths. Never `getComputedStyle` in a render path.
   New raw colour literals go only in the palette-source files.
+- **Neutral highlights:** selected, open and on states use the opaque `--highlight-bg`,
+  `--highlight-bg-strong` and `--highlight-fg` tokens, never a translucent accent wash or an accent
+  outline.
 - **Strict CSP:** no inline `<style>` or `style` attribute markup at runtime; styles go through
   CSSOM, `mountSvg`/`mountHtml`, or a `<style>` carrying the page's nonce.
 - **Optional peers stay optional:** a component that needs an optional peer dependency lives behind

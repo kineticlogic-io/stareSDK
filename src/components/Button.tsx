@@ -45,7 +45,7 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
   children?: ReactNode
   /** Stretch to the container width. Avoid stacking full-width buttons — prefer a ButtonPalette. */
   fullWidth?: boolean
-  /** Selected/toggled state: renders a solid DARKER fill (never a transparent glass pane). */
+  /** Selected/toggled state: an opaque neutral lift (`--highlight-bg-strong`) with the icon and label in `--highlight-fg`. */
   active?: boolean
   /**
    * Horizontal alignment of icon+label content within the button box. Defaults to
@@ -62,9 +62,8 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
   floating?: boolean
 }
 
-// Active/selected toggle look — a solid, darker fill so the on state is unmistakable.
-const ACTIVE_BG = 'var(--brand-primary-active)'
-const ACTIVE_BG_HOVER = 'var(--color-accent)'
+// An on toggle: an opaque lift from the surface, with the icon and label in `--highlight-fg`.
+const ACTIVE_BG = 'var(--highlight-bg-strong)'
 
 interface SurfaceState { variant: ButtonVariant; active: boolean; disabled: boolean; hover: boolean; floating: boolean }
 
@@ -73,7 +72,7 @@ function surface({ variant, active, disabled, hover, floating }: SurfaceState): 
   const v = VARIANT[variant]
   const solid = floating && v.bg === 'transparent'
   if (disabled) return { background: 'var(--color-glass-bg)', borderColor: solid ? 'var(--color-glass-border)' : v.border }
-  if (active) return { background: hover ? ACTIVE_BG_HOVER : ACTIVE_BG, borderColor: 'var(--color-accent)' }
+  if (active) return { background: ACTIVE_BG, borderColor: 'var(--color-glass-border)' }
   if (!solid) return { background: hover ? v.bgHover : v.bg, borderColor: v.border }
   return { background: 'var(--color-glass-bg)', borderColor: hover ? 'var(--color-accent)' : 'var(--color-glass-border)' }
 }
@@ -108,8 +107,7 @@ export function Button({
     width: isXs ? s.height : fullWidth ? '100%' : undefined,
     padding: isXs ? 0 : `0 ${s.padX}px`,
     background,
-    // eslint-disable-next-line no-restricted-syntax -- active-state fg is raw white with no themed token yet; replacing it needs a design decision
-    color: disabled ? 'var(--color-text-secondary)' : active ? '#FFFFFF' : v.fg,
+    color: disabled ? 'var(--color-text-secondary)' : active ? 'var(--highlight-fg)' : v.fg,
     border: `1px solid ${borderColor}`,
     borderRadius: 4,
     fontFamily: 'var(--font-sans)',

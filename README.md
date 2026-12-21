@@ -478,7 +478,8 @@ The eight canonical token roles are `--color-bg-primary`, `--color-bg-secondary`
 `--color-accent`, `--color-text-primary`, `--color-text-secondary`, `--color-destructive`,
 `--color-glass-bg`, and `--color-glass-border`. Beyond that canonical set, every other
 stareSDK token in `styles.css` is itself canonical with no duplicate alias — `--brand-subtle`,
-`--brand-primary-hover`, `--brand-primary-active`, the `--status-warning`/`--status-success`/
+`--brand-primary-hover`, `--brand-primary-active`, the `--highlight-bg`/`--highlight-bg-strong`/
+`--highlight-fg` set (the opaque lift behind selected, highlighted and on states), the `--status-warning`/`--status-success`/
 `--status-info` set, the `--intel-cyan`/`--intel-purple`/`--intel-lime`/`--intel-heat` set, the
 eight `ChatLog` author colours (`--chat-amber` … `--chat-pink`, themed, 4.5:1 on every surface),
 `--surface-layer-2`, `--border-strong`, `--text-muted`, `--text-inverse`, `--color-link`, plus the

@@ -76,10 +76,10 @@ export function btnStyleFn(active = false): React.CSSProperties {
   return {
     width: 32,
     height: 32,
-    background: active ? 'var(--brand-subtle)' : 'var(--color-glass-bg)',
-    border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-glass-border)'}`,
+    background: active ? 'var(--highlight-bg-strong)' : 'var(--color-glass-bg)',
+    border: '1px solid var(--color-glass-border)',
     borderRadius: 4,
-    color: 'var(--color-text-primary)',
+    color: active ? 'var(--highlight-fg)' : 'var(--color-text-primary)',
     fontFamily: 'var(--font-sans)',
     fontSize: 14,
     cursor: 'pointer',

@@ -74,7 +74,7 @@ function parseDeclarations(blockBody: string): Map<string, string> {
 const rootDecls = parseDeclarations(extractBlockBody(CSS_SOURCE, ':root'))
 const lightDecls = parseDeclarations(extractBlockBody(CSS_SOURCE, '[data-theme="light"]'))
 
-/** The 21 CSS-mirrored scalar fields: chromeTheme.ts field name <-> global.css custom property. */
+/** The 24 CSS-mirrored scalar fields: chromeTheme.ts field name <-> global.css custom property. */
 const CSS_MIRRORED_FIELDS: Array<[cssName: string, field: keyof ChromeTheme]> = [
   ['--color-bg-primary', 'colorBgPrimary'],
   ['--color-bg-secondary', 'colorBgSecondary'],
@@ -91,6 +91,9 @@ const CSS_MIRRORED_FIELDS: Array<[cssName: string, field: keyof ChromeTheme]> = 
   ['--brand-primary-hover', 'brandPrimaryHover'],
   ['--brand-primary-active', 'brandPrimaryActive'],
   ['--brand-subtle', 'brandSubtle'],
+  ['--highlight-bg', 'highlightBg'],
+  ['--highlight-bg-strong', 'highlightBgStrong'],
+  ['--highlight-fg', 'highlightFg'],
   ['--shadow-standard', 'shadowStandard'],
   ['--shadow-deep', 'shadowDeep'],
   ['--status-warning', 'statusWarning'],

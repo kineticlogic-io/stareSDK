@@ -28,7 +28,7 @@ import { Tooltip } from './Tooltip.js'
  * previous call's result.
  *
  * `selectable='single'` is a row-click selection mode (row click + Enter/Space +
- * `aria-selected` + `--brand-subtle`/accent active highlight). It adds no click handler and no
+ * `aria-selected` + the `--highlight-bg` active lift). It adds no click handler and no
  * cascade math to the `selectable='multi'` and `selectable='none'` render paths.
  *
  * Descriptions: a node's optional `description` shows in a {@link Tooltip}
@@ -330,7 +330,7 @@ function TreeRow({
           ...rowStyle,
           alignItems: hasReason ? 'flex-start' : 'center',
           paddingLeft: depth * INDENT_PER_DEPTH,
-          background: isActive ? 'var(--brand-subtle)' : hovered ? 'var(--color-glass-bg)' : 'transparent',
+          background: isActive ? 'var(--highlight-bg)' : hovered ? 'var(--color-glass-bg)' : 'transparent',
           opacity: node.disabled ? 0.5 : 1,
           ...(isSelectableSingleRow ? { cursor: 'pointer' } : {}),
         }}
