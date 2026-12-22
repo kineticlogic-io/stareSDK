@@ -56,4 +56,10 @@ describe('SideNav', () => {
     expect(aside().style.left).toBe('0px')
     expect(document.documentElement.style.getPropertyValue('--dock-left-width')).toBe('400px')
   })
+
+  it('stays clear of a toolbar row under the header and a bar along the bottom', () => {
+    mount(true)
+    expect(aside().style.top).toContain('var(--sidenav-top-offset, 0px)')
+    expect(aside().style.bottom).toContain('var(--sidenav-bottom-offset, 0px)')
+  })
 })

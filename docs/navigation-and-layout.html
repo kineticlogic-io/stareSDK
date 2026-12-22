@@ -19,7 +19,7 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-CTOZc2ru.js"></script>
+  <script type="module" crossorigin src="./assets/main-BK73Fh50.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
@@ -98,6 +98,7 @@
 <div class="example" data-demo="sidenav"></div>
 <ul class="notes">
   <li>It reserves page width through <code>--assistant-width</code> / <code>--dock-left-width</code> and must sit inside a <code>DockProvider</code>.</li>
+  <li><code>--sidenav-top-offset</code> (a <code>Toolbar</code> row under the header, 0.2.70) and <code>--sidenav-bottom-offset</code> keep it clear of page bars.</li>
 </ul>
 <details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>side</code></td><td><code>'left' | 'right'</code></td><td>Which edge to dock on. Default 'right' (existing behavior unchanged).</td></tr><tr><td><code>width</code></td><td><code>number</code></td><td>Initial / fallback width in px. Default 380 (matches the AI assistant).</td></tr><tr><td><code>order</code></td><td><code>number</code></td><td>Dock order — lower = closer to that side's own edge. Default 10 (assistant is 0).</td></tr><tr><td><code>zIndex</code></td><td><code>number</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td>localStorage key for the user-resized width. Omit to disable persistence.</td></tr><tr><td><code>minWidth</code></td><td><code>number</code></td><td>Resize clamps (px). Defaults 280–720.</td></tr><tr><td><code>maxWidth</code></td><td><code>number</code></td><td></td></tr><tr><td><code>dockRegister</code></td><td><code>boolean</code></td><td>When <code>false</code>, skips <code>DockContext</code> registration entirely so this panel does not reserve <code>--dock-left-width</code>/<code>--dock-right-width</code> — see the module doc above. Default <code>true</code> (today's exact behavior).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr></tbody></table></div></details>
 </section>

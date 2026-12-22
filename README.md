@@ -171,7 +171,8 @@ Added 2026-09-25 from OpenStare's own shell (first consumer: OpenTrack):
 - `SideNav` with `DockProvider` / `useDock` — the drawer for detail views, docked left or right,
   resizable, stacking with other drawers and reserving page width through `--assistant-width` /
   `--dock-left-width` (copied from OpenStare's `components/ui` and `context`). `SideNav` must be
-  rendered inside a `DockProvider`.
+  rendered inside a `DockProvider`. `--sidenav-top-offset` (a `Toolbar` row under the header,
+  0.2.70) and `--sidenav-bottom-offset` keep it clear of page bars.
 - `Tabs` gained `variant="bar"` (the AdminPage tab bar under the header) and now follows
   OpenStare's tab typography: uppercase, `0.08em`, accent for the selected tab.
 
