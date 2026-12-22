@@ -45,6 +45,8 @@ export interface WindowKind {
   icon: ReactNode
   /** `map` windows count against `maxMaps` and never pop out. */
   role: 'map' | 'pane'
+  /** The window's size in px along the split it opens into; without it the split is even. */
+  initialSize?: number
   render: (ctx: WindowContentContext) => ReactNode
 }
 

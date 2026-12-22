@@ -2,8 +2,9 @@
  * SideNav — a slide-in side panel that docks to the right (default) or left edge.
  *
  * - Portaled to <body>, so no transformed ancestor traps it.
- * - Spans from just below the page header to the bottom, above the classification banner and an
- *   optional `--sidenav-bottom-offset`.
+ * - Spans from just below the page header and an optional `--sidenav-top-offset` (a toolbar row
+ *   under the header) to the bottom, above the classification banner and an optional
+ *   `--sidenav-bottom-offset`.
  * - Slides in and out with translateX (compositor-safe).
  * - Registers with `DockContext` while open, so panels on the same side stack without overlap and
  *   the page reserves their width through `--dock-left-width`/`--dock-right-width`.
@@ -234,13 +235,11 @@ export function SideNav({
       aria-hidden={!open}
       style={{
         position: 'fixed',
-        top: 'calc(var(--banner-height, 0px) + var(--page-header-height, 48px))',
+        top: 'calc(var(--banner-height, 0px) + var(--page-header-height, 48px) + var(--sidenav-top-offset, 0px))',
         // Anchor to the correct edge; only one of left/right is set.
         ...(isLeft ? { left: 0 } : { right: 0 }),
-        // Sit above the bottom classification bar when the banner is enabled,
-        // plus an optional per-page offset (--sidenav-bottom-offset). /atlas sets
-        // this to its full-width TimeSlider height so EVERY docked panel ends above
-        // the timeline; unset (0px) everywhere else — existing behavior unchanged.
+        // Sit above the bottom classification bar when the banner is enabled, plus an optional
+        // per-page offset (--sidenav-bottom-offset): a full-width bar along the page's bottom.
         bottom: 'calc(var(--banner-height, 0px) + var(--sidenav-bottom-offset, 0px))',
         width: w,
         transform: open ? transformOpen : transformClosed,

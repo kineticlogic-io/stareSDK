@@ -30,9 +30,10 @@ interface HarnessProps {
   filterable?: boolean
   footer?: ReactNode
   onToggleFavourite?: (id: string) => void
+  side?: 'right' | 'below'
 }
 
-function Harness({ open, items, onSelect, onClose, filterable, footer, onToggleFavourite }: HarnessProps) {
+function Harness({ open, items, onSelect, onClose, filterable, footer, onToggleFavourite, side }: HarnessProps) {
   const anchorRef = useRef<HTMLButtonElement | null>(null)
   return (
     <div>
@@ -47,6 +48,7 @@ function Harness({ open, items, onSelect, onClose, filterable, footer, onToggleF
         filterable={filterable}
         footer={footer}
         onToggleFavourite={onToggleFavourite}
+        side={side}
       />
     </div>
   )
@@ -287,5 +289,42 @@ describe('Flyout', () => {
     })
     const rows = options()
     expect(rows[0].textContent).toContain('Charlie tool')
+  })
+})
+
+describe('Flyout sections and placement', () => {
+  let container: HTMLDivElement
+  let root: Root
+  beforeEach(() => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+  })
+  afterEach(() => {
+    act(() => root.unmount())
+    container.remove()
+  })
+
+  const panel = () => document.body.querySelector('[data-portal-overlay]') as HTMLElement
+
+  it('lists items under their section headings, sections in first-appearance order', () => {
+    const items: FlyoutItem[] = [
+      { id: 'measure', label: 'Measure', section: 'Measure' },
+      { id: 'imagery', label: 'Imagery', section: 'Data' },
+      { id: 'grg', label: 'GRG', section: 'Measure' },
+    ]
+    act(() => root.render(<Harness open items={items} onSelect={vi.fn()} onClose={vi.fn()} />))
+    const groups = [...panel().querySelectorAll('[role="group"]')]
+    expect(groups.map(g => g.getAttribute('aria-label'))).toEqual(['Measure', 'Data'])
+    expect([...panel().querySelectorAll('[role="option"]')].map(o => o.id.split('-option-')[1])).toEqual(['measure', 'grg', 'imagery'])
+  })
+
+  it('opens below its anchor for a toolbar row', () => {
+    act(() => root.render(<Harness open items={makeItems()} onSelect={vi.fn()} onClose={vi.fn()} side="below" />))
+    const anchor = container.querySelector('button')!
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue({ left: 40, right: 100, top: 10, bottom: 34, width: 60, height: 24, x: 40, y: 10, toJSON: () => ({}) })
+    act(() => root.render(<Harness open items={[...makeItems()]} onSelect={vi.fn()} onClose={vi.fn()} side="below" />))
+    expect(panel().style.left).toBe('40px')
+    expect(panel().style.top).toBe('40px')
   })
 })

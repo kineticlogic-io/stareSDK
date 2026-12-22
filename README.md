@@ -154,7 +154,10 @@ Added 2026-09-25 from OpenStare's own shell (first consumer: OpenTrack):
   `GRID_COLUMNS` / `GRID_GAP` for a card grid of fixed-size cards. The app passes its page sizes
   and result window.
 - `HeaderIconButton` — the page header's square icon button that opens a popover (an app
-  launcher, notifications), at the shared header-control height.
+  launcher, notifications), at the shared header-control height. Built on `ToolbarButton`.
+- `ToolbarButton`, `ToolbarChip`, `Toolbar` — the one button for page headers and toolbar rows
+  (size `header` 34px glass, or `row` 24px ghost; `pressed`, `menu`, `iconOnly`), an open tool's
+  chip with a close button, and the 32px row under the header that holds them (0.2.70).
 - `KebabMenu` — a ⋮ actions menu: a ghost icon button and an anchored `Popover` menu whose items
   the caller renders. Clicks never reach the surrounding row; open state is its own or the
   caller's.
@@ -168,7 +171,8 @@ Added 2026-09-25 from OpenStare's own shell (first consumer: OpenTrack):
 - `SideNav` with `DockProvider` / `useDock` — the drawer for detail views, docked left or right,
   resizable, stacking with other drawers and reserving page width through `--assistant-width` /
   `--dock-left-width` (copied from OpenStare's `components/ui` and `context`). `SideNav` must be
-  rendered inside a `DockProvider`.
+  rendered inside a `DockProvider`. `--sidenav-top-offset` (a `Toolbar` row under the header,
+  0.2.70) and `--sidenav-bottom-offset` keep it clear of page bars.
 - `Tabs` gained `variant="bar"` (the AdminPage tab bar under the header) and now follows
   OpenStare's tab typography: uppercase, `0.08em`, accent for the selected tab.
 
@@ -439,7 +443,7 @@ peer dependencies:
 | `@kineticlogic/staresdk/graph-view` | `GraphView` — directed graph (lineage, provenance, pipelines) in layers: React Flow rendering, dagre layout, token-styled nodes and edges, ended edges dashed, `animated` edges with moving dashes for flows | `@xyflow/react`, `@dagrejs/dagre` (also import `@xyflow/react/dist/base.css`) |
 | `@kineticlogic/staresdk/flow-canvas` | `FlowCanvas` (0.2.22) — editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour variable on tokens, consumer-supplied node renderers, a palette (drag a step on or press Enter on it; `onDropNode(type, position)`; since 0.2.24 an item's optional `group` lists it under a quiet uppercase section heading, groups in first-appearance order, ungrouped items without one), `isValidConnection`, zoom/fit controls, optional minimap, Delete removes the selection, `readOnly` | `@xyflow/react` (also import `@xyflow/react/dist/style.css`) |
 | `@kineticlogic/staresdk/map-view` | `MapView` — MapLibre GL map of points, polylines and (since 0.2.58) polygon `areas`, styled as the offline basemap (theme- and, since 0.2.62, look-aware: glowing borders and selection ring, no vice scanlines) or drawn over the app's own MapLibre `basemap` style (0.2.58), with selection, fit-to-points and parent-driven `fitTo` | `maplibre-gl` (also import `maplibre-gl/dist/maplibre-gl.css`) |
-| `@kineticlogic/staresdk/windows` | `WindowLayout` (0.2.66) — an app's windows tiled and stacked around one main window (drag a tab onto an edge to tile, onto a tab strip to stack), pane windows popped out to a same-origin browser window that shares the page's React tree and memory, a map-window limit, `visible` passed to each window so a hidden map can drop its layers, and the layout reported through `onLayoutChange` and restored from `saved`. Under a strict CSP the pop-out page carries its own `<meta property="csp-nonce">`, which styles the copied sheets. Overlays opened inside a popped-out window (popovers, menus, dialogs, tooltips) render in that window (0.2.68). `marking` puts the classification banner at the top and bottom of a popped-out window, its layout between the bars (0.2.69) | `dockview-react` (also import `dockview-react/dist/styles/dockview.css`) |
+| `@kineticlogic/staresdk/windows` | `WindowLayout` (0.2.66) — an app's windows tiled and stacked around one main window (drag a tab onto an edge to tile, onto a tab strip to stack), pane windows popped out to a same-origin browser window that shares the page's React tree and memory, a map-window limit, `visible` passed to each window so a hidden map can drop its layers, and the layout reported through `onLayoutChange` and restored from `saved`. Under a strict CSP the pop-out page carries its own `<meta property="csp-nonce">`, which styles the copied sheets. Overlays opened inside a popped-out window (popovers, menus, dialogs, tooltips) render in that window (0.2.68). `marking` puts the classification banner at the top and bottom of a popped-out window, its layout between the bars (0.2.69). A kind's `initialSize` sets its window's starting size along the split it opens into ; `{ edge }` places a window along one edge of the whole layout (0.2.70) | `dockview-react` (also import `dockview-react/dist/styles/dockview.css`) |
 | `@kineticlogic/staresdk/notebook-output` | `NotebookOutput` (0.2.58) — one Jupyter (nbformat 4) cell output: stream text, an error, or a display's richest MIME representation: a Vega-Lite chart (expressions interpreted, so no `unsafe-eval`), GeoJSON on a `MapView` with its table, a Table Schema table in a `DataTable` with the rows it shows of the total, PNG/JPEG/SVG images, sanitized HTML, Markdown, JSON, plain text | `vega`, `vega-lite`, `vega-embed`, `vega-interpreter`, `dompurify`, `maplibre-gl` (set up as for `MapView`) |
 
 ```tsx
@@ -577,7 +581,7 @@ never depends on a router, an app context, or an API client; the host app keeps 
 - `HomeButton` — the header "Home" link.
 - `AppCard` and `HomeButton` render real links (`href`), so Ctrl/⌘-click still opens a new tab;
   pass `onNavigate(href)` to route a plain click through your router.
-- `AssistantButton` — `{ open, onToggle }`.
+- `AssistantButton` — `{ open, onToggle }`, a `ToolbarButton`.
 - `ClassificationBanner` — `{ enabled, text, background, color }`: fixed top and bottom strips
   above everything; reserve `BANNER_HEIGHT_PX` via `--banner-height`.
 - `ClockBadges` — `{ clocks }`: ticking header clocks with a width staircase. `null` means "not

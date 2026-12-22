@@ -37,6 +37,9 @@ export interface FlyoutItem {
   /** Whether this item is currently pinned as a favourite — `Flyout` groups favourited
    *  items into a leading "Favourites" section; it does not persist this itself. */
   favourite?: boolean
+  /** The heading the item is listed under. Items keep their order within a section, and sections
+   *  follow the order their first item appears in. */
+  section?: string
 }
 
 export interface FlyoutProps {
@@ -60,6 +63,8 @@ export interface FlyoutProps {
    *  `width`/`estimatedHeight` props). */
   width?: number
   estimatedHeight?: number
+  /** Where it opens: `right` of the anchor (a tool rail, the default) or `below` it (a toolbar row). */
+  side?: 'right' | 'below'
 }
 
 let panelSeq = 0
@@ -119,10 +124,42 @@ function useFilter(open: boolean, items: FlyoutItem[], filterable: boolean, anch
   }, [items, debouncedQuery])
 
   const favourites = useMemo(() => filtered.filter(it => it.favourite), [filtered])
-  const rest = useMemo(() => filtered.filter(it => !it.favourite), [filtered])
+  const rest = useMemo(() => bySection(filtered.filter(it => !it.favourite)), [filtered])
   const ordered = useMemo(() => [...favourites, ...rest], [favourites, rest])
   const enabledIds = useMemo(() => ordered.filter(it => !it.disabled).map(it => it.id), [ordered])
   return { query, setQuery, favourites, rest, ordered, enabledIds, activeId, setActiveId }
+}
+
+/** Items grouped by section, sections in the order their first item appears, stable within each. */
+function bySection(items: FlyoutItem[]): FlyoutItem[] {
+  const order = [...new Set(items.map(it => it.section))]
+  return [...items].sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section))
+}
+
+/** The list's headed runs: a run per section, or one "All tools" run under favourites. */
+function headedRuns(favourites: FlyoutItem[], rest: FlyoutItem[]): { heading: string | null; items: FlyoutItem[] }[] {
+  const runs: { heading: string | null; items: FlyoutItem[] }[] = []
+  if (favourites.length > 0) runs.push({ heading: 'Favourites', items: favourites })
+  for (const item of rest) {
+    const heading = item.section ?? (favourites.length > 0 ? 'All tools' : null)
+    const last = runs[runs.length - 1]
+    if (last && last.heading === heading && last.items !== favourites) last.items.push(item)
+    else runs.push({ heading, items: [item] })
+  }
+  return runs
+}
+
+/** The panel's viewport position beside or below the anchor, flipped or shifted to stay on screen. */
+function panelPosition(anchor: DOMRect | undefined, side: 'right' | 'below', width: number, height: number, vpW: number, vpH: number) {
+  if (side === 'below') {
+    const left = Math.max(Math.min(anchor?.left ?? 8, vpW - width - 8), 8)
+    const below = anchor ? anchor.bottom + 6 : 8
+    return { left, top: below + height > vpH ? Math.max(vpH - height - 8, 8) : below }
+  }
+  const baseLeft = anchor ? anchor.right + 6 : 8
+  const baseTop = anchor ? anchor.top : 8
+  const left = baseLeft + width > vpW ? Math.max((anchor?.left ?? 0) - width - 6, 8) : baseLeft
+  return { left, top: baseTop + height > vpH ? Math.max(vpH - height - 8, 8) : baseTop }
 }
 
 /** Escape and a press outside the panel and its trigger close it. */
@@ -241,6 +278,7 @@ export function Flyout({
   onToggleFavourite,
   width = 260,
   estimatedHeight = 360,
+  side = 'right',
 }: FlyoutProps) {
   const doc = useHostDocument()
   const win = hostWindow(doc)
@@ -259,13 +297,7 @@ export function Flyout({
 
   if (!open) return null
 
-  const anchorRect = anchorRef.current?.getBoundingClientRect()
-  const vpW = win.innerWidth
-  const vpH = win.innerHeight
-  const baseLeft = anchorRect ? anchorRect.right + 6 : 8
-  const baseTop = anchorRect ? anchorRect.top : 8
-  const left = baseLeft + width > vpW ? Math.max((anchorRect?.left ?? 0) - width - 6, 8) : baseLeft
-  const top = baseTop + estimatedHeight > vpH ? Math.max(vpH - estimatedHeight - 8, 8) : baseTop
+  const { left, top } = panelPosition(anchorRef.current?.getBoundingClientRect(), side, width, estimatedHeight, win.innerWidth, win.innerHeight)
   const activeDomId = activeId ? optionDomId(activeId) : undefined
 
   const rows = (list: FlyoutItem[]) => list.map(item => (
@@ -314,10 +346,12 @@ export function Flyout({
         id={listboxId}
         style={{ overflowY: 'auto', flex: 1, minHeight: 0, padding: 'var(--space-xs) 0' }}
       >
-        {favourites.length > 0 && <div style={sectionHeaderStyle}>Favourites</div>}
-        {rows(favourites)}
-        {favourites.length > 0 && rest.length > 0 && <div style={sectionHeaderStyle}>All tools</div>}
-        {rows(rest)}
+        {headedRuns(favourites, rest).map(run => (
+          <div key={run.heading ?? ''} role="group" aria-label={run.heading ?? undefined}>
+            {run.heading && <div style={sectionHeaderStyle}>{run.heading}</div>}
+            {rows(run.items)}
+          </div>
+        ))}
       </div>
       {footer}
     </div>

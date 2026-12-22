@@ -1,9 +1,11 @@
 import type { DockviewApi, DockviewGroupPanel, PanelTransfer, SerializedDockview } from 'dockview-react'
 import type { WindowKind } from './WindowLayout.js'
 
-/** Where `open` puts a new window: beside another window, or stacked as a tab with it. */
+/** Where `open` puts a new window: beside another window, along one edge of the whole layout, or
+ *  stacked as a tab with another window. */
 export type WindowPlacement =
   | { beside: string; side: 'left' | 'right' | 'above' | 'below' }
+  | { edge: 'left' | 'right' | 'above' | 'below' }
   | { stackWith: string }
 
 /** The imperative surface an app's own buttons call. */
@@ -54,6 +56,7 @@ function besideMain(d: ApiDeps) {
  */
 function positionFor(d: ApiDeps, at: WindowPlacement | undefined) {
   if (!at) return besideMain(d)
+  if ('edge' in at) return { direction: DIRECTION[at.edge] }
   const ref = 'stackWith' in at ? at.stackWith : at.beside
   const panel = d.raw.getPanel(ref)
   const { mainWindowId, hideMainHeader } = d.current()
@@ -75,8 +78,18 @@ function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined)
   const n = nextNumber(same.map(p => p.id))
   const id = kind.role === 'map' ? `${kindId}:${n}` : kindId
   const title = kind.role === 'map' ? `${kind.title} ${n}` : kind.title
-  d.raw.addPanel({ id, title, component: 'window', position: positionFor(d, at) })
+  const position = positionFor(d, at)
+  d.raw.addPanel({ id, title, component: 'window', position, ...startingSize(kind.initialSize, position?.direction) })
   return true
+}
+
+/** A kind's starting size, along the split it opens into: a width beside, a height above or
+ *  below, nothing when it stacks as a tab. */
+function startingSize(size: number | undefined, direction: string | undefined) {
+  if (size === undefined) return {}
+  if (direction === 'left' || direction === 'right') return { initialWidth: size }
+  if (direction === 'above' || direction === 'below') return { initialHeight: size }
+  return {}
 }
 
 /** The lowest free number among `kind:n` ids, so a closed Map 2 is the next one reopened. */
