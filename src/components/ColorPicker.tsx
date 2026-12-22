@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom'
 import { TbColorPicker, TbCheck } from 'react-icons/tb'
 import { Button } from './Button.js'
 import { popoverContainer, popoverDivider, popoverLabel } from '../internal/layerRowStyles.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 
 /** The floating-popover tier (see the module doc), the popover's width, and its window margin. */
 const POPOVER_Z = 4500
@@ -80,18 +81,20 @@ function isLightHex(hex: string): boolean {
 
 /** The trigger's rect while the popover is open, kept current through scrolls and resizes. */
 function useTriggerAnchor(open: boolean, ref: RefObject<HTMLDivElement | null>): DOMRect | null {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
   useLayoutEffect(() => {
     if (!open) return
     const place = () => setAnchor(ref.current?.getBoundingClientRect() ?? null)
     place()
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
+    win.addEventListener('scroll', place, true)
+    win.addEventListener('resize', place)
     return () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
+      win.removeEventListener('scroll', place, true)
+      win.removeEventListener('resize', place)
     }
-  }, [open, ref])
+  }, [open, ref, win])
   return anchor
 }
 
@@ -215,6 +218,8 @@ export function ColorPicker({
   'aria-label': ariaLabel = 'Color',
   placement = 'bottom',
 }: ColorPickerProps) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const anchor = useTriggerAnchor(open, containerRef)
@@ -223,9 +228,9 @@ export function ColorPicker({
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [open])
+    doc.addEventListener('keydown', handler)
+    return () => doc.removeEventListener('keydown', handler)
+  }, [open, doc])
 
   function selectSwatch(hex: string) {
     onChange(hex)
@@ -265,10 +270,10 @@ export function ColorPicker({
               zIndex: POPOVER_Z,
               padding: 'var(--space-sm)',
               width: POPOVER_WIDTH,
-              left: Math.max(EDGE, Math.min(anchor.right - POPOVER_WIDTH, window.innerWidth - POPOVER_WIDTH - EDGE)),
+              left: Math.max(EDGE, Math.min(anchor.right - POPOVER_WIDTH, win.innerWidth - POPOVER_WIDTH - EDGE)),
               right: 'auto',
               ...(placement === 'top'
-                ? { top: 'auto', bottom: window.innerHeight - anchor.top + 2 }
+                ? { top: 'auto', bottom: win.innerHeight - anchor.top + 2 }
                 : { top: anchor.bottom + 2 }),
             }}
           >
@@ -280,7 +285,7 @@ export function ColorPicker({
             <CustomColor value={value} validValue={validValue} onChange={onChange} />
           </div>
         </>,
-        document.body,
+        doc.body,
       )}
     </div>
   )

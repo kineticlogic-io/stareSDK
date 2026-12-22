@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
+import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * ContextMenu — the shared presentational shell for right-click menus.
@@ -46,23 +47,25 @@ type MenuRef = RefObject<HTMLDivElement | null>
 
 /** Focus the first enabled item on open; give focus back to the opener on close. */
 function useMenuFocus(ref: MenuRef) {
+  const doc = useHostDocument()
   useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const opener = doc.activeElement as HTMLElement | null
     const menu = ref.current
     enabledItems(menu)[0]?.focus()
     return () => {
-      const active = document.activeElement
-      const focusWasInMenu = !active || active === document.body || (menu?.contains(active) ?? false)
+      const active = doc.activeElement
+      const focusWasInMenu = !active || active === doc.body || (menu?.contains(active) ?? false)
       if (focusWasInMenu && opener && opener.isConnected) opener.focus()
     }
-  }, [ref])
+  }, [ref, doc])
 }
 
 /** Close on Escape, Tab out of the menu, or a mousedown outside it. */
 function useMenuDismiss(ref: MenuRef, onClose: () => void) {
+  const doc = useHostDocument()
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' || (e.key === 'Tab' && ref.current?.contains(document.activeElement))) {
+      if (e.key === 'Escape' || (e.key === 'Tab' && ref.current?.contains(doc.activeElement))) {
         if (e.key === 'Tab') e.preventDefault()
         onClose()
       }
@@ -70,26 +73,24 @@ function useMenuDismiss(ref: MenuRef, onClose: () => void) {
     function onMouseDown(e: MouseEvent) {
       if (ref.current && ref.current.contains(e.target as Node)) return
       // A click inside the menu can open a portaled overlay (a Modal confirm dialog) whose
-      // backdrop covers the viewport; a mousedown on that overlay is not outside the menu. The
-      // target may be a text node, so resolve to the nearest Element before calling closest().
-      const targetEl = e.target instanceof Element ? e.target : (e.target as Node | null)?.parentElement ?? null
-      if (targetEl?.closest?.('[data-portal-overlay]')) return
+      // backdrop covers the viewport; a mousedown on that overlay is not outside the menu.
+      if (inPortalOverlay(e.target)) return
       onClose()
     }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
+    doc.addEventListener('keydown', onKeyDown)
+    doc.addEventListener('mousedown', onMouseDown)
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
+      doc.removeEventListener('keydown', onKeyDown)
+      doc.removeEventListener('mousedown', onMouseDown)
     }
-  }, [ref, onClose])
+  }, [ref, onClose, doc])
 }
 
 /** Arrow, Home/End, Enter and Space navigation between the menu's enabled items. */
 function onMenuKeyDown(e: ReactKeyboardEvent<HTMLDivElement>, menu: HTMLElement | null) {
   const items = enabledItems(menu)
   if (items.length === 0) return
-  const at = items.indexOf(document.activeElement as HTMLElement)
+  const at = items.indexOf(menu?.ownerDocument.activeElement as HTMLElement)
   let next: HTMLElement | undefined
   if (e.key === 'ArrowDown') next = items[(at + 1) % items.length]
   else if (e.key === 'ArrowUp') next = items[(at - 1 + items.length) % items.length]
@@ -136,6 +137,8 @@ export function ContextMenu({
   estimatedHeight = 300,
   size = 'md',
 }: ContextMenuProps) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const sm = size === 'sm'
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -143,8 +146,8 @@ export function ContextMenu({
   useMenuDismiss(menuRef, onClose)
 
   // Viewport edge flip — keep menu inside window
-  const vpW = window.innerWidth
-  const vpH = window.innerHeight
+  const vpW = win.innerWidth
+  const vpH = win.innerHeight
   const left = x + width > vpW ? x - width : x
   const top = y + estimatedHeight > vpH ? y - estimatedHeight : y
 

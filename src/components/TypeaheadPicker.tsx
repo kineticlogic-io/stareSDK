@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { glass } from '../internal/styles.js'
 import { typeaheadOptionId } from './TypeaheadPicker.helpers.js'
+import { useHostDocument } from '../internal/hostDocument.js'
 
 /** Default debounce, matching WikiSearchBar's original SEARCH_DEBOUNCE_MS exactly. */
 export const SEARCH_DEBOUNCE_MS = 300
@@ -114,6 +115,7 @@ export function TypeaheadPicker<T>({
   ariaLabel,
   anchor = 'below-input',
 }: TypeaheadPickerProps<T>) {
+  const doc = useHostDocument()
   const panelRef = useRef<HTMLDivElement | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
 
@@ -128,13 +130,13 @@ export function TypeaheadPicker<T>({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onDismiss()
     }
-    document.addEventListener('mousedown', handlePointer)
-    document.addEventListener('keydown', handleKey)
+    doc.addEventListener('mousedown', handlePointer)
+    doc.addEventListener('keydown', handleKey)
     return () => {
-      document.removeEventListener('mousedown', handlePointer)
-      document.removeEventListener('keydown', handleKey)
+      doc.removeEventListener('mousedown', handlePointer)
+      doc.removeEventListener('keydown', handleKey)
     }
-  }, [open, onDismiss])
+  }, [open, onDismiss, doc])
 
   if (!open) return null
 

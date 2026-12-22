@@ -12,6 +12,7 @@ import { TbSwitchHorizontal } from 'react-icons/tb'
 import { Button } from './Button.js'
 import { popoverContainer, popoverDivider, popoverLabel } from '../internal/layerRowStyles.js'
 import { RAMPS, RAMP_GROUPS, rampGroupOf, type ColorRamp } from '../internal/colorRamps.js'
+import { useHostDocument } from '../internal/hostDocument.js'
 
 interface RampPickerProps {
   /** id of the currently selected curated ramp — see `colorRamps.ts`'s `RAMPS`. */
@@ -108,6 +109,7 @@ export function RampPicker({
   onReverseChange,
   disabled = false,
 }: RampPickerProps) {
+  const doc = useHostDocument()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -115,9 +117,9 @@ export function RampPicker({
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [open])
+    doc.addEventListener('keydown', handler)
+    return () => doc.removeEventListener('keydown', handler)
+  }, [open, doc])
 
   const selectedRamp = RAMPS.find(r => r.id === rampId) ?? RAMPS[0]
   const triggerStops = previewStops(selectedRamp, reversed)

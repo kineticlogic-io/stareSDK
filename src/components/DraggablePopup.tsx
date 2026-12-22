@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom'
 import { CornerGrip } from '../internal/CornerGrip.js'
 import { assignRef } from '../internal/assignRef.js'
 import { useDraggable, type DragPos } from '../internal/useDraggable.js'
+import { hostWindow, useHostDocument, useWindowChanged } from '../internal/hostDocument.js'
 
 export interface DraggablePopupProps {
   /** localStorage key — passed straight to useDraggable. */
@@ -57,14 +58,14 @@ const MIN_H = 140
 const VIEWPORT_MARGIN = 12
 
 /** Read a persisted resize size for `storageKey`, clamped to sane bounds. */
-function loadPersistedSize(storageKey: string): { w: number; h: number } | null {
+function loadPersistedSize(storageKey: string, win: Window): { w: number; h: number } | null {
   try {
     const raw = localStorage.getItem(`${storageKey}:size`)
     if (!raw) return null
     const parsed = JSON.parse(raw) as { w?: unknown; h?: unknown }
     if (typeof parsed?.w !== 'number' || typeof parsed?.h !== 'number') return null
-    const maxW = typeof window !== 'undefined' ? window.innerWidth - VIEWPORT_MARGIN : parsed.w
-    const maxH = typeof window !== 'undefined' ? window.innerHeight - VIEWPORT_MARGIN : parsed.h
+    const maxW = win.innerWidth - VIEWPORT_MARGIN
+    const maxH = win.innerHeight - VIEWPORT_MARGIN
     return {
       w: Math.min(Math.max(parsed.w, MIN_W), Math.max(MIN_W, maxW)),
       h: Math.min(Math.max(parsed.h, MIN_H), Math.max(MIN_H, maxH)),
@@ -103,10 +104,13 @@ function useNativeEventIsolation(ref: RefObject<HTMLDivElement | null>) {
 
 /** The corner-grip resize: an explicit size once resized (null = natural sizing), persisted. */
 function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   // Explicit size once the user has resized; null = natural (caller-styled) sizing. Seeded from
   // localStorage so a resize persists across mounts/reloads (keyed off `storageKey`, same as the
   // drag position — a separate `:size` entry).
-  const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey))
+  const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey, win))
+  if (useWindowChanged(win)) setSize(loadPersistedSize(storageKey, win))
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current
@@ -119,16 +123,16 @@ function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
     const start = { w: rect.width, h: rect.height }
 
     const onMove = (ev: PointerEvent) => {
-      const maxW = window.innerWidth - rect.left - VIEWPORT_MARGIN
-      const maxH = window.innerHeight - rect.top - VIEWPORT_MARGIN
+      const maxW = win.innerWidth - rect.left - VIEWPORT_MARGIN
+      const maxH = win.innerHeight - rect.top - VIEWPORT_MARGIN
       setSize({
         w: Math.min(Math.max(start.w + (ev.clientX - startX), MIN_W), Math.max(MIN_W, maxW)),
         h: Math.min(Math.max(start.h + (ev.clientY - startY), MIN_H), Math.max(MIN_H, maxH)),
       })
     }
     const onUp = () => {
-      document.removeEventListener('pointermove', onMove)
-      document.removeEventListener('pointerup', onUp)
+      doc.removeEventListener('pointermove', onMove)
+      doc.removeEventListener('pointerup', onUp)
       // Persist the final size (functional read → latest, not the pointerdown-stale closure).
       setSize(s => {
         if (s) {
@@ -141,8 +145,8 @@ function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
         return s
       })
     }
-    document.addEventListener('pointermove', onMove)
-    document.addEventListener('pointerup', onUp)
+    doc.addEventListener('pointermove', onMove)
+    doc.addEventListener('pointerup', onUp)
   }
   return { size, onGripPointerDown }
 }
@@ -204,6 +208,7 @@ export function DraggablePopup({
   containerRef,
   resizable = true,
 }: DraggablePopupProps) {
+  const doc = useHostDocument()
   const { pos, dragHandleProps } = useDraggable(storageKey, getDefaultPos)
   const localRef = useRef<HTMLDivElement | null>(null)
   const setRefs = (el: HTMLDivElement | null) => {
@@ -245,6 +250,6 @@ export function DraggablePopup({
       )}
       {resizable && <CornerGrip label="Resize popup" inset={1} size={16} iconSize={12} onPointerDown={onGripPointerDown} />}
     </div>,
-    document.body,
+    doc.body,
   )
 }

@@ -24,6 +24,7 @@
  */
 import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { useHostDocument } from '../internal/hostDocument.js'
 
 export interface TooltipProps {
   /** Viewport x coordinate the tooltip is anchored to (e.g. a pointer event's clientX). */
@@ -40,6 +41,7 @@ export interface TooltipProps {
 }
 
 export function Tooltip({ x, y, content, zIndex = 4200, id }: TooltipProps) {
+  const doc = useHostDocument()
   if (!content) return null
 
   const style: CSSProperties = {
@@ -65,6 +67,6 @@ export function Tooltip({ x, y, content, zIndex = 4200, id }: TooltipProps) {
     <div role="tooltip" id={id} style={style}>
       {content}
     </div>,
-    document.body,
+    doc.body,
   )
 }

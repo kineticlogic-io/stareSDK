@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, Ref, RefObject, SyntheticEvent } from 'react'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
 import { assignRef } from '../internal/assignRef.js'
+import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * ButtonPalettePopover — the flyout a `ButtonPalette` button opens beside its toolbar. Separate
@@ -110,14 +111,16 @@ export interface PaletteBounds {
  * the part of the flyout outside it), with a small margin.
  */
 export function paletteBounds(el: Element): PaletteBounds {
+  const doc = el.ownerDocument
+  const win = hostWindow(doc)
   const b = {
     top: BANNER_HEIGHT_PX + MARGIN,
-    bottom: window.innerHeight - BANNER_HEIGHT_PX - MARGIN,
+    bottom: win.innerHeight - BANNER_HEIGHT_PX - MARGIN,
     left: MARGIN,
-    right: window.innerWidth - MARGIN,
+    right: win.innerWidth - MARGIN,
   }
-  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
-    const cs = getComputedStyle(node)
+  for (let node = el.parentElement; node && node !== doc.body; node = node.parentElement) {
+    const cs = win.getComputedStyle(node)
     if (!/hidden|auto|scroll|clip/.test(`${cs.overflow} ${cs.overflowX} ${cs.overflowY}`)) continue
     const r = node.getBoundingClientRect()
     // A clipping ancestor with no size yet (not laid out) says nothing useful.
@@ -195,6 +198,8 @@ interface PlaceOptions {
  * would clip anything its content positions outside it.
  */
 function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, align, gap, alignTo }: PlaceOptions) {
+  const doc = useHostDocument()
+  const win = hostWindow(doc)
   const [placement, setPlacement] = useState<PalettePlacement | null>(null)
   const [entered, setEntered] = useState(false)
   const [scrolls, setScrolls] = useState(false)
@@ -225,16 +230,16 @@ function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, 
       )
     }
     place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [open, side, align, gap, alignTo, wrapRef, panelRef])
+    win.addEventListener('resize', place)
+    return () => win.removeEventListener('resize', place)
+  }, [open, side, align, gap, alignTo, wrapRef, panelRef, win])
 
   // Entrance once placed (opacity + transform only).
   useEffect(() => {
     if (!open || !placement || entered) return
-    const raf = requestAnimationFrame(() => setEntered(true))
-    return () => cancelAnimationFrame(raf)
-  }, [open, placement, entered])
+    const raf = win.requestAnimationFrame(() => setEntered(true))
+    return () => win.cancelAnimationFrame(raf)
+  }, [open, placement, entered, win])
   return { placement, scrolls, entered }
 }
 
@@ -243,6 +248,7 @@ function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, 
  * mousedown handler sets, which also sees presses inside portals its children open.
  */
 function useDismiss(open: boolean, onClose: () => void, wrapRef: DivRef, closeOnEscape: boolean, closeOnOutsideClick: boolean) {
+  const doc = useHostDocument()
   const pressInsideRef = useRef(false)
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -260,17 +266,16 @@ function useDismiss(open: boolean, onClose: () => void, wrapRef: DivRef, closeOn
       if (!closeOnOutsideClick) return
       const target = e.target as Node | null
       if (!target || pressedInside || wrapRef.current?.contains(target)) return
-      const el = target instanceof Element ? target : target.parentElement
-      if (el?.closest?.('[data-portal-overlay]')) return
+      if (inPortalOverlay(target)) return
       onCloseRef.current()
     }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
+    doc.addEventListener('keydown', onKeyDown)
+    doc.addEventListener('mousedown', onMouseDown)
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
+      doc.removeEventListener('keydown', onKeyDown)
+      doc.removeEventListener('mousedown', onMouseDown)
     }
-  }, [open, closeOnEscape, closeOnOutsideClick, wrapRef])
+  }, [open, closeOnEscape, closeOnOutsideClick, wrapRef, doc])
   return pressInsideRef
 }
 
