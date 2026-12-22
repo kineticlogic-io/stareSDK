@@ -120,7 +120,7 @@ export function paletteBounds(el: Element): PaletteBounds {
     right: win.innerWidth - MARGIN,
   }
   for (let node = el.parentElement; node && node !== doc.body; node = node.parentElement) {
-    const cs = getComputedStyle(node)
+    const cs = win.getComputedStyle(node)
     if (!/hidden|auto|scroll|clip/.test(`${cs.overflow} ${cs.overflowX} ${cs.overflowY}`)) continue
     const r = node.getBoundingClientRect()
     // A clipping ancestor with no size yet (not laid out) says nothing useful.
@@ -237,9 +237,9 @@ function usePlacement(open: boolean, wrapRef: DivRef, panelRef: DivRef, { side, 
   // Entrance once placed (opacity + transform only).
   useEffect(() => {
     if (!open || !placement || entered) return
-    const raf = requestAnimationFrame(() => setEntered(true))
-    return () => cancelAnimationFrame(raf)
-  }, [open, placement, entered])
+    const raf = win.requestAnimationFrame(() => setEntered(true))
+    return () => win.cancelAnimationFrame(raf)
+  }, [open, placement, entered, win])
   return { placement, scrolls, entered }
 }
 
