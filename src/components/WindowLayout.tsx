@@ -107,23 +107,29 @@ const THEME: DockviewTheme = {
 }
 
 /** Whether the window is on screen and whether it is popped out, kept current as they change. */
+function popoutDocumentOf(location: IDockviewPanelProps['api']['location']): Document | null {
+  return location.type === 'popout' ? location.getWindow().document : null
+}
+
 function useWindowState(api: IDockviewPanelProps['api']) {
   const [visible, setVisible] = useState(api.isVisible)
-  const [poppedOut, setPoppedOut] = useState(api.location.type === 'popout')
+  // The pop-out's document while popped out, so overlays opened inside follow the window it is in.
+  const [popoutDocument, setPopoutDocument] = useState(() => popoutDocumentOf(api.location))
   useEffect(() => {
     const shown = api.onDidVisibilityChange(e => setVisible(e.isVisible))
-    const moved = api.onDidLocationChange(e => setPoppedOut(e.location.type === 'popout'))
+    const moved = api.onDidLocationChange(e => setPopoutDocument(popoutDocumentOf(e.location)))
     return () => { shown.dispose(); moved.dispose() }
   }, [api])
-  return { visible, poppedOut }
+  return { visible, poppedOut: popoutDocument !== null, popoutDocument }
 }
 
 function WindowContent({ api }: IDockviewPanelProps) {
   const { kinds } = useLayoutContext()
   const state = useWindowState(api)
+  const { popoutDocument, ...ctx } = state
   return (
-    <HostDocumentContext.Provider value={state.poppedOut ? api.getWindow().document : null}>
-      <div className="ui-windows__content">{kinds.get(kindOf(api.id))?.render({ windowId: api.id, ...state })}</div>
+    <HostDocumentContext.Provider value={popoutDocument}>
+      <div className="ui-windows__content">{kinds.get(kindOf(api.id))?.render({ windowId: api.id, ...ctx })}</div>
     </HostDocumentContext.Provider>
   )
 }

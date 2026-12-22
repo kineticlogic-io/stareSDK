@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
-import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * Popover — an anchored floating panel: kebab menus, picker dropdowns, small option panels.
@@ -138,8 +138,8 @@ function usePlacement(
     setPlacement(
       placePopover(rect, { width: win.innerWidth, height: win.innerHeight }, { align, gap, minWidth, estimatedHeight }),
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- placed once per open: the anchor or point at that moment decides (a menu, not a tooltip)
-  }, [open])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placed once per open, and again when its pane moves window: the anchor or point at that moment decides (a menu, not a tooltip)
+  }, [open, win])
 
   // Once rendered, place by its real width (the first placement only knew `minWidth`): an
   // `align="end"` popover's right edge meets the anchor's, and either way it stays on screen.
@@ -191,14 +191,14 @@ function useDismiss(
       if (!target) return
       if (pressedInside || panelRef.current?.contains(target)) return
       if (anchor?.contains(target)) return
-      const el = target instanceof Element ? target : target.parentElement
-      if (el?.closest?.('[data-portal-overlay]')) return
+      if (inPortalOverlay(target)) return
       onCloseRef.current()
     }
     function onScroll(e: Event) {
-      if (!anchor || !(e.target instanceof Node)) return
-      if (panelRef.current?.contains(e.target)) return
-      if (e.target.contains(anchor)) onCloseRef.current()
+      const target = e.target as Node | null
+      if (!anchor || !target?.nodeType) return
+      if (panelRef.current?.contains(target)) return
+      if (target.contains(anchor)) onCloseRef.current()
     }
     doc.addEventListener('keydown', onKeyDown)
     doc.addEventListener('mousedown', onPointerDown)

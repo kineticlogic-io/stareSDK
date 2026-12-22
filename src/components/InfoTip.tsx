@@ -142,7 +142,7 @@ function useInteractiveDismiss(interactive: boolean, { at, iconRef, bubbleRef, r
       doc.removeEventListener('pointerdown', onDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- close only touches state setters and refs
-  }, [interactive, at, iconRef, bubbleRef, refocusing])
+  }, [interactive, at, iconRef, bubbleRef, refocusing, doc])
 }
 
 function bubbleStyle(at: { left: number; top: number } | null, width: number, zIndex: number, interactive: boolean): CSSProperties {

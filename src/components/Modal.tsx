@@ -44,24 +44,30 @@ const MIN_W = 320
 const MIN_H = 180
 const VIEWPORT_MARGIN = 16
 
-/** Open modals, oldest first. Escape closes only the topmost, so a modal opened from another
- *  (e.g. Classify over a workspace editor) never takes its parent down with it. */
-const openModals: object[] = []
+/** Open modals, oldest first, each with the document it shows in. Escape closes only that
+ *  document's topmost, so a modal opened from another (e.g. Classify over a workspace editor) never
+ *  takes its parent down with it, and each browser window's Escape closes its own. */
+const openModals: Array<{ token: object; doc: Document }> = []
+
+function topmostIn(doc: Document): object | undefined {
+  return openModals.filter(m => m.doc === doc).at(-1)?.token
+}
 
 /** Escape closes only the topmost open modal. */
 function useTopmostEscape(onClose: () => void) {
   const doc = useHostDocument()
   const [token] = useState(() => ({}))
   useEffect(() => {
-    openModals.push(token)
+    const entry = { token, doc }
+    openModals.push(entry)
     return () => {
-      const i = openModals.lastIndexOf(token)
+      const i = openModals.lastIndexOf(entry)
       if (i >= 0) openModals.splice(i, 1)
     }
-  }, [token])
+  }, [token, doc])
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && openModals[openModals.length - 1] === token) onClose()
+      if (e.key === 'Escape' && topmostIn(doc) === token) onClose()
     }
     doc.addEventListener('keydown', handler)
     return () => doc.removeEventListener('keydown', handler)

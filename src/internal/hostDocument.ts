@@ -17,3 +17,12 @@ export function useHostDocument(): Document {
 export function hostWindow(doc: Document): Window {
   return doc.defaultView ?? window
 }
+
+/** Whether `target` sits in a portaled overlay (a dialog's backdrop, a menu). Checks node type, not
+ *  `instanceof`, because a popped-out window's nodes belong to that window's realm. */
+export function inPortalOverlay(target: EventTarget | null): boolean {
+  const node = target as Node | null
+  if (!node?.nodeType) return false
+  const el = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement
+  return el?.closest('[data-portal-overlay]') != null
+}

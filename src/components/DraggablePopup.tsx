@@ -58,14 +58,14 @@ const MIN_H = 140
 const VIEWPORT_MARGIN = 12
 
 /** Read a persisted resize size for `storageKey`, clamped to sane bounds. */
-function loadPersistedSize(storageKey: string): { w: number; h: number } | null {
+function loadPersistedSize(storageKey: string, win: Window): { w: number; h: number } | null {
   try {
     const raw = localStorage.getItem(`${storageKey}:size`)
     if (!raw) return null
     const parsed = JSON.parse(raw) as { w?: unknown; h?: unknown }
     if (typeof parsed?.w !== 'number' || typeof parsed?.h !== 'number') return null
-    const maxW = typeof window !== 'undefined' ? window.innerWidth - VIEWPORT_MARGIN : parsed.w
-    const maxH = typeof window !== 'undefined' ? window.innerHeight - VIEWPORT_MARGIN : parsed.h
+    const maxW = win.innerWidth - VIEWPORT_MARGIN
+    const maxH = win.innerHeight - VIEWPORT_MARGIN
     return {
       w: Math.min(Math.max(parsed.w, MIN_W), Math.max(MIN_W, maxW)),
       h: Math.min(Math.max(parsed.h, MIN_H), Math.max(MIN_H, maxH)),
@@ -109,7 +109,7 @@ function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
   // Explicit size once the user has resized; null = natural (caller-styled) sizing. Seeded from
   // localStorage so a resize persists across mounts/reloads (keyed off `storageKey`, same as the
   // drag position — a separate `:size` entry).
-  const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey))
+  const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey, win))
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current

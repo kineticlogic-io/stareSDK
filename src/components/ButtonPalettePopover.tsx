@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, Ref, RefObject, SyntheticEvent } from 'react'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
 import { assignRef } from '../internal/assignRef.js'
-import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * ButtonPalettePopover — the flyout a `ButtonPalette` button opens beside its toolbar. Separate
@@ -111,13 +111,15 @@ export interface PaletteBounds {
  * the part of the flyout outside it), with a small margin.
  */
 export function paletteBounds(el: Element): PaletteBounds {
+  const doc = el.ownerDocument
+  const win = hostWindow(doc)
   const b = {
     top: BANNER_HEIGHT_PX + MARGIN,
-    bottom: window.innerHeight - BANNER_HEIGHT_PX - MARGIN,
+    bottom: win.innerHeight - BANNER_HEIGHT_PX - MARGIN,
     left: MARGIN,
-    right: window.innerWidth - MARGIN,
+    right: win.innerWidth - MARGIN,
   }
-  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+  for (let node = el.parentElement; node && node !== doc.body; node = node.parentElement) {
     const cs = getComputedStyle(node)
     if (!/hidden|auto|scroll|clip/.test(`${cs.overflow} ${cs.overflowX} ${cs.overflowY}`)) continue
     const r = node.getBoundingClientRect()
@@ -264,8 +266,7 @@ function useDismiss(open: boolean, onClose: () => void, wrapRef: DivRef, closeOn
       if (!closeOnOutsideClick) return
       const target = e.target as Node | null
       if (!target || pressedInside || wrapRef.current?.contains(target)) return
-      const el = target instanceof Element ? target : target.parentElement
-      if (el?.closest?.('[data-portal-overlay]')) return
+      if (inPortalOverlay(target)) return
       onCloseRef.current()
     }
     doc.addEventListener('keydown', onKeyDown)

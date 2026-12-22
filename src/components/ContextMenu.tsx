@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
-import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
 
 /**
  * ContextMenu — the shared presentational shell for right-click menus.
@@ -49,7 +49,7 @@ type MenuRef = RefObject<HTMLDivElement | null>
 function useMenuFocus(ref: MenuRef) {
   const doc = useHostDocument()
   useEffect(() => {
-    const opener = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
+    const opener = doc.activeElement as HTMLElement | null
     const menu = ref.current
     enabledItems(menu)[0]?.focus()
     return () => {
@@ -73,10 +73,8 @@ function useMenuDismiss(ref: MenuRef, onClose: () => void) {
     function onMouseDown(e: MouseEvent) {
       if (ref.current && ref.current.contains(e.target as Node)) return
       // A click inside the menu can open a portaled overlay (a Modal confirm dialog) whose
-      // backdrop covers the viewport; a mousedown on that overlay is not outside the menu. The
-      // target may be a text node, so resolve to the nearest Element before calling closest().
-      const targetEl = e.target instanceof Element ? e.target : (e.target as Node | null)?.parentElement ?? null
-      if (targetEl?.closest?.('[data-portal-overlay]')) return
+      // backdrop covers the viewport; a mousedown on that overlay is not outside the menu.
+      if (inPortalOverlay(e.target)) return
       onClose()
     }
     doc.addEventListener('keydown', onKeyDown)
@@ -92,7 +90,7 @@ function useMenuDismiss(ref: MenuRef, onClose: () => void) {
 function onMenuKeyDown(e: ReactKeyboardEvent<HTMLDivElement>, menu: HTMLElement | null) {
   const items = enabledItems(menu)
   if (items.length === 0) return
-  const at = items.indexOf(document.activeElement as HTMLElement)
+  const at = items.indexOf(menu?.ownerDocument.activeElement as HTMLElement)
   let next: HTMLElement | undefined
   if (e.key === 'ArrowDown') next = items[(at + 1) % items.length]
   else if (e.key === 'ArrowUp') next = items[(at - 1 + items.length) % items.length]

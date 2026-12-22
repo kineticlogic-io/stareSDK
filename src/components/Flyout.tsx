@@ -19,7 +19,7 @@ import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, Ref
 import { createPortal } from 'react-dom'
 import { TbBookmark, TbBookmarkFilled } from 'react-icons/tb'
 import { SEARCH_DEBOUNCE_MS } from './TypeaheadPicker.js'
-import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
 
 /** A single row in a `Flyout`. Data-only — `Flyout` owns all rendering. */
 export interface FlyoutItem {
@@ -138,8 +138,7 @@ function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLEle
       if (panelRef.current?.contains(target)) return
       if (anchorRef.current?.contains(target)) return
       // An overlay this flyout opened (a confirm dialog) is not outside it.
-      const targetEl = target instanceof Element ? target : (target as Node | null)?.parentElement ?? null
-      if (targetEl?.closest?.('[data-portal-overlay]')) return
+      if (inPortalOverlay(target)) return
       onClose()
     }
     doc.addEventListener('keydown', onKeyDown)

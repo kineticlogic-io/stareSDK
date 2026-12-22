@@ -5,25 +5,30 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { HostDocumentContext } from './hostDocument.js'
 import { Popover } from '../components/Popover.js'
 import { Modal } from '../components/Modal.js'
+import { ContextMenu, ContextMenuItem } from '../components/ContextMenu.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const cleanups: Array<() => void> = []
 afterEach(() => {
-  cleanups.splice(0).forEach((f) => f())
+  cleanups.splice(0).reverse().forEach((f) => f())
 })
 
-function mount(ui: React.ReactNode) {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
+/** Render `ui` into `host`, as a pane's tree sits in the document of the window it is in. */
+function mount(ui: React.ReactNode, host: Document = document) {
+  const container = host.createElement('div')
+  host.body.appendChild(container)
   const root = createRoot(container)
   act(() => root.render(ui))
   cleanups.push(() => { act(() => root.unmount()); container.remove() })
 }
 
-/** A second document, as a popped-out window's would be. */
+/** A second window's document, in its own realm, as a popped-out window's is. */
 function foreignDocument(): Document {
-  return document.implementation.createHTMLDocument('popout')
+  const frame = document.createElement('iframe')
+  document.body.appendChild(frame)
+  cleanups.push(() => frame.remove())
+  return frame.contentDocument!
 }
 
 function AnchoredPopover({ onClose }: { onClose: () => void }) {
@@ -44,7 +49,7 @@ describe('overlays in a host document', () => {
   it('portals a popover into the host document and closes on its Escape', () => {
     const doc = foreignDocument()
     const onClose = vi.fn()
-    mount(<HostDocumentContext.Provider value={doc}><AnchoredPopover onClose={onClose} /></HostDocumentContext.Provider>)
+    mount(<HostDocumentContext.Provider value={doc}><AnchoredPopover onClose={onClose} /></HostDocumentContext.Provider>, doc)
     expect(doc.body.textContent).toContain('Popover body')
     expect(document.body.textContent).not.toContain('Popover body')
     pressEscape(document)
@@ -55,9 +60,39 @@ describe('overlays in a host document', () => {
 
   it('portals a dialog into the host document', () => {
     const doc = foreignDocument()
-    mount(<HostDocumentContext.Provider value={doc}><Modal title="Details" onClose={() => {}}>Dialog body</Modal></HostDocumentContext.Provider>)
+    mount(<HostDocumentContext.Provider value={doc}><Modal title="Details" onClose={() => {}}>Dialog body</Modal></HostDocumentContext.Provider>, doc)
     expect(doc.body.textContent).toContain('Dialog body')
     expect(document.body.textContent).not.toContain('Dialog body')
+  })
+
+  it('moves through a menu with the arrow keys in the host document', () => {
+    const doc = foreignDocument()
+    mount(
+      <HostDocumentContext.Provider value={doc}>
+        <ContextMenu x={10} y={10} onClose={() => {}} ariaLabel="Actions">
+          <ContextMenuItem onClick={() => {}}>First</ContextMenuItem>
+          <ContextMenuItem onClick={() => {}}>Second</ContextMenuItem>
+          <ContextMenuItem onClick={() => {}}>Third</ContextMenuItem>
+        </ContextMenu>
+      </HostDocumentContext.Provider>,
+      doc,
+    )
+    expect(doc.activeElement?.textContent).toBe('First')
+    const arrowDown = () => act(() => { doc.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })) })
+    arrowDown()
+    arrowDown()
+    expect(doc.activeElement?.textContent).toBe('Third')
+  })
+
+  it('closes the topmost dialog of the window that pressed Escape', () => {
+    const doc = foreignDocument()
+    const closePopout = vi.fn()
+    const closeMain = vi.fn()
+    mount(<HostDocumentContext.Provider value={doc}><Modal title="Pop-out" onClose={closePopout}>A</Modal></HostDocumentContext.Provider>, doc)
+    mount(<Modal title="Main" onClose={closeMain}>B</Modal>)
+    pressEscape(doc)
+    expect(closePopout).toHaveBeenCalledTimes(1)
+    expect(closeMain).not.toHaveBeenCalled()
   })
 
   it('uses the page document with no provider', () => {
