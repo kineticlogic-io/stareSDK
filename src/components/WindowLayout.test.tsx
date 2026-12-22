@@ -156,6 +156,9 @@ describe('pop-out', () => {
     })
     expect(seen['log']?.poppedOut).toBe(true)
     expect(popout.document.body.textContent?.match(/SECRET/g)).toHaveLength(2)
+    expect(popout.document.documentElement.classList.contains('ui-windows-popout--marked')).toBe(true)
+    act(() => root?.unmount())
+    root = null
     frame.remove()
   })
 
