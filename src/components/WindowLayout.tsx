@@ -47,6 +47,9 @@ export interface WindowKind {
   role: 'map' | 'pane'
   /** The window's size in px along the split it opens into; without it the split is even. */
   initialSize?: number
+  /** Asked when the window's tab close is clicked; `false` keeps the window where it is (an unsaved
+   *  edit's prompt, a pane the app holds open). Without it the tab always closes. */
+  onCloseRequest?: (windowId: string) => boolean
   render: (ctx: WindowContentContext) => ReactNode
 }
 
@@ -146,13 +149,14 @@ function WindowContent({ api }: IDockviewPanelProps) {
 function WindowTab({ api }: IDockviewPanelHeaderProps) {
   const { kinds, mainWindowId, labels } = useLayoutContext()
   const closable = api.id !== mainWindowId
+  const close = () => { if (kinds.get(kindOf(api.id))?.onCloseRequest?.(api.id) !== false) api.close() }
   return (
     <div className="ui-windows__tab">
       <span className="ui-windows__tab-icon">{kinds.get(kindOf(api.id))?.icon}</span>
       <span className="ui-windows__tab-title">{api.title}</span>
       {closable && (
         <span onPointerDown={e => e.stopPropagation()}>
-          <Button size="xs" variant="ghost" icon={<TbX />} aria-label={labels.close} title={labels.close} onClick={() => api.close()} />
+          <Button size="xs" variant="ghost" icon={<TbX />} aria-label={labels.close} title={labels.close} onClick={close} />
         </span>
       )}
     </div>
