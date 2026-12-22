@@ -7,6 +7,7 @@ import { TbAnchor, TbPlane } from 'react-icons/tb'
 import { dragMapSymbolLayer } from './MapSymbolCanvas.js'
 import { MapSymbolEditor, type MapSymbolEditorProps } from './MapSymbolEditor.js'
 import { MapSymbolFavorites } from './MapSymbolFavorites.js'
+import { MapSymbolIconPicker } from './MapSymbolIconPicker.js'
 import { MapSymbolPreview } from './MapSymbolPreview.js'
 import {
   copyMapSymbolLayer, mapSymbolLayerLabel, mapSymbolLayerTransform, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol,
@@ -215,5 +216,28 @@ describe('MapSymbolFavorites', () => {
   ])('says why the grid is empty: %o', (over, text) => {
     render(over)
     expect(byLabel('Favorite symbols').textContent).toContain(text)
+  })
+})
+
+describe('MapSymbolIconPicker', () => {
+  const render = (value: string | null) => {
+    const onChange = vi.fn()
+    act(() => root.render(<MapSymbolIconPicker value={value} icons={ICONS} onChange={onChange} ariaLabel="Arrival" noneLabel="Symbol's own icon" />))
+    return onChange
+  }
+
+  it('names what it shows, hands over the icon picked and closes', () => {
+    const onChange = render(null)
+    click(byLabel("Arrival: Symbol's own icon"))
+    click(byLabel('Plane'))
+    expect(onChange).toHaveBeenCalledWith('plane')
+    expect(byLabel('Choose an icon')).toBeNull()
+  })
+
+  it('goes back to no icon', () => {
+    const onChange = render('anchor')
+    click(byLabel('Arrival: Anchor'))
+    click(button("Symbol's own icon"))
+    expect(onChange).toHaveBeenCalledWith(null)
   })
 })

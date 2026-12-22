@@ -18,7 +18,8 @@ function matches(icons: readonly MapSymbolIcon[], query: string): Map<string, Ma
   return groups
 }
 
-function IconList({ value, icons, onPick }: { value: string; icons: readonly MapSymbolIcon[]; onPick: (name: string) => void }) {
+/** The catalog under a search box, the chosen icon marked. */
+export function MapSymbolIconList({ value, icons, onPick }: { value: string | null; icons: readonly MapSymbolIcon[]; onPick: (name: string) => void }) {
   const [query, setQuery] = useState('')
   const groups = [...matches(icons, query)]
   return (
@@ -53,7 +54,7 @@ export function MapSymbolIconField({ value, icons, onPick }: { value: string; ic
         <TbChevronDown size={14} aria-hidden />
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchorRef={ref} ariaLabel="Choose an icon" minWidth={300} maxWidth={300} estimatedHeight={330}>
-        <IconList value={value} icons={icons} onPick={name => { onPick(name); setOpen(false) }} />
+        <MapSymbolIconList value={value} icons={icons} onPick={name => { onPick(name); setOpen(false) }} />
       </Popover>
     </>
   )

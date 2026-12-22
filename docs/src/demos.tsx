@@ -13,7 +13,7 @@ import {
   AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
   ChatColorPicker, ChatLog, Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, FontPicker, HomeButton, InfoTip,
-  Input, ItemCard, ItemClassificationBar, Label, MapSymbolEditor, MapSymbolFavorites, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
+  Input, ItemCard, ItemClassificationBar, Label, MapSymbolEditor, MapSymbolFavorites, MapSymbolIconPicker, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
   Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
   SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Toolbar, ToolbarButton, ToolbarChip, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
@@ -532,6 +532,20 @@ function MapSymbolFavoritesDemo() {
       <div style={{ width: 232 }}>
         <MapSymbolFavorites favorites={[{ id: 'port', layers: PORT }, { id: 'vessel', layers: VESSEL }]} icons={SYMBOL_ICONS} color={SYMBOL_COLOR} current={symbol} onPick={setSymbol} />
       </div>
+    </div>
+  )
+}
+
+function MapSymbolIconPickerDemo() {
+  const [icons, setIcons] = useState<Record<string, string | null>>({ Arrival: SYMBOL_ICONS[0].name, Departure: null })
+  return (
+    <div style={{ width: 232 }}>
+      {Object.entries(icons).map(([value, icon]) => (
+        <div key={value} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <MapSymbolIconPicker value={icon} icons={SYMBOL_ICONS} ariaLabel={value} noneLabel="Symbol's own icon" onChange={next => setIcons(i => ({ ...i, [value]: next }))} />
+          {value}
+        </div>
+      ))}
     </div>
   )
 }
@@ -1920,6 +1934,7 @@ export const DEMOS: Record<string, ComponentType> = {
   mapsymboleditor: MapSymbolEditorDemo,
   mapsymbolpreview: MapSymbolPreviewDemo,
   mapsymbolfavorites: MapSymbolFavoritesDemo,
+  mapsymboliconpicker: MapSymbolIconPickerDemo,
   ramppicker: RampPickerDemo,
   filedropzone: FileDropZoneDemo,
   typeahead: TypeaheadDemo,
