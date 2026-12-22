@@ -26,8 +26,6 @@ export interface WindowLayoutApi {
   windowIds: (kindId: string) => string[]
   /** Whether the window sits in a pop-out window. */
   isPoppedOut: (windowId: string) => boolean
-  /** Renames an open window's tab (an instance whose subject was renamed). */
-  setTitle: (windowId: string, title: string) => void
   mapCount: () => number
   /** Moves the pane window's group to a new browser window. */
   popOut: (windowId: string) => void
@@ -79,12 +77,13 @@ function positionFor(d: ApiDeps, at: WindowPlacement | undefined) {
   return 'stackWith' in at ? { referencePanel: ref, direction: 'within' as const } : { referencePanel: ref, direction: DIRECTION[at.side] }
 }
 
-/** The id and tab title of this kind's window, or null when a new one may not open (no instance
- *  for a kind with `instances`, or the map limit). A map always opens a new window. */
+/** The id and tab title of this kind's window, or null when a new one may not open (the map
+ *  limit, or no instance for a kind with `instances`). A map without instances always opens a new
+ *  window. */
 function newWindow(d: ApiDeps, kind: WindowKind, instance: WindowInstance | undefined): { id: string; title: string } | null {
+  if (kind.role === 'map' && countMaps(d) >= d.current().maxMaps) return null
   if (kind.instances) return instance ? { id: `${kind.id}:${instance.key}`, title: instance.title } : null
   if (kind.role === 'pane') return { id: kind.id, title: kind.title }
-  if (countMaps(d) >= d.current().maxMaps) return null
   const n = nextNumber(d.raw.panels.filter(p => kindOf(p.id) === kind.id).map(p => p.id))
   return { id: `${kind.id}:${n}`, title: `${kind.title} ${n}` }
 }
@@ -137,10 +136,6 @@ export function makeWindowApi(d: ApiDeps): WindowLayoutApi {
     isOpen: kindId => d.raw.panels.some(p => kindOf(p.id) === kindId),
     windowIds: kindId => d.raw.panels.filter(p => kindOf(p.id) === kindId).map(p => p.id),
     isPoppedOut: id => d.raw.getPanel(id)?.group.api.location.type === 'popout',
-    setTitle: (id, title) => {
-      const panel = d.raw.getPanel(id)
-      if (panel && panel.title !== title) panel.api.setTitle(title)
-    },
     mapCount: () => countMaps(d),
     popOut: id => {
       const group = d.raw.getPanel(id)?.group

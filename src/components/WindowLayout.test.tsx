@@ -80,10 +80,24 @@ describe('opening windows', () => {
     expect(seen['table:ports'].visible).toBe(false)
     expect(api.windowIds('table').sort()).toEqual(['table:ports', 'table:roads'])
     expect(api.isPoppedOut('table:roads')).toBe(false)
-    act(() => api.setTitle('table:roads', 'Main roads'))
-    expect(container.textContent).toContain('Main roads')
     act(() => api.close('table:roads'))
     expect(api.windowIds('table')).toEqual(['table:ports'])
+  })
+
+  it('keeps a map kind with instances within the map limit', () => {
+    const { api } = mount({ kinds: [...KINDS.filter(k => k.id !== 'map'), { ...KINDS[0], instances: true }], defaultLayout: a => { a.open('map', undefined, { key: '1', title: 'Map 1' }) } })
+    act(() => { expect(api.open('map', undefined, { key: '2', title: 'Map 2' })).toBe(false) })
+    expect(api.mapCount()).toBe(1)
+  })
+
+  it("titles a tab from its kind's titleOf, so a renamed subject renames it", () => {
+    let name = 'Roads'
+    const kinds = KINDS.map(k => (k.id === 'table' ? { ...k, titleOf: () => name } : k))
+    const { api, props } = mount({ kinds })
+    act(() => { api.open('table', { stackWith: 'log' }, { key: 'roads', title: 'Roads' }) })
+    name = 'Main roads'
+    act(() => root?.render(<WindowLayout {...props} kinds={[...kinds]} />))
+    expect(container.textContent).toContain('Main roads')
   })
 
   it('opens a window along an edge of the whole layout', () => {

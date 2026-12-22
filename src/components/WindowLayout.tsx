@@ -48,6 +48,9 @@ export interface WindowKind {
   /** A pane kind with one window per thing it shows (a table per layer): `open` takes a
    *  `WindowInstance`, and the window's id is `<id>:<key>`. Without it a pane has one window. */
   instances?: boolean
+  /** The tab title of one of its windows, read on each render, so a renamed subject renames the
+   *  tab. Without it the title is the one the window opened with. */
+  titleOf?: (windowId: string) => string
   /** The window's size in px along the split it opens into; without it the split is even. */
   initialSize?: number
   /** Asked when the window's tab close is clicked; `false` keeps the window where it is (an unsaved
@@ -149,19 +152,9 @@ function WindowContent({ api }: IDockviewPanelProps) {
   )
 }
 
-/** The tab's title, kept current as `setTitle` changes it. */
-function useTitle(api: IDockviewPanelHeaderProps['api']): string | undefined {
-  const [title, setTitle] = useState(api.title)
-  useEffect(() => {
-    const changed = api.onDidTitleChange(e => setTitle(e.title))
-    return () => changed.dispose()
-  }, [api])
-  return title
-}
-
 function WindowTab({ api }: IDockviewPanelHeaderProps) {
   const { kinds, mainWindowId, labels } = useLayoutContext()
-  const title = useTitle(api)
+  const title = kinds.get(kindOf(api.id))?.titleOf?.(api.id) ?? api.title
   const closable = api.id !== mainWindowId
   const close = () => { if (kinds.get(kindOf(api.id))?.onCloseRequest?.(api.id) !== false) api.close() }
   return (
