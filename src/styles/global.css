@@ -1820,3 +1820,5 @@ html::after {
 .ui-windows__tab-title { white-space: nowrap; }
 .ui-windows__actions { display: flex; align-items: center; height: 100%; padding: 0 4px; }
 .ui-windows__content { position: relative; height: 100%; overflow: hidden; }
+/* A popped-out window with a marking: room for ClassificationBanner's two bars (BANNER_HEIGHT_PX), which the transform holds to this box. */
+.ui-windows__content--marked { box-sizing: border-box; padding: 19px 0; transform: translateZ(0); --banner-height: 19px; }

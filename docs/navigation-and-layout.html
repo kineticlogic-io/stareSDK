@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-B0ZF4f2a.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-oD2aG4vl.css">
+  <script type="module" crossorigin src="./assets/main-slJsCsNL.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BpPIVSra.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.68</span>
+  <span class="guide-version">v0.2.69</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -97,11 +97,11 @@
 <ul class="notes">
   <li>Import it from <code>@kineticlogic/staresdk/windows</code> (optional peer <code>dockview-react</code>) and import <code>dockview-react/dist/styles/dockview.css</code> once.</li>
   <li>Drag a tab onto a window's edge to tile it, or onto a tab strip to stack it. With <code>hideMainHeader</code> the main window has no tab strip and windows only tile around it.</li>
-  <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out. Popovers, menus, dialogs and tooltips opened inside a popped-out window appear in that window and close on its Escape and outside presses (since 0.2.68).</li>
+  <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out. Popovers, menus, dialogs and tooltips opened inside a popped-out window appear in that window and close on its Escape and outside presses (since 0.2.68). With <code>marking</code>, a popped-out window carries the classification banner at the top and bottom of its content, since the page's own banner stays on the main window (since 0.2.69).</li>
   <li>Each window's <code>render</code> receives <code>visible</code>: a map behind another tab drops its layers instead of remounting.</li>
   <li>The app persists the layout: <code>onLayoutChange</code> reports it and <code>saved</code> restores it. A popped-out window restores docked.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kinds</code> <span class="required">required</span></td><td><code>readonly WindowKind[]</code></td><td></td></tr><tr><td><code>mainWindowId</code> <span class="required">required</span></td><td><code>string</code></td><td>The window that is always present: it never closes or pops out. Read when the layout is built.</td></tr><tr><td><code>hideMainHeader</code></td><td><code>boolean</code></td><td>No tab strip on the main window; other windows tile around it and never stack onto it. Read when the layout is built.</td></tr><tr><td><code>saved</code> <span class="required">required</span></td><td><code>SavedWindowLayout | null</code></td><td>The layout to restore, or null to build <code>defaultLayout</code>.</td></tr><tr><td><code>defaultLayout</code> <span class="required">required</span></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr><tr><td><code>onLayoutChange</code> <span class="required">required</span></td><td><code>(layout: SavedWindowLayout) =&gt; void</code></td><td></td></tr><tr><td><code>maxMaps</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>popoutUrl</code> <span class="required">required</span></td><td><code>string</code></td><td>A same-origin blank page the app serves for pop-out windows. Under a strict policy it carries its own nonce in <code>&lt;meta property=&quot;csp-nonce&quot;&gt;</code>, and that nonce styles the copied sheets.</td></tr><tr><td><code>labels</code> <span class="required">required</span></td><td><code>WindowLayoutLabels</code></td><td></td></tr><tr><td><code>onPopoutBlocked</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td>The browser refused to open the pop-out window.</td></tr><tr><td><code>onReady</code></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kinds</code> <span class="required">required</span></td><td><code>readonly WindowKind[]</code></td><td></td></tr><tr><td><code>mainWindowId</code> <span class="required">required</span></td><td><code>string</code></td><td>The window that is always present: it never closes or pops out. Read when the layout is built.</td></tr><tr><td><code>hideMainHeader</code></td><td><code>boolean</code></td><td>No tab strip on the main window; other windows tile around it and never stack onto it. Read when the layout is built.</td></tr><tr><td><code>saved</code> <span class="required">required</span></td><td><code>SavedWindowLayout | null</code></td><td>The layout to restore, or null to build <code>defaultLayout</code>.</td></tr><tr><td><code>defaultLayout</code> <span class="required">required</span></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr><tr><td><code>onLayoutChange</code> <span class="required">required</span></td><td><code>(layout: SavedWindowLayout) =&gt; void</code></td><td></td></tr><tr><td><code>maxMaps</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>popoutUrl</code> <span class="required">required</span></td><td><code>string</code></td><td>A same-origin blank page the app serves for pop-out windows. Under a strict policy it carries its own nonce in <code>&lt;meta property=&quot;csp-nonce&quot;&gt;</code>, and that nonce styles the copied sheets.</td></tr><tr><td><code>labels</code> <span class="required">required</span></td><td><code>WindowLayoutLabels</code></td><td></td></tr><tr><td><code>marking</code></td><td><code>ClassificationBannerProps</code></td><td>The classification marking a popped-out window carries at the top and bottom of its content, since the page's own banner stays on the main window.</td></tr><tr><td><code>onPopoutBlocked</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td>The browser refused to open the pop-out window.</td></tr><tr><td><code>onReady</code></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -158,7 +158,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.68 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.69 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
