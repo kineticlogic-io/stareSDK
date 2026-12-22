@@ -23,8 +23,16 @@ export interface MapSymbolPreviewProps {
   'aria-label'?: string
 }
 
-/** How much of the tile the symbol's own size takes, leaving room for layers that reach past it. */
+/** How much of the tile the symbol's own size takes. */
 const FILL = 0.68
+/** How far from the tile's centre a layer may reach, as a share of the tile. */
+const REACH = 0.47
+
+/** The symbol's size on a tile: smaller when a layer reaches past the tile's edge at some heading. */
+function sizeOnTile(layers: readonly MapSymbolLayer[], tile: number): number {
+  const reach = Math.max(0, ...layers.filter(l => !l.hidden).map(l => Math.hypot(l.x, l.y) / 100 + l.size / 200))
+  return tile * Math.min(FILL, reach > 0 ? REACH / reach : FILL)
+}
 
 export function MapSymbolPreview({ layers, icons, color, size = 48, heading, background = true, 'aria-label': ariaLabel }: MapSymbolPreviewProps) {
   return (
@@ -37,7 +45,7 @@ export function MapSymbolPreview({ layers, icons, color, size = 48, heading, bac
       aria-hidden={ariaLabel ? undefined : true}
       style={{ display: 'block', flexShrink: 0, borderRadius: 4, background: background ? MAP_SURFACE : undefined }}
     >
-      <MapSymbolMarks layers={layers} icons={icons} color={color} heading={heading} px={size * (background ? FILL : 1)} />
+      <MapSymbolMarks layers={layers} icons={icons} color={color} heading={heading} px={background ? sizeOnTile(layers, size) : size} />
     </svg>
   )
 }

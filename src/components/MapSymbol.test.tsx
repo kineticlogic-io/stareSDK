@@ -78,6 +78,16 @@ describe('MapSymbolPreview', () => {
     expect(layers[0].querySelector('path')!.getAttribute('fill')).toBe(COLOR)
     expect(layers[1].querySelector('svg')).not.toBeNull()
   })
+
+  it('draws a symbol smaller when a layer reaches past the tile', () => {
+    const drawn = (y: number) => {
+      act(() => root.render(<MapSymbolPreview layers={[{ ...shape, size: 50, x: 0, y }]} icons={ICONS} color={COLOR} size={100} aria-label="Port" />))
+      return byLabel('Port').querySelector(':scope > g')!.getAttribute('transform')
+    }
+    expect(drawn(0)).toBe('translate(0 0) rotate(0)')
+    // 66% up plus half of 50% is 0.91 of the symbol, which the tile's 47 px reach holds at 51.6 px.
+    expect(parseFloat(/translate\(0 (-[\d.]+)\)/.exec(drawn(66)!)![1])).toBeCloseTo(-0.66 * (47 / 0.91), 3)
+  })
 })
 
 describe('dragging on the canvas', () => {
