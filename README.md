@@ -185,7 +185,8 @@ and token rules:
   viewport, stays clear of the classification banners, closes on Escape / outside press / anchor scroll;
   since 0.2.13 `maxHeight` caps its height; since 0.2.14 it is placed by its rendered width (kept on
   screen; `align="end"` lines up with the anchor's right edge) and a press inside anything its
-  children portal (e.g. a colour picker) does not close it.
+  children portal (e.g. a colour picker) does not close it. Since 0.2.73 `Popover`, `Flyout` and
+  `ColorPicker` opened inside a `Modal` stack above it, and Escape closes only them.
 - `Button` `floating` (0.2.61) — for a button over scrolling content or a map: a transparent
   variant gets a solid glass fill and border, every variant the standard shadow; hover turns the
   border to the accent, a press nudges it down, keyboard focus draws the accent ring.
@@ -290,6 +291,14 @@ and token rules:
   list of colour ramps, each with its full published stops (ColorBrewer, matplotlib, Cividis,
   Turbo, and a Heat gradient); every picker lists every ramp, grouped Sequential / Diverging /
   Qualitative, and previews exactly the stops the map draws. Exported in 0.2.43 (OpenStare #463); Cividis's stops corrected to matplotlib's table in 0.2.44.
+- `MapSymbolEditor` (0.2.73) — the dialog that edits a layered map symbol: shape and icon layers, top
+  first, each with a colour (its own or the layer style's), opacity, size, position and rotation,
+  and optionally turning with the feature's heading. The canvas moves, resizes and turns the
+  selected layer; the app passes the icon catalog. `onSaveFavorite` adds a star to the title bar.
+  `MapSymbolFavorites` is the button and grid that pick a saved symbol, and `MapSymbolPreview` draws
+  one symbol at a size. `MapSymbolLayer`, `MAP_SYMBOL_SHAPES` (SVG paths) and
+  `mapSymbolLayerTransform` let a map renderer draw exactly what the editor shows.
+- `FontPicker` (0.2.73) — a font list that shows each name in its own font.
 
 - `ChatLog` — since 0.2.64, a shared append-only message log, IRC style: `[HH:MM:SSZ] <CALLSIGN>
   text`, the callsign in the author's `ChatLogColor` with their name on hover, notification lines

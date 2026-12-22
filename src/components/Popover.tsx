@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
 import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
+import { usePanelEscape, usePanelZIndex } from '../internal/panelLayer.js'
 
 /**
  * Popover — an anchored floating panel: kebab menus, picker dropdowns, small option panels.
@@ -27,8 +28,8 @@ import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDo
  *   `align="end"` popover's right edge meets the anchor's.
  * - **Focus** moves to the first focusable element inside when it opens (`autoFocus`) and returns
  *   to the anchor when it closes, if focus was inside it.
- * - Layering: `zIndex` 4500 by default — above in-page controls, below the stareSDK `Modal`
- *   (5000) and far below the classification banner (9999).
+ * - Layering: 4500 — above in-page controls, below the stareSDK `Modal` (5000) — or above the
+ *   `Modal` its anchor is in; always below the classification banner (9999). `zIndex` overrides it.
  */
 export interface PopoverProps {
   /** Whether the popover is shown. */
@@ -60,7 +61,7 @@ export interface PopoverProps {
   closeOnScroll?: boolean
   /** Move focus into the popover when it opens. Default true. */
   autoFocus?: boolean
-  /** Default 4500 (above in-page controls, below Modal). */
+  /** Default 4500 (above in-page controls, below Modal), or above the Modal the anchor is in. */
   zIndex?: number
   /** Extra panel style (merged last — padding, width…). */
   style?: CSSProperties
@@ -170,6 +171,7 @@ function useDismiss(
 ) {
   const doc = useHostDocument()
   const pressInsideRef = useRef(false)
+  usePanelEscape(open, onClose)
   // The latest onClose, so the listeners stay attached for the whole open period.
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -178,12 +180,6 @@ function useDismiss(
   useEffect(() => {
     if (!open) return
     const anchor = anchorRef?.current ?? null
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        onCloseRef.current()
-      }
-    }
     function onPointerDown(e: PointerEvent | MouseEvent) {
       const pressedInside = pressInsideRef.current
       pressInsideRef.current = false
@@ -200,11 +196,9 @@ function useDismiss(
       if (panelRef.current?.contains(target)) return
       if (target.contains(anchor)) onCloseRef.current()
     }
-    doc.addEventListener('keydown', onKeyDown)
     doc.addEventListener('mousedown', onPointerDown)
     if (closeOnScroll) doc.addEventListener('scroll', onScroll, true)
     return () => {
-      doc.removeEventListener('keydown', onKeyDown)
       doc.removeEventListener('mousedown', onPointerDown)
       doc.removeEventListener('scroll', onScroll, true)
     }
@@ -249,12 +243,13 @@ export function Popover({
   estimatedHeight = 240,
   closeOnScroll = true,
   autoFocus = true,
-  zIndex = 4500,
+  zIndex,
   style,
   className,
   children,
 }: PopoverProps) {
   const doc = useHostDocument()
+  const layer = usePanelZIndex(4500)
   const panelRef = useRef<HTMLDivElement>(null)
   // The anchor's rect when it opened — the measured-width pass lines `align="end"` up with it.
   const anchorRectRef = useRef<{ left: number; right: number } | null>(null)
@@ -282,7 +277,7 @@ export function Popover({
         maxHeight: maxHeight != null ? Math.min(maxHeight, placement.maxHeight) : placement.maxHeight,
         overflowY: 'auto',
         overflowX: 'hidden',
-        zIndex,
+        zIndex: zIndex ?? layer,
         minWidth,
         maxWidth,
         background: 'var(--color-glass-bg)',

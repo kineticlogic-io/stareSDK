@@ -11,8 +11,8 @@
  *   Disabled items are skipped, dimmed, and carry their reason as `title` and `aria-label`.
  * - `footer` always renders, including when the filter matches nothing.
  * - Focus returns to the trigger when it closes.
- * - Sits at the in-page-control layer of `ContextMenu` (4900): below `Modal` (5000) and the
- *   classification banner (9999).
+ * - Sits at the in-page-control layer of `ContextMenu` (4900), or above the `Modal` its trigger is
+ *   in; always below the classification banner (9999).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
@@ -20,6 +20,7 @@ import { createPortal } from 'react-dom'
 import { TbBookmark, TbBookmarkFilled } from 'react-icons/tb'
 import { SEARCH_DEBOUNCE_MS } from './TypeaheadPicker.js'
 import { hostWindow, inPortalOverlay, useHostDocument } from '../internal/hostDocument.js'
+import { usePanelEscape, usePanelZIndex } from '../internal/panelLayer.js'
 
 /** A single row in a `Flyout`. Data-only — `Flyout` owns all rendering. */
 export interface FlyoutItem {
@@ -165,11 +166,9 @@ function panelPosition(anchor: DOMRect | undefined, side: 'right' | 'below', wid
 /** Escape and a press outside the panel and its trigger close it. */
 function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLElement>, panelRef: ElRef<HTMLDivElement>) {
   const doc = useHostDocument()
+  usePanelEscape(open, onClose)
   useEffect(() => {
     if (!open) return undefined
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
     function onMouseDown(e: MouseEvent) {
       const target = e.target as Node
       if (panelRef.current?.contains(target)) return
@@ -178,10 +177,8 @@ function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLEle
       if (inPortalOverlay(target)) return
       onClose()
     }
-    doc.addEventListener('keydown', onKeyDown)
     doc.addEventListener('mousedown', onMouseDown)
     return () => {
-      doc.removeEventListener('keydown', onKeyDown)
       doc.removeEventListener('mousedown', onMouseDown)
     }
   }, [open, onClose, anchorRef, panelRef, doc])
@@ -191,7 +188,6 @@ function useDismiss(open: boolean, onClose: () => void, anchorRef: ElRef<HTMLEle
 function useActiveItem(
   { ordered, enabledIds, activeId, setActiveId }: Pick<ReturnType<typeof useFilter>, 'ordered' | 'enabledIds' | 'activeId' | 'setActiveId'>,
   onSelect: (id: string) => void,
-  onClose: () => void,
 ) {
   const moveActive = useCallback((dir: 1 | -1) => {
     if (enabledIds.length === 0) {
@@ -220,11 +216,8 @@ function useActiveItem(
     } else if (e.key === 'Enter') {
       e.preventDefault()
       commitActive()
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      onClose()
     }
-  }, [moveActive, commitActive, onClose])
+  }, [moveActive, commitActive])
   return handleKeyDown
 }
 
@@ -282,6 +275,7 @@ export function Flyout({
 }: FlyoutProps) {
   const doc = useHostDocument()
   const win = hostWindow(doc)
+  const layer = usePanelZIndex(4900)
   const panelRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const panelIdRef = useRef<string>('')
@@ -292,7 +286,7 @@ export function Flyout({
 
   const filter = useFilter(open, items, filterable, anchorRef, panelRef, inputRef)
   useDismiss(open, onClose, anchorRef, panelRef)
-  const handleKeyDown = useActiveItem(filter, onSelect, onClose)
+  const handleKeyDown = useActiveItem(filter, onSelect)
   const { favourites, rest, activeId, setActiveId } = filter
 
   if (!open) return null
@@ -323,7 +317,7 @@ export function Flyout({
         position: 'fixed',
         left,
         top,
-        zIndex: 4900,
+        zIndex: layer,
         width,
         maxHeight: estimatedHeight,
         display: 'flex',
