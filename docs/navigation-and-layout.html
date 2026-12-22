@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-Co-DeMcp.js"></script>
+  <script type="module" crossorigin src="./assets/main-SO4tw9Ij.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.69</span>
+  <span class="guide-version">v0.2.70</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#toolbar">Toolbar</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -54,6 +54,18 @@
   <li>Optional <code>leading</code>, <code>center</code> and <code>actions</code> slots take the home button, clocks, assistant and user chip.</li>
 </ul>
 <details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td>Page or app title; rendered uppercase in the accent colour and truncated before anything else.</td></tr><tr><td><code>appName</code></td><td><code>string</code></td><td>App name used in <code>document.title</code>.</td></tr><tr><td><code>leading</code></td><td><code>ReactNode</code></td><td>Before the title (e.g. a home button).</td></tr><tr><td><code>children</code></td><td><code>ReactNode</code></td><td>After the title, left-aligned (status badges, a site code).</td></tr><tr><td><code>center</code></td><td><code>ReactNode</code></td><td>Centre track (e.g. clock badges).</td></tr><tr><td><code>actions</code></td><td><code>ReactNode</code></td><td>Right-aligned controls (e.g. an assistant button and user chip). Never truncated.</td></tr><tr><td><code>portalTarget</code></td><td><code>HTMLElement | null</code></td><td>Render the bar into this element instead of in place — for an app shell that keeps the header full width while page content narrows beside docked panels. The header's footprint is still reserved in place by an empty spacer. <code>null</code> means the target is not mounted yet: only the spacer renders. Omit it to render the bar in place.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="toolbar" class="guide-heading">Toolbar <span class="since">since 0.2.70</span><a class="guide-anchor" href="#toolbar" aria-label="Link to this section">#</a></h2>
+<p class="summary">A 32px row under the page header for a workspace's panes and tools, with <code>ToolbarButton</code> and <code>ToolbarChip</code>.</p>
+<div class="example" data-demo="toolbar" data-flush></div>
+<ul class="notes">
+  <li><code>ToolbarButton</code> is the one button for headers and toolbar rows: size <code>header</code> (34px, glass) or <code>row</code> (24px, ghost). Pressed or open is the highlight lift. <code>AssistantButton</code> and <code>HeaderIconButton</code> are built on it.</li>
+  <li>A labelled button with a <code>menu</code> gains a chevron; pair it with a <code>Flyout</code> opened <code>below</code>.</li>
+  <li><code>ToolbarChip</code> shows an open tool with a close button.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">3</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>start</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td>Leading controls: the panes and tools.</td></tr><tr><td><code>end</code></td><td><code>ReactNode</code></td><td>Trailing controls: actions on the whole view.</td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -158,7 +170,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.69 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.70 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

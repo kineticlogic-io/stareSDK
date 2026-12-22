@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 /**
  * Shared header-control sizing recipe.
  *
- * `ClockBadges`, `AssistantButton`, and `UserChip`'s pill all import this so the "resized
+ * `ClockBadges`, `ToolbarButton` (size `header`) and `UserChip`'s pill all import this so the "resized
  * together, one scale" invariant is enforced by construction rather than by convention — the
  * three controls literally cannot drift apart in height/padding without editing this one file.
  *
@@ -21,7 +21,7 @@ export const HEADER_CONTROL_HEIGHT = 34
  * with the height it depends on: the pill's diameter is the control's height.
  *
  * `UserChip` is the one control that overrides `headerControlStyle.borderRadius` with this —
- * see UserChip.tsx. `ClockBadges` and `AssistantButton` stay boxy via `--radius-sm` below.
+ * see UserChip.tsx. `ClockBadges` and `ToolbarButton` stay boxy via `--radius-sm` below.
  */
 export const HEADER_CONTROL_CAPSULE_RADIUS = HEADER_CONTROL_HEIGHT / 2
 
@@ -32,7 +32,7 @@ export const headerControlStyle: CSSProperties = {
   boxSizing: 'border-box',
   padding: '0 var(--space-md)',
   // `--radius-sm` (4px) — the design system's box-corner token for BOXY chrome, used as-is by
-  // `ClockBadges` and `AssistantButton`. `UserChip` overrides this field with
+  // `ClockBadges` and `ToolbarButton`. `UserChip` overrides this field with
   // `HEADER_CONTROL_CAPSULE_RADIUS` above to render as a true capsule/pill instead of a box —
   // the two treatments are intentionally different per control, not a drift to guard against.
   borderRadius: 'var(--radius-sm)',

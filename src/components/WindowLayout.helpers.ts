@@ -75,7 +75,7 @@ function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined)
   const n = nextNumber(same.map(p => p.id))
   const id = kind.role === 'map' ? `${kindId}:${n}` : kindId
   const title = kind.role === 'map' ? `${kind.title} ${n}` : kind.title
-  d.raw.addPanel({ id, title, component: 'window', position: positionFor(d, at) })
+  d.raw.addPanel({ id, title, component: 'window', position: positionFor(d, at), initialWidth: kind.initialSize, initialHeight: kind.initialSize })
   return true
 }
 

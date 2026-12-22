@@ -7,7 +7,7 @@ import {
   TbGridDots, TbInfoCircle, TbLayersSubtract, TbMap2, TbPencil, TbPhoto, TbPlus, TbPointer, TbPolygon, TbRadar2,
   TbMenu2, TbRefresh, TbRuler2, TbSearch, TbSettings, TbShare, TbTag, TbTool, TbTrash, TbUpload, TbUsers, TbX,
   TbDotsVertical, TbFolderOpen, TbLayoutGrid, TbList, TbLock, TbTable, TbWorld,
-  TbArrowDown,
+  TbArrowDown, TbClock, TbStack2, TbMapPlus, TbLink,
 } from 'react-icons/tb'
 import {
   AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
@@ -15,7 +15,7 @@ import {
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, HomeButton, InfoTip,
   Input, ItemCard, ItemClassificationBar, Label, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
   Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
-  SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
+  SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Toolbar, ToolbarButton, ToolbarChip, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
   type BadgeColor, type ChatLogColor, type ChatLogEntry, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
   type DataTableSort,
@@ -753,6 +753,39 @@ function PageHeaderDemo() {
     >
       <Badge size="sm" uppercase color="success">Live</Badge>
     </PageHeader>
+  )
+}
+
+function ToolbarDemo() {
+  const ref = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [layers, setLayers] = useState(true)
+  const [tool, setTool] = useState<string | null>('Measure')
+  const items: FlyoutItem[] = [
+    { id: 'Imagery search', label: 'Imagery search', icon: <TbPhoto />, section: 'Data' },
+    { id: 'Measure', label: 'Measure', icon: <TbRuler2 />, section: 'Measure' },
+    { id: 'Line of sight', label: 'Line of sight', icon: <TbChartLine />, section: 'Analyze' },
+  ]
+  return (
+    <Toolbar
+      aria-label="Workspace tools"
+      start={
+        <>
+          <ToolbarButton size="row" icon={<TbStack2 size={13} />} label="Map Layers" pressed={layers} onClick={() => setLayers(v => !v)} />
+          <ToolbarButton size="row" icon={<TbClock size={13} />} label="Timeline" pressed={false} onClick={() => {}} />
+          <ToolbarButton ref={ref} size="row" icon={<TbTool size={13} />} label="Tools" menu={{ haspopup: 'menu', open }} onClick={() => setOpen(o => !o)} />
+          <Flyout open={open} onClose={() => setOpen(false)} anchorRef={ref} side="below" items={items} ariaLabel="Tools" filterable filterPlaceholder="Search tools"
+            onSelect={id => { setOpen(false); setTool(id) }} />
+          {tool && <ToolbarChip icon={<TbRuler2 size={13} />} label={tool} onClose={() => setTool(null)} />}
+        </>
+      }
+      end={
+        <>
+          <ToolbarButton size="row" icon={<TbMapPlus size={13} />} label="New map" onClick={() => {}} />
+          <ToolbarButton size="row" icon={<TbLink size={13} />} label="Link views" pressed={false} onClick={() => {}} />
+        </>
+      }
+    />
   )
 }
 
@@ -1825,6 +1858,7 @@ export const DEMOS: Record<string, ComponentType> = {
   itemclassificationbar: ItemClassificationBarDemo,
   classificationbanner: ClassificationBannerDemo,
   pageheader: PageHeaderDemo,
+  toolbar: ToolbarDemo,
   breadcrumbs: BreadcrumbsDemo,
   tabs: TabsDemo,
   collapsiblepanel: CollapsiblePanelDemo,

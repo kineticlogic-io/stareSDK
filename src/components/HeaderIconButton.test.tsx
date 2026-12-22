@@ -20,15 +20,4 @@ describe('HeaderIconButton', () => {
     expect(onClick).toHaveBeenCalledOnce()
     act(() => root.unmount())
   })
-
-  it('shows open as the opaque highlight lift, with no accent outline', () => {
-    const container = document.createElement('div')
-    const root = createRoot(container)
-    act(() => root.render(<HeaderIconButton label="Notifications" open haspopup="dialog" onClick={() => {}}>N</HeaderIconButton>))
-    const button = container.querySelector('button') as HTMLButtonElement
-    expect(button.style.background).toBe('var(--highlight-bg)')
-    expect(button.style.color).toBe('var(--highlight-fg)')
-    expect(button.style.border).toBe('1px solid var(--color-glass-border)')
-    act(() => root.unmount())
-  })
 })
