@@ -149,14 +149,25 @@ function WindowContent({ api }: IDockviewPanelProps) {
   )
 }
 
+/** The tab's title, kept current as `setTitle` changes it. */
+function useTitle(api: IDockviewPanelHeaderProps['api']): string | undefined {
+  const [title, setTitle] = useState(api.title)
+  useEffect(() => {
+    const changed = api.onDidTitleChange(e => setTitle(e.title))
+    return () => changed.dispose()
+  }, [api])
+  return title
+}
+
 function WindowTab({ api }: IDockviewPanelHeaderProps) {
   const { kinds, mainWindowId, labels } = useLayoutContext()
+  const title = useTitle(api)
   const closable = api.id !== mainWindowId
   const close = () => { if (kinds.get(kindOf(api.id))?.onCloseRequest?.(api.id) !== false) api.close() }
   return (
     <div className="ui-windows__tab">
       <span className="ui-windows__tab-icon">{kinds.get(kindOf(api.id))?.icon}</span>
-      <span className="ui-windows__tab-title">{api.title}</span>
+      <span className="ui-windows__tab-title">{title}</span>
       {closable && (
         <span onPointerDown={e => e.stopPropagation()}>
           <Button size="xs" variant="ghost" icon={<TbX />} aria-label={labels.close} title={labels.close} onClick={close} />

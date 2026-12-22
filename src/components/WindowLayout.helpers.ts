@@ -24,6 +24,10 @@ export interface WindowLayoutApi {
   isOpen: (kindId: string) => boolean
   /** The open windows of this kind, by id (`<kind>:<key>` for a kind with `instances`). */
   windowIds: (kindId: string) => string[]
+  /** Whether the window sits in a pop-out window. */
+  isPoppedOut: (windowId: string) => boolean
+  /** Renames an open window's tab (an instance whose subject was renamed). */
+  setTitle: (windowId: string, title: string) => void
   mapCount: () => number
   /** Moves the pane window's group to a new browser window. */
   popOut: (windowId: string) => void
@@ -132,6 +136,11 @@ export function makeWindowApi(d: ApiDeps): WindowLayoutApi {
     close: id => { if (id !== d.current().mainWindowId) d.raw.getPanel(id)?.api.close() },
     isOpen: kindId => d.raw.panels.some(p => kindOf(p.id) === kindId),
     windowIds: kindId => d.raw.panels.filter(p => kindOf(p.id) === kindId).map(p => p.id),
+    isPoppedOut: id => d.raw.getPanel(id)?.group.api.location.type === 'popout',
+    setTitle: (id, title) => {
+      const panel = d.raw.getPanel(id)
+      if (panel && panel.title !== title) panel.api.setTitle(title)
+    },
     mapCount: () => countMaps(d),
     popOut: id => {
       const group = d.raw.getPanel(id)?.group
