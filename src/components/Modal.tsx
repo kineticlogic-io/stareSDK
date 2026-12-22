@@ -24,7 +24,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TbX } from 'react-icons/tb'
 import { CornerGrip } from '../internal/CornerGrip.js'
 import { Button } from './Button.js'
-import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, useHostDocument, useWindowChanged } from '../internal/hostDocument.js'
 
 export interface ModalProps {
   onClose: () => void
@@ -47,10 +47,11 @@ const VIEWPORT_MARGIN = 16
 /** Open modals, oldest first, each with the document it shows in. Escape closes only that
  *  document's topmost, so a modal opened from another (e.g. Classify over a workspace editor) never
  *  takes its parent down with it, and each browser window's Escape closes its own. */
-const openModals: Array<{ token: object; doc: Document }> = []
+const openModals: object[] = []
+const modalDocument = new WeakMap<object, Document>()
 
 function topmostIn(doc: Document): object | undefined {
-  return openModals.filter(m => m.doc === doc).at(-1)?.token
+  return openModals.filter(m => modalDocument.get(m) === doc).at(-1)
 }
 
 /** Escape closes only the topmost open modal. */
@@ -58,13 +59,14 @@ function useTopmostEscape(onClose: () => void) {
   const doc = useHostDocument()
   const [token] = useState(() => ({}))
   useEffect(() => {
-    const entry = { token, doc }
-    openModals.push(entry)
+    openModals.push(token)
     return () => {
-      const i = openModals.lastIndexOf(entry)
+      const i = openModals.lastIndexOf(token)
       if (i >= 0) openModals.splice(i, 1)
     }
-  }, [token, doc])
+  }, [token])
+  // A pane moving window keeps its dialogs' order: only the document changes.
+  useEffect(() => { modalDocument.set(token, doc) }, [token, doc])
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && topmostIn(doc) === token) onClose()
@@ -86,6 +88,8 @@ function useCornerResize(ref: RefObject<HTMLDivElement | null>) {
   // height. After a resize it is pinned (position:fixed at the captured rect)
   // with an explicit width/height so the corner follows the pointer exactly.
   const [box, setBox] = useState<{ left: number; top: number; w: number; h: number } | null>(null)
+  // In another browser window the dialog centres again.
+  if (useWindowChanged(win)) setBox(null)
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const dialog = ref.current

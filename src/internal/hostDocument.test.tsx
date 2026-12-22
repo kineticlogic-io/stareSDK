@@ -95,6 +95,26 @@ describe('overlays in a host document', () => {
     expect(closeMain).not.toHaveBeenCalled()
   })
 
+  it('keeps nested dialogs in order when their pane moves window', () => {
+    const doc = foreignDocument()
+    const closeParent = vi.fn()
+    const closeChild = vi.fn()
+    const nested = (host: Document | null) => (
+      <HostDocumentContext.Provider value={host}>
+        <Modal title="Editor" onClose={closeParent}><Modal title="Classify" onClose={closeChild}>Child</Modal></Modal>
+      </HostDocumentContext.Provider>
+    )
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    act(() => root.render(nested(doc)))
+    cleanups.push(() => { act(() => root.unmount()); container.remove() })
+    act(() => root.render(nested(null)))
+    pressEscape(document)
+    expect(closeChild).toHaveBeenCalledTimes(1)
+    expect(closeParent).not.toHaveBeenCalled()
+  })
+
   it('uses the page document with no provider', () => {
     mount(<AnchoredPopover onClose={() => {}} />)
     expect(document.body.textContent).toContain('Popover body')

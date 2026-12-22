@@ -13,7 +13,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { hostWindow, useHostDocument } from './hostDocument.js'
+import { hostWindow, useHostDocument, useWindowChanged } from './hostDocument.js'
 
 export interface DragPos { x: number; y: number }
 
@@ -28,6 +28,14 @@ function clampPos(v: number, lo: number, hi: number): number {
   return Math.min(Math.max(v, lo), Math.max(lo, hi))
 }
 
+/** `p` kept inside `win`, below the page header, with its drag handle reachable. */
+function keepOnScreen(p: DragPos, win: Window): DragPos {
+  return {
+    x: clampPos(p.x, 0, win.innerWidth - 80),
+    y: clampPos(p.y, HEADER_OFFSET, win.innerHeight - 40),
+  }
+}
+
 export function useDraggable(storageKey: string, getDefault: () => DragPos) {
   const doc = useHostDocument()
   const win = hostWindow(doc)
@@ -36,12 +44,7 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
       const raw = localStorage.getItem(storageKey)
       if (raw) {
         const p = JSON.parse(raw) as DragPos
-        if (typeof p?.x === 'number' && typeof p?.y === 'number') {
-          return {
-            x: clampPos(p.x, 0, win.innerWidth - 80),
-            y: clampPos(p.y, HEADER_OFFSET, win.innerHeight - 40),
-          }
-        }
+        if (typeof p?.x === 'number' && typeof p?.y === 'number') return keepOnScreen(p, win)
       }
     } catch { /* ignore malformed storage */ }
     return getDefault()
@@ -59,9 +62,7 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
     if (!draggingRef.current) return
-    const x = clampPos(e.clientX - offsetRef.current.dx, 0, win.innerWidth - 80)
-    const y = clampPos(e.clientY - offsetRef.current.dy, HEADER_OFFSET, win.innerHeight - 40)
-    setPos({ x, y })
+    setPos(keepOnScreen({ x: e.clientX - offsetRef.current.dx, y: e.clientY - offsetRef.current.dy }, win))
   }, [win])
 
   const onPointerUp = useCallback((e: React.PointerEvent) => {
@@ -74,13 +75,11 @@ export function useDraggable(storageKey: string, getDefault: () => DragPos) {
     })
   }, [storageKey])
 
-  // Keep the panel on-screen if the window shrinks.
+  // Keep the panel on-screen when the window shrinks or the panel moves to another window.
+  if (useWindowChanged(win)) setPos(p => keepOnScreen(p, win))
   useEffect(() => {
     function onResize() {
-      setPos(p => ({
-        x: clampPos(p.x, 0, win.innerWidth - 80),
-        y: clampPos(p.y, HEADER_OFFSET, win.innerHeight - 40),
-      }))
+      setPos(p => keepOnScreen(p, win))
     }
     win.addEventListener('resize', onResize)
     return () => win.removeEventListener('resize', onResize)

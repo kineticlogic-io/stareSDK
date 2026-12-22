@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom'
 import { CornerGrip } from '../internal/CornerGrip.js'
 import { assignRef } from '../internal/assignRef.js'
 import { useDraggable, type DragPos } from '../internal/useDraggable.js'
-import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, useHostDocument, useWindowChanged } from '../internal/hostDocument.js'
 
 export interface DraggablePopupProps {
   /** localStorage key — passed straight to useDraggable. */
@@ -110,6 +110,7 @@ function useResize(storageKey: string, ref: RefObject<HTMLDivElement | null>) {
   // localStorage so a resize persists across mounts/reloads (keyed off `storageKey`, same as the
   // drag position — a separate `:size` entry).
   const [size, setSize] = useState<{ w: number; h: number } | null>(() => loadPersistedSize(storageKey, win))
+  if (useWindowChanged(win)) setSize(loadPersistedSize(storageKey, win))
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current
