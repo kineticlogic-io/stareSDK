@@ -9,7 +9,7 @@
  * The popover is portaled to `document.body`, `position: fixed`, placed from the trigger's live
  * rect and kept there while anything scrolls or the window resizes, so no `overflow` ancestor
  * clips it. It sits on the floating-popover tier (4500): above the map and panels, below `Modal`
- * (5000) and the classification banner (9999). It opens below the trigger, right edges aligned, or
+ * (5000), or above the `Modal` its trigger is in; always below the classification banner (9999). It opens below the trigger, right edges aligned, or
  * above it with `placement="top"`, and stays inside the window.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
@@ -18,6 +18,7 @@ import { TbColorPicker, TbCheck } from 'react-icons/tb'
 import { Button } from './Button.js'
 import { popoverContainer, popoverDivider, popoverLabel } from '../internal/layerRowStyles.js'
 import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { usePanelEscape, usePanelZIndex } from '../internal/panelLayer.js'
 
 /** The floating-popover tier (see the module doc), the popover's width, and its window margin. */
 const POPOVER_Z = 4500
@@ -221,16 +222,10 @@ export function ColorPicker({
   const doc = useHostDocument()
   const win = hostWindow(doc)
   const [open, setOpen] = useState(false)
+  const layer = usePanelZIndex(POPOVER_Z)
   const containerRef = useRef<HTMLDivElement>(null)
   const anchor = useTriggerAnchor(open, containerRef)
-  useEffect(() => {
-    if (!open) return
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    doc.addEventListener('keydown', handler)
-    return () => doc.removeEventListener('keydown', handler)
-  }, [open, doc])
+  usePanelEscape(open, () => setOpen(false))
 
   function selectSwatch(hex: string) {
     onChange(hex)
@@ -259,7 +254,7 @@ export function ColorPicker({
       {open && !disabled && anchor && createPortal(
         <>
           <div
-            style={{ position: 'fixed', inset: 0, zIndex: POPOVER_Z - 1 }}
+            style={{ position: 'fixed', inset: 0, zIndex: layer - 1 }}
             onClick={() => setOpen(false)}
           />
           <div
@@ -267,7 +262,7 @@ export function ColorPicker({
             style={{
               ...popoverContainer,
               position: 'fixed',
-              zIndex: POPOVER_Z,
+              zIndex: layer,
               padding: 'var(--space-sm)',
               width: POPOVER_WIDTH,
               left: Math.max(EDGE, Math.min(anchor.right - POPOVER_WIDTH, win.innerWidth - POPOVER_WIDTH - EDGE)),

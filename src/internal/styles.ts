@@ -91,3 +91,22 @@ export function btnStyleFn(active = false): React.CSSProperties {
     flexShrink: 0,
   }
 }
+
+/** A button that shows a picker's current choice and opens its list, matching `Select`. */
+export const pickerTriggerStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 'var(--space-sm)',
+  flex: 1,
+  width: '100%',
+  minWidth: 0,
+  height: 30,
+  padding: '0 8px',
+  background: 'var(--color-bg-primary)',
+  border: '1px solid var(--color-glass-border)',
+  borderRadius: 4,
+  color: 'var(--color-text-primary)',
+  fontFamily: 'var(--font-sans)',
+  fontSize: 12,
+  cursor: 'pointer',
+}

@@ -7,19 +7,19 @@ import {
   TbGridDots, TbInfoCircle, TbLayersSubtract, TbMap2, TbPencil, TbPhoto, TbPlus, TbPointer, TbPolygon, TbRadar2,
   TbMenu2, TbRefresh, TbRuler2, TbSearch, TbSettings, TbShare, TbTag, TbTool, TbTrash, TbUpload, TbUsers, TbX,
   TbDotsVertical, TbFolderOpen, TbLayoutGrid, TbList, TbLock, TbTable, TbWorld,
-  TbArrowDown, TbClock, TbStack2, TbMapPlus, TbLink,
+  TbAnchor, TbPlane, TbShip, TbArrowDown, TbClock, TbStack2, TbMapPlus, TbLink,
 } from 'react-icons/tb'
 import {
   AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
   ChatColorPicker, ChatLog, Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
-  Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, HomeButton, InfoTip,
-  Input, ItemCard, ItemClassificationBar, Label, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
+  Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, FontPicker, HomeButton, InfoTip,
+  Input, ItemCard, ItemClassificationBar, Label, MapSymbolEditor, MapSymbolFavorites, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
   Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
   SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Toolbar, ToolbarButton, ToolbarChip, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
-  VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
+  VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
   type BadgeColor, type ChatLogColor, type ChatLogEntry, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
   type DataTableSort,
-  type DistanceUnit, type FlyoutItem, type RecordRow, type TimelineEntry, type SpeedUnit, type StepItem, type TimeUnit, type TreeNode,
+  type DistanceUnit, type FlyoutItem, type MapSymbolFavorite, type MapSymbolIcon, type MapSymbolLayer, type RecordRow, type TimelineEntry, type SpeedUnit, type StepItem, type TimeUnit, type TreeNode,
 } from '../../src/index'
 import {
   BadgeSwatches, CanonicalSwatches, ClassificationSwatches, ExtendedSwatches, IntelSwatches, Scales,
@@ -463,6 +463,75 @@ function ColorPickerDemo() {
     <div className="row">
       <ColorPicker value={hex} onChange={setHex} aria-label="Track colour" />
       <span className="caption mono">{hex}</span>
+    </div>
+  )
+}
+
+const FONTS = [
+  { value: 'sans', label: 'Montserrat', family: 'var(--font-sans)' },
+  { value: 'mono', label: 'Roboto Mono', family: 'var(--font-mono)' },
+  { value: 'serif', label: 'Serif', family: 'Georgia, serif' },
+]
+
+function FontPickerDemo() {
+  const [font, setFont] = useState('sans')
+  return <div style={narrow}><FontPicker value={font} options={FONTS} onChange={setFont} ariaLabel="Label font" /></div>
+}
+
+const SYMBOL_ICONS: MapSymbolIcon[] = [
+  { name: 'ship', label: 'Ship', category: 'Maritime', Icon: TbShip },
+  { name: 'anchor', label: 'Anchor', category: 'Maritime', Icon: TbAnchor },
+  { name: 'plane', label: 'Plane', category: 'Air', Icon: TbPlane },
+]
+const SYMBOL_COLOR = '#ffb454'
+const VESSEL: MapSymbolLayer[] = [
+  { ...newMapSymbolIcon([], 'ship'), id: 'icon', size: 50 },
+  { ...newMapSymbolShape([], 'circle'), id: 'base', size: 82 },
+  { ...newMapSymbolShape([], 'pointer'), id: 'heading', size: 40, y: 60, turnsWithHeading: true },
+]
+const PORT: MapSymbolLayer[] = [{ ...newMapSymbolIcon([], 'anchor'), id: 'icon', size: 50 }, { ...newMapSymbolShape([], 'diamond'), id: 'base', size: 100 }]
+
+function MapSymbolEditorDemo() {
+  const [symbol, setSymbol] = useState(VESSEL)
+  const [favorites, setFavorites] = useState<MapSymbolFavorite[]>([{ id: 'port', layers: PORT }])
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="row">
+      <MapSymbolPreview layers={symbol} icons={SYMBOL_ICONS} color={SYMBOL_COLOR} aria-label="Vessel symbol" />
+      <Button size="sm" variant="secondary" icon={<TbPencil />} onClick={() => setOpen(true)}>Edit symbol</Button>
+      {open && (
+        <MapSymbolEditor
+          layers={symbol}
+          icons={SYMBOL_ICONS}
+          color={SYMBOL_COLOR}
+          onApply={next => { setSymbol(next); setOpen(false) }}
+          onClose={() => setOpen(false)}
+          favorites={favorites}
+          onSaveFavorite={layers => setFavorites(f => [...f, { id: crypto.randomUUID(), layers }])}
+          onRemoveFavorite={id => setFavorites(f => f.filter(x => x.id !== id))}
+        />
+      )}
+    </div>
+  )
+}
+
+function MapSymbolPreviewDemo() {
+  return (
+    <div className="row">
+      {[0, 60, 180].map(heading => <MapSymbolPreview key={heading} layers={VESSEL} icons={SYMBOL_ICONS} color={SYMBOL_COLOR} heading={heading} aria-label={`Heading ${heading}°`} />)}
+      <MapSymbolPreview layers={PORT} icons={SYMBOL_ICONS} color={SYMBOL_COLOR} aria-label="Port" />
+    </div>
+  )
+}
+
+function MapSymbolFavoritesDemo() {
+  const [symbol, setSymbol] = useState(PORT)
+  return (
+    <div className="row">
+      <MapSymbolPreview layers={symbol} icons={SYMBOL_ICONS} color={SYMBOL_COLOR} aria-label={sameMapSymbol(symbol, PORT) ? 'Port' : 'Vessel'} />
+      <div style={{ width: 232 }}>
+        <MapSymbolFavorites favorites={[{ id: 'port', layers: PORT }, { id: 'vessel', layers: VESSEL }]} icons={SYMBOL_ICONS} color={SYMBOL_COLOR} current={symbol} onPick={setSymbol} />
+      </div>
     </div>
   )
 }
@@ -1847,6 +1916,10 @@ export const DEMOS: Record<string, ComponentType> = {
   rangeslider: RangeSliderDemo,
   zoomrangeslider: ZoomRangeSliderDemo,
   colorpicker: ColorPickerDemo,
+  fontpicker: FontPickerDemo,
+  mapsymboleditor: MapSymbolEditorDemo,
+  mapsymbolpreview: MapSymbolPreviewDemo,
+  mapsymbolfavorites: MapSymbolFavoritesDemo,
   ramppicker: RampPickerDemo,
   filedropzone: FileDropZoneDemo,
   typeahead: TypeaheadDemo,

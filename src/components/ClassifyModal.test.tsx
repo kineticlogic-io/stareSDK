@@ -185,7 +185,7 @@ describe('ClassifyModal', () => {
         <Modal title="Inner" onClose={inner}>inner</Modal>
       </>,
     )
-    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
     expect(inner).toHaveBeenCalledTimes(1)
     expect(outer).not.toHaveBeenCalled()
   })

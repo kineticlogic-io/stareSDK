@@ -9,7 +9,7 @@
  *  - Sits above every in-page control at z-index 5000, below the
  *    ClassificationBanner (9999), which stays visible at all times.
  *  - Body scrolls vertically when content is taller than the viewport.
- *  - Esc key and backdrop click close. Compositor-safe fade/lift (framer-motion).
+ *  - Esc key and backdrop click close; Esc closes an open menu or picker inside it first. Compositor-safe fade/lift (framer-motion).
  *  - Resizable via the bottom-right corner grip (default on; opt out with
  *    resizable={false}). On first resize the dialog pins to its current
  *    viewport position so the dragged corner tracks the cursor 1:1.
@@ -17,13 +17,14 @@
  * The parent controls mount (render <Modal> only when open).
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TbX } from 'react-icons/tb'
 import { CornerGrip } from '../internal/CornerGrip.js'
 import { Button } from './Button.js'
+import { ModalContext, useModalEscape } from '../internal/panelLayer.js'
 import { hostWindow, useHostDocument, useWindowChanged } from '../internal/hostDocument.js'
 
 export interface ModalProps {
@@ -43,38 +44,6 @@ export interface ModalProps {
 const MIN_W = 320
 const MIN_H = 180
 const VIEWPORT_MARGIN = 16
-
-/** Open modals, oldest first, each with the document it shows in. Escape closes only that
- *  document's topmost, so a modal opened from another (e.g. Classify over a workspace editor) never
- *  takes its parent down with it, and each browser window's Escape closes its own. */
-const openModals: object[] = []
-const modalDocument = new WeakMap<object, Document>()
-
-function topmostIn(doc: Document): object | undefined {
-  return openModals.filter(m => modalDocument.get(m) === doc).at(-1)
-}
-
-/** Escape closes only the topmost open modal. */
-function useTopmostEscape(onClose: () => void) {
-  const doc = useHostDocument()
-  const [token] = useState(() => ({}))
-  useEffect(() => {
-    openModals.push(token)
-    return () => {
-      const i = openModals.lastIndexOf(token)
-      if (i >= 0) openModals.splice(i, 1)
-    }
-  }, [token])
-  // A pane moving window keeps its dialogs' order: only the document changes.
-  useEffect(() => { modalDocument.set(token, doc) }, [token, doc])
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && topmostIn(doc) === token) onClose()
-    }
-    doc.addEventListener('keydown', handler)
-    return () => doc.removeEventListener('keydown', handler)
-  }, [onClose, token, doc])
-}
 
 /**
  * The corner-grip resize. The box is null until the first resize, and the dialog stays centred
@@ -154,7 +123,7 @@ function ModalHeader({ title, titleActions, onClose }: { title: string; titleAct
 
 export function Modal({ onClose, title, children, width = 520, titleActions, resizable = true }: ModalProps) {
   const doc = useHostDocument()
-  useTopmostEscape(onClose)
+  const modal = useModalEscape(onClose)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const { box, onGripPointerDown } = useCornerResize(dialogRef)
 
@@ -215,22 +184,24 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
           transition={{ duration: 0.15 }}
           onClick={e => e.stopPropagation()}
         >
-          <ModalHeader title={title} titleActions={titleActions} onClose={onClose} />
+          <ModalContext value={modal}>
+            <ModalHeader title={title} titleActions={titleActions} onClose={onClose} />
 
-          {/* Scrollable body */}
-          <div
-            style={{
-              padding: 'var(--space-lg)',
-              overflowY: 'auto',
-              flex: 1,
-              minHeight: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--space-md)',
-            }}
-          >
-            {children}
-          </div>
+            {/* Scrollable body */}
+            <div
+              style={{
+                padding: 'var(--space-lg)',
+                overflowY: 'auto',
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--space-md)',
+              }}
+            >
+              {children}
+            </div>
+          </ModalContext>
 
           {resizable && <CornerGrip label="Resize modal" inset={2} size={18} iconSize={14} onPointerDown={onGripPointerDown} />}
         </motion.div>

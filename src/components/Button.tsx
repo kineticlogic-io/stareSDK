@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ReactNode, CSSProperties, ButtonHTMLAttributes } from 'react'
+import type { ReactNode, CSSProperties, ButtonHTMLAttributes, Ref } from 'react'
 
 /**
  * Standardized button.
@@ -38,6 +38,7 @@ const VARIANT: Record<ButtonVariant, VariantColors> = {
 }
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  ref?: Ref<HTMLButtonElement>
   size?: ButtonSize
   variant?: ButtonVariant
   /** Left-side icon (for `xs` it is the only content). Pass a react-icons/tb glyph; size is applied automatically. */

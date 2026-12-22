@@ -126,5 +126,28 @@
   <li>You own the graph and your node renderers; FlowCanvas adds a palette (drag a step on, or focus it and press Enter; give items a <code>group</code> to list them under section headings, 0.2.24+), a connection rule (<code>isValidConnection</code>), zoom and fit controls, an optional minimap, Delete to remove the selection, and <code>readOnly</code>.</li>
 </ul>
 </section>
+
+<section class="component" data-component="MapSymbolEditor">
+<h2>MapSymbolEditor <span class="since">since 0.2.73</span></h2>
+<p class="summary">The dialog that edits a layered map symbol: shape and icon layers you drag, resize, turn, recolour, reorder and hide.</p>
+<div class="example" data-demo="mapsymboleditor"></div>
+<ul class="notes">
+  <li>A layer's colour is its own, or the layer style's, so one symbol can follow data-driven colour.</li>
+  <li>The app passes the icon catalog and stores the favorites.</li>
+  <li><code>MAP_SYMBOL_SHAPES</code> and <code>mapSymbolLayerTransform</code> give a map renderer the same geometry.</li>
+</ul>
+</section>
+
+<section class="component" data-component="MapSymbolPreview">
+<h2>MapSymbolPreview <span class="since">since 0.2.73</span></h2>
+<p class="summary">One layered map symbol at a size, on a tile the colour of a dark map in every theme.</p>
+<div class="example" data-demo="mapsymbolpreview"></div>
+</section>
+
+<section class="component" data-component="MapSymbolFavorites">
+<h2>MapSymbolFavorites <span class="since">since 0.2.73</span></h2>
+<p class="summary">A button that opens the user's saved symbols in a grid, with loading, error and empty states.</p>
+<div class="example" data-demo="mapsymbolfavorites"></div>
+</section>
 </body>
 </html>
