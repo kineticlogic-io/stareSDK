@@ -37,6 +37,15 @@ describe('FontPicker', () => {
     ])
   })
 
+  it('says when its list opens, and not when it closes', () => {
+    const onOpen = vi.fn()
+    act(() => root.render(<FontPicker value="sans" options={FONTS} onChange={vi.fn()} onOpen={onOpen} />))
+    expect(onOpen).not.toHaveBeenCalled()
+    act(() => host.querySelector('button')!.click())
+    act(() => host.querySelector('button')!.click())
+    expect(onOpen).toHaveBeenCalledOnce()
+  })
+
   it('moves with the arrow keys and reports a pick', () => {
     const onChange = open()
     act(() => options()[0].focus())

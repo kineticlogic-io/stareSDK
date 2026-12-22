@@ -86,6 +86,7 @@ export * from './components/ZoomRangeSlider.js'
 export * from './components/FontPicker.js'
 export * from './components/MapSymbolEditor.js'
 export * from './components/MapSymbolFavorites.js'
+export * from './components/MapSymbolIconPicker.js'
 export * from './components/MapSymbolPreview.js'
 
 // Helpers

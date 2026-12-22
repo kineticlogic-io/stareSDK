@@ -5,7 +5,8 @@
  * handles can never cross — every emitted pair satisfies `minValue <= maxValue` via the
  * `commit()` clamp, so callers never see an inverted range. Bounds default to `min=0,
  * max=19` (the analysis map's zoom range). A per-handle "set from current zoom" button
- * (react-icons/tb, ui/Button) snaps that handle to `Math.round(currentZoom)` when a
+ * (react-icons/tb, ui/Button) sets that handle to the whole zoom just outside the current one
+ * (minimum down, maximum up, so the current zoom is always inside the range) when a
  * `currentZoom` prop is supplied — operators think in "what I see now", not zoom numbers.
  *
  * The track is the generic `RangeSlider`; this adds the zoom bounds, the zoom aria labels and
@@ -73,11 +74,11 @@ export function ZoomRangeSlider({
           aria-label="Set minimum zoom to current map zoom"
           title={
             currentZoom != null
-              ? `Set min to current zoom (${Math.round(currentZoom)})`
+              ? `Set min to current zoom (${Math.floor(currentZoom)})`
               : 'Set min to current zoom'
           }
           disabled={!canSetFromZoom}
-          onClick={() => currentZoom != null && handleMinChange(Math.round(currentZoom))}
+          onClick={() => currentZoom != null && handleMinChange(Math.floor(currentZoom))}
         />
         <Button
           size="xs"
@@ -86,11 +87,11 @@ export function ZoomRangeSlider({
           aria-label="Set maximum zoom to current map zoom"
           title={
             currentZoom != null
-              ? `Set max to current zoom (${Math.round(currentZoom)})`
+              ? `Set max to current zoom (${Math.ceil(currentZoom)})`
               : 'Set max to current zoom'
           }
           disabled={!canSetFromZoom}
-          onClick={() => currentZoom != null && handleMaxChange(Math.round(currentZoom))}
+          onClick={() => currentZoom != null && handleMaxChange(Math.ceil(currentZoom))}
         />
       </div>
     </div>

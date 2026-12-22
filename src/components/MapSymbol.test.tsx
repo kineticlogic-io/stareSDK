@@ -7,6 +7,7 @@ import { TbAnchor, TbPlane } from 'react-icons/tb'
 import { dragMapSymbolLayer } from './MapSymbolCanvas.js'
 import { MapSymbolEditor, type MapSymbolEditorProps } from './MapSymbolEditor.js'
 import { MapSymbolFavorites } from './MapSymbolFavorites.js'
+import { MapSymbolIconPicker } from './MapSymbolIconPicker.js'
 import { MapSymbolPreview } from './MapSymbolPreview.js'
 import {
   copyMapSymbolLayer, mapSymbolLayerLabel, mapSymbolLayerTransform, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol,
@@ -77,6 +78,16 @@ describe('MapSymbolPreview', () => {
     expect(layers).toHaveLength(2)
     expect(layers[0].querySelector('path')!.getAttribute('fill')).toBe(COLOR)
     expect(layers[1].querySelector('svg')).not.toBeNull()
+  })
+
+  it('draws a symbol smaller when a layer reaches past the tile', () => {
+    const drawn = (y: number) => {
+      act(() => root.render(<MapSymbolPreview layers={[{ ...shape, size: 50, x: 0, y }]} icons={ICONS} color={COLOR} size={100} aria-label="Port" />))
+      return byLabel('Port').querySelector(':scope > g')!.getAttribute('transform')
+    }
+    expect(drawn(0)).toBe('translate(0 0) rotate(0)')
+    // 66% up plus half of 50% is 0.91 of the symbol, which the tile's 47 px reach holds at 51.6 px.
+    expect(parseFloat(/translate\(0 (-[\d.]+)\)/.exec(drawn(66)!)![1])).toBeCloseTo(-0.66 * (47 / 0.91), 3)
   })
 })
 
@@ -205,5 +216,28 @@ describe('MapSymbolFavorites', () => {
   ])('says why the grid is empty: %o', (over, text) => {
     render(over)
     expect(byLabel('Favorite symbols').textContent).toContain(text)
+  })
+})
+
+describe('MapSymbolIconPicker', () => {
+  const render = (value: string | null) => {
+    const onChange = vi.fn()
+    act(() => root.render(<MapSymbolIconPicker value={value} icons={ICONS} onChange={onChange} ariaLabel="Arrival" noneLabel="Symbol's own icon" />))
+    return onChange
+  }
+
+  it('names what it shows, hands over the icon picked and closes', () => {
+    const onChange = render(null)
+    click(byLabel("Arrival: Symbol's own icon"))
+    click(byLabel('Plane'))
+    expect(onChange).toHaveBeenCalledWith('plane')
+    expect(byLabel('Choose an icon')).toBeNull()
+  })
+
+  it('goes back to no icon', () => {
+    const onChange = render('anchor')
+    click(byLabel('Arrival: Anchor'))
+    click(button("Symbol's own icon"))
+    expect(onChange).toHaveBeenCalledWith(null)
   })
 })

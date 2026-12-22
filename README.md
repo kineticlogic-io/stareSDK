@@ -298,7 +298,10 @@ and token rules:
   `MapSymbolFavorites` is the button and grid that pick a saved symbol, and `MapSymbolPreview` draws
   one symbol at a size. `MapSymbolLayer`, `MAP_SYMBOL_SHAPES` (SVG paths) and
   `mapSymbolLayerTransform` let a map renderer draw exactly what the editor shows.
-- `FontPicker` (0.2.73) — a font list that shows each name in its own font.
+- `MapSymbolIconPicker` (0.2.75) — a small button that shows one icon of the catalog and opens the
+  catalog to change it or to choose none, for a list that gives each value its own icon.
+- `FontPicker` (0.2.73) — a font list that shows each name in its own font; `onOpen` (0.2.75) lets the app load the fonts
+  only when the list opens.
 
 - `ChatLog` — since 0.2.64, a shared append-only message log, IRC style: `[HH:MM:SSZ] <CALLSIGN>
   text`, the callsign in the author's `ChatLogColor` with their name on hover, notification lines

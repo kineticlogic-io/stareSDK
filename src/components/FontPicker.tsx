@@ -18,6 +18,8 @@ export interface FontPickerProps {
   value: string
   options: readonly FontOption[]
   onChange: (value: string) => void
+  /** The list opened: where an app loads the fonts it names. */
+  onOpen?: () => void
   ariaLabel?: string
   disabled?: boolean
 }
@@ -32,7 +34,7 @@ function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
   options[Math.min(options.length - 1, Math.max(0, to))].focus()
 }
 
-export function FontPicker({ value, options, onChange, ariaLabel = 'Font', disabled = false }: FontPickerProps) {
+export function FontPicker({ value, options, onChange, onOpen, ariaLabel = 'Font', disabled = false }: FontPickerProps) {
   const ref = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const current = options.find(o => o.value === value)
@@ -45,7 +47,7 @@ export function FontPicker({ value, options, onChange, ariaLabel = 'Font', disab
         aria-expanded={open}
         aria-label={`${ariaLabel}: ${current?.label ?? value}`}
         disabled={disabled}
-        onClick={() => setOpen(o => !o)}
+        onClick={() => { if (!open) onOpen?.(); setOpen(!open) }}
         style={{ ...pickerTriggerStyle, ...(disabled ? { opacity: 0.4, cursor: 'not-allowed' } : {}) }}
       >
         <span style={{ flex: 1, textAlign: 'left', fontFamily: current?.family, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{current?.label ?? value}</span>

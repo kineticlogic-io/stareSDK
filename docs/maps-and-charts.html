@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-CX8Pxoo_.js"></script>
+  <script type="module" crossorigin src="./assets/main-zmj8rtdN.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.74</span>
+  <span class="guide-version">v0.2.75</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a><a class="toc-link toc-link--sub" href="#mapsymboleditor">MapSymbolEditor</a><a class="toc-link toc-link--sub" href="#mapsymbolpreview">MapSymbolPreview</a><a class="toc-link toc-link--sub" href="#mapsymbolfavorites">MapSymbolFavorites</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a><a class="toc-link toc-link--sub" href="#mapsymboleditor">MapSymbolEditor</a><a class="toc-link toc-link--sub" href="#mapsymbolpreview">MapSymbolPreview</a><a class="toc-link toc-link--sub" href="#mapsymbolfavorites">MapSymbolFavorites</a><a class="toc-link toc-link--sub" href="#mapsymboliconpicker">MapSymbolIconPicker</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -201,8 +201,15 @@
 <details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>favorites</code> <span class="required">required</span></td><td><code>readonly MapSymbolFavorite[]</code></td><td></td></tr><tr><td><code>icons</code> <span class="required">required</span></td><td><code>readonly MapSymbolIcon[]</code></td><td></td></tr><tr><td><code>color</code> <span class="required">required</span></td><td><code>string</code></td><td>The layer style's colour, for the layers that take it.</td></tr><tr><td><code>current</code></td><td><code>readonly MapSymbolLayer[]</code></td><td>The symbol in use, marked in the grid when it is a favorite.</td></tr><tr><td><code>onPick</code> <span class="required">required</span></td><td><code>(layers: MapSymbolLayer[]) =&gt; void</code></td><td></td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>error</code></td><td><code>string</code></td><td>Shown in place of the grid when the favorites could not be read.</td></tr></tbody></table></div></details>
 </section>
 
+<section class="component">
+<h2 id="mapsymboliconpicker" class="guide-heading">MapSymbolIconPicker <span class="since">since 0.2.75</span><a class="guide-anchor" href="#mapsymboliconpicker" aria-label="Link to this section">#</a></h2>
+<p class="summary">A button that shows one icon and opens the icon catalog to change it, for a list that gives each value its own icon.</p>
+<div class="example" data-demo="mapsymboliconpicker"></div>
+<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string | null</code></td><td>The icon's name, or <code>null</code> when none is chosen.</td></tr><tr><td><code>icons</code> <span class="required">required</span></td><td><code>readonly MapSymbolIcon[]</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(name: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>What the icon stands for, read out with the icon's label.</td></tr><tr><td><code>noneLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>The choice of no icon, listed above the catalog.</td></tr></tbody></table></div></details>
+</section>
+
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./status-and-feedback.html"><span>Previous</span><strong>Status and feedback</strong></a><a class="pager-link pager-next" href="./reference.html"><span>Next</span><strong>Reference</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.74 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.75 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

@@ -154,7 +154,7 @@
 <p class="summary">A dual-handle zoom range that never crosses.</p>
 <div class="example" data-demo="zoomrangeslider"></div>
 <ul class="notes">
-  <li>With <code>currentZoom</code>, it can set either end from the map's zoom.</li>
+  <li>With <code>currentZoom</code>, it can set either end from the map's zoom, rounded outward so that zoom stays in the range.</li>
 </ul>
 </section>
 
@@ -179,6 +179,7 @@
 <div class="example" data-demo="fontpicker"></div>
 <ul class="notes">
   <li>The app loads the fonts and passes each one's <code>font-family</code> stack.</li>
+  <li><code>onOpen</code> (since 0.2.75) runs each time the list opens, so an app can load its fonts only then.</li>
 </ul>
 </section>
 
