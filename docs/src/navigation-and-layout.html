@@ -70,6 +70,7 @@
   <li>A pop-out is a same-origin <code>popoutUrl</code> page rendering the same React tree, so the pane keeps its state and the page's memory. It follows theme and look; map windows never pop out. Popovers, menus, dialogs and tooltips opened inside a popped-out window appear in that window and close on its Escape and outside presses (since 0.2.68). With <code>marking</code>, a popped-out window carries the classification banner at its top and bottom, with its layout between the bars, since the page's own banner stays on the main window (since 0.2.69).</li>
   <li>Each window's <code>render</code> receives <code>visible</code>: a map behind another tab drops its layers instead of remounting.</li>
   <li>The app persists the layout: <code>onLayoutChange</code> reports it and <code>saved</code> restores it. A popped-out window restores docked.</li>
+  <li>A kind's <code>onCloseRequest</code> is asked when its tab's close is clicked; returning <code>false</code> keeps the window where it is, for a prompt about unsaved changes (since 0.2.71).</li>
 </ul>
 </section>
 

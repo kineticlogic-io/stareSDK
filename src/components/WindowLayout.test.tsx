@@ -117,6 +117,20 @@ describe('the main window', () => {
     expect(byLabel('Close')).toHaveLength(1)
   })
 
+  it('keeps a window open when its kind refuses the tab close', () => {
+    let allow = false
+    const onCloseRequest = vi.fn(() => allow)
+    const kinds = [...KINDS.slice(0, 1), { ...pane('log', 'Log'), onCloseRequest }]
+    const { api } = mount({ kinds })
+    const close = byLabel('Close')[0] as HTMLButtonElement
+    act(() => close.click())
+    expect(onCloseRequest).toHaveBeenCalledWith('log')
+    expect(api.isOpen('log')).toBe(true)
+    allow = true
+    act(() => close.click())
+    expect(api.isOpen('log')).toBe(false)
+  })
+
   it('ignores close on the main window', () => {
     const { api } = mount()
     act(() => api.close('map:1'))
