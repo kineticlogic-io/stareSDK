@@ -78,8 +78,9 @@ describe('opening windows', () => {
     act(() => { api.open('table', undefined, { key: 'roads', title: 'Roads' }) })
     expect(seen['table:roads'].visible).toBe(true)
     expect(seen['table:ports'].visible).toBe(false)
+    expect(api.windowIds('table').sort()).toEqual(['table:ports', 'table:roads'])
     act(() => api.close('table:roads'))
-    expect(api.isOpen('table')).toBe(true)
+    expect(api.windowIds('table')).toEqual(['table:ports'])
   })
 
   it('opens a window along an edge of the whole layout', () => {

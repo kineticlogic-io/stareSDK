@@ -22,6 +22,8 @@ export interface WindowLayoutApi {
   open: (kindId: string, at?: WindowPlacement, instance?: WindowInstance) => boolean
   close: (windowId: string) => void
   isOpen: (kindId: string) => boolean
+  /** The open windows of this kind, by id (`<kind>:<key>` for a kind with `instances`). */
+  windowIds: (kindId: string) => string[]
   mapCount: () => number
   /** Moves the pane window's group to a new browser window. */
   popOut: (windowId: string) => void
@@ -129,6 +131,7 @@ export function makeWindowApi(d: ApiDeps): WindowLayoutApi {
     open: (kindId, at, instance) => openWindow(d, kindId, at, instance),
     close: id => { if (id !== d.current().mainWindowId) d.raw.getPanel(id)?.api.close() },
     isOpen: kindId => d.raw.panels.some(p => kindOf(p.id) === kindId),
+    windowIds: kindId => d.raw.panels.filter(p => kindOf(p.id) === kindId).map(p => p.id),
     mapCount: () => countMaps(d),
     popOut: id => {
       const group = d.raw.getPanel(id)?.group
