@@ -8,6 +8,9 @@ export type WindowPlacement =
   | { edge: 'left' | 'right' | 'above' | 'below' }
   | { stackWith: string }
 
+/** A window's starting size: px, or a percentage of the layout's width (`'20%'`). */
+export type WindowSize = number | `${number}%`
+
 /** One window of a kind with `instances`: the app's own key for it, and its tab title. */
 export interface WindowInstance {
   key: string
@@ -99,15 +102,17 @@ function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined,
     return true
   }
   const position = positionFor(d, at)
-  d.raw.addPanel({ ...target, component: 'window', position, ...startingSize(kind.initialSize, position?.direction) })
+  d.raw.addPanel({ ...target, component: 'window', position, ...startingSize(kind.initialSize, position?.direction, d.raw.width) })
   return true
 }
 
 /** A kind's starting size, along the split it opens into: a width beside, a height above or
- *  below, nothing when it stacks as a tab. */
-function startingSize(size: number | undefined, direction: string | undefined) {
+ *  below, nothing when it stacks as a tab. A percentage is of the layout's width, beside only. */
+export function startingSize(size: WindowSize | undefined, direction: string | undefined, layoutWidth: number) {
   if (size === undefined) return {}
-  if (direction === 'left' || direction === 'right') return { initialWidth: size }
+  const beside = direction === 'left' || direction === 'right'
+  if (typeof size === 'string') return beside ? { initialWidth: Math.round(layoutWidth * parseFloat(size) / 100) } : {}
+  if (beside) return { initialWidth: size }
   if (direction === 'above' || direction === 'below') return { initialHeight: size }
   return {}
 }

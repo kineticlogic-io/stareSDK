@@ -32,9 +32,9 @@ import { getCspNonce, metaNonce } from '../csp/cspNonce.js'
 import { Button } from './Button.js'
 import { ClassificationBanner, type ClassificationBannerProps } from './ClassificationBanner.js'
 import { HostDocumentContext } from '../internal/hostDocument.js'
-import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
+import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi, type WindowSize } from './WindowLayout.helpers.js'
 
-export type { WindowInstance, WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
+export type { WindowInstance, WindowLayoutApi, WindowPlacement, WindowSize } from './WindowLayout.helpers.js'
 
 /** One kind of window the app can open. */
 export interface WindowKind {
@@ -51,8 +51,10 @@ export interface WindowKind {
   /** The tab title of one of its windows, read on each render, so a renamed subject renames the
    *  tab. Without it the title is the one the window opened with. */
   titleOf?: (windowId: string) => string
-  /** The window's size in px along the split it opens into; without it the split is even. */
-  initialSize?: number
+  /** The window's size along the split it opens into: px, or a percentage of the whole layout's
+   *  width (`'20%'`) for a window that opens beside, to the left or right. A percentage leaves a
+   *  split above or below even. Without it the split is even. */
+  initialSize?: WindowSize
   /** Asked when the window's tab close is clicked; `false` keeps the window where it is (an unsaved
    *  edit's prompt, a pane the app holds open). Without it the tab always closes. */
   onCloseRequest?: (windowId: string) => boolean
