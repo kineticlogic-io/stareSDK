@@ -78,8 +78,18 @@ function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined)
   const n = nextNumber(same.map(p => p.id))
   const id = kind.role === 'map' ? `${kindId}:${n}` : kindId
   const title = kind.role === 'map' ? `${kind.title} ${n}` : kind.title
-  d.raw.addPanel({ id, title, component: 'window', position: positionFor(d, at), initialWidth: kind.initialSize, initialHeight: kind.initialSize })
+  const position = positionFor(d, at)
+  d.raw.addPanel({ id, title, component: 'window', position, ...startingSize(kind.initialSize, position?.direction) })
   return true
+}
+
+/** A kind's starting size, along the split it opens into: a width beside, a height above or
+ *  below, nothing when it stacks as a tab. */
+function startingSize(size: number | undefined, direction: string | undefined) {
+  if (size === undefined) return {}
+  if (direction === 'left' || direction === 'right') return { initialWidth: size }
+  if (direction === 'above' || direction === 'below') return { initialHeight: size }
+  return {}
 }
 
 /** The lowest free number among `kind:n` ids, so a closed Map 2 is the next one reopened. */
