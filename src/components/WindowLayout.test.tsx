@@ -19,6 +19,7 @@ const KINDS: WindowKind[] = [
   { id: 'map', title: 'Map', icon: <svg />, role: 'map', render: ctx => { seen[ctx.windowId] = { visible: ctx.visible, poppedOut: ctx.poppedOut }; return <p>map</p> } },
   pane('log', 'Log'),
   pane('alerts', 'Alerts'),
+  { ...pane('table', 'Table'), instances: true },
 ]
 const LABELS = { popOut: 'Pop out to a new window', returnToMain: 'Return to the main window', close: 'Close' }
 
@@ -65,6 +66,38 @@ describe('opening windows', () => {
     act(() => { expect(api.open('log')).toBe(true) })
     expect(seen.log.visible).toBe(true)
     expect(byLabel('Close')).toHaveLength(2)
+  })
+
+  it('opens one window per instance of a kind with instances, and focuses an open one', () => {
+    const { api } = mount()
+    act(() => { expect(api.open('table')).toBe(false) })
+    act(() => { api.open('table', { stackWith: 'log' }, { key: 'roads', title: 'Roads' }) })
+    act(() => { api.open('table', { stackWith: 'log' }, { key: 'ports', title: 'Ports' }) })
+    expect(container.textContent).toContain('Roads')
+    expect(container.textContent).toContain('Ports')
+    act(() => { api.open('table', undefined, { key: 'roads', title: 'Roads' }) })
+    expect(seen['table:roads'].visible).toBe(true)
+    expect(seen['table:ports'].visible).toBe(false)
+    expect(api.windowIds('table').sort()).toEqual(['table:ports', 'table:roads'])
+    expect(api.isPoppedOut('table:roads')).toBe(false)
+    act(() => api.close('table:roads'))
+    expect(api.windowIds('table')).toEqual(['table:ports'])
+  })
+
+  it('keeps a map kind with instances within the map limit', () => {
+    const { api } = mount({ kinds: [...KINDS.filter(k => k.id !== 'map'), { ...KINDS[0], instances: true }], defaultLayout: a => { a.open('map', undefined, { key: '1', title: 'Map 1' }) } })
+    act(() => { expect(api.open('map', undefined, { key: '2', title: 'Map 2' })).toBe(false) })
+    expect(api.mapCount()).toBe(1)
+  })
+
+  it("titles a tab from its kind's titleOf, so a renamed subject renames it", () => {
+    let name = 'Roads'
+    const kinds = KINDS.map(k => (k.id === 'table' ? { ...k, titleOf: () => name } : k))
+    const { api, props } = mount({ kinds })
+    act(() => { api.open('table', { stackWith: 'log' }, { key: 'roads', title: 'Roads' }) })
+    name = 'Main roads'
+    act(() => root?.render(<WindowLayout {...props} kinds={[...kinds]} />))
+    expect(container.textContent).toContain('Main roads')
   })
 
   it('opens a window along an edge of the whole layout', () => {
@@ -178,6 +211,7 @@ describe('pop-out', () => {
       await new Promise(r => setTimeout(r, 50))
     })
     expect(seen['log']?.poppedOut).toBe(true)
+    expect(api.isPoppedOut('log')).toBe(true)
     expect(popout.document.body.textContent?.match(/SECRET/g)).toHaveLength(2)
     expect(popout.document.documentElement.classList.contains('ui-windows-popout--marked')).toBe(true)
     act(() => root?.unmount())

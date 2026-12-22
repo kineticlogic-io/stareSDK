@@ -39,7 +39,7 @@
  * the portaled viewport (+ any open confirm dialog) as siblings.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -47,6 +47,7 @@ import { TbX, TbAlertCircle, TbAlertTriangle, TbCircleCheck, TbInfoCircle } from
 import { Button } from './Button.js'
 import { Modal } from './Modal.js'
 import { ToastCtx } from './useToast.js'
+import { HostDocumentContext } from '../internal/hostDocument.js'
 
 export type ToastVariant = 'error' | 'success' | 'info' | 'warning'
 
@@ -96,6 +97,8 @@ export interface ConfirmOptions {
 interface ConfirmRecord extends ConfirmOptions {
   id: number
   message: string
+  /** The caller's document, where the dialog opens. */
+  doc: Document
   resolve: (value: boolean) => void
 }
 
@@ -140,10 +143,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const confirmIdRef = useRef(0)
   const [confirmQueue, setConfirmQueue] = useState<ConfirmRecord[]>([])
 
-  const confirm = useCallback((message: string, options?: ConfirmOptions) => {
+  const confirm = useCallback((message: string, options: ConfirmOptions | undefined, doc: Document) => {
     return new Promise<boolean>(resolve => {
       const id = ++confirmIdRef.current
-      setConfirmQueue(prev => [...prev, { ...options, id, message, resolve }])
+      setConfirmQueue(prev => [...prev, { ...options, id, message, doc, resolve }])
     })
   }, [])
 
@@ -182,8 +185,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return resultId
   }, [])
 
+  const value = useMemo(() => ({ toast, dismiss, confirm }), [toast, dismiss, confirm])
   return (
-    <ToastCtx.Provider value={{ toast, dismiss, confirm }}>
+    <ToastCtx.Provider value={value}>
       {children}
       <ToastViewport toasts={toasts} onDismiss={dismiss} />
       {confirmQueue.length > 0 && (
@@ -195,6 +199,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 function ConfirmDialog({ record, onResolve }: { record: ConfirmRecord; onResolve: (value: boolean) => void }) {
   return (
+    <HostDocumentContext.Provider value={record.doc}>
     <Modal title={record.title ?? 'Confirm'} onClose={() => onResolve(false)} width={380} resizable={false}>
       <div style={{ fontSize: 13, color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
         {record.message}
@@ -208,6 +213,7 @@ function ConfirmDialog({ record, onResolve }: { record: ConfirmRecord; onResolve
         </Button>
       </div>
     </Modal>
+    </HostDocumentContext.Provider>
   )
 }
 

@@ -24,6 +24,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { ToastProvider } from './Toast.js'
 import type { ToastOptions } from './Toast.js'
 import { useToast } from './useToast.js'
+import { HostDocumentContext } from '../internal/hostDocument.js'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -218,6 +219,29 @@ describe('useToast().confirm', () => {
     await act(async () => { cancelBtn.click() })
 
     expect(result).toBe(false)
+  })
+
+  it("opens in the caller's document, such as a popped-out window's", async () => {
+    const frame = document.createElement('iframe')
+    document.body.appendChild(frame)
+    const other = frame.contentDocument!
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    const apiRef: { current: ToastApi | null } = { current: null }
+    act(() => {
+      root.render(
+        <ToastProvider>
+          <HostDocumentContext.Provider value={other}><Harness apiRef={apiRef} /></HostDocumentContext.Provider>
+        </ToastProvider>,
+      )
+    })
+    act(() => { void apiRef.current!.confirm('Discard unsaved edits?') })
+    expect(other.querySelector('[role="dialog"]')?.textContent).toContain('Discard unsaved edits?')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    act(() => { root.unmount() })
+    container.remove()
+    frame.remove()
   })
 
   it('honors custom title/confirmLabel/cancelLabel', () => {

@@ -8,8 +8,9 @@
  *
  * `useToast()`'s contract is unchanged: throws if called outside a `<ToastProvider>`.
  */
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useMemo } from 'react'
 import type { ToastOptions, ConfirmOptions } from './Toast.js'
+import { useHostDocument } from '../internal/hostDocument.js'
 
 interface ToastContextValue {
   /** Raise a toast. Returns the toast id (existing id if `dedupeKey` matched). */
@@ -21,15 +22,22 @@ interface ToastContextValue {
    * `window.confirm()`. Resolves `true` on Confirm, `false` on Cancel, Esc,
    * or backdrop click. Only one confirm dialog is shown at a time — a second
    * concurrent call queues behind the first (FIFO) rather than stacking
-   * overlapping modals.
+   * overlapping modals. The dialog opens in the caller's document, so a confirm asked from a
+   * popped-out `WindowLayout` window appears in that window.
    */
   confirm: (message: string, options?: ConfirmOptions) => Promise<boolean>
 }
 
-export const ToastCtx = createContext<ToastContextValue | null>(null)
+/** What the provider holds: `confirm` also takes the document its dialog opens in. */
+interface ToastProviderValue extends Omit<ToastContextValue, 'confirm'> {
+  confirm: (message: string, options: ConfirmOptions | undefined, doc: Document) => Promise<boolean>
+}
+
+export const ToastCtx = createContext<ToastProviderValue | null>(null)
 
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastCtx)
   if (!ctx) throw new Error('useToast must be used within a ToastProvider')
-  return ctx
+  const doc = useHostDocument()
+  return useMemo(() => ({ ...ctx, confirm: (message, options) => ctx.confirm(message, options, doc) }), [ctx, doc])
 }

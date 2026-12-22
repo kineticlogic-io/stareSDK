@@ -34,17 +34,23 @@ import { ClassificationBanner, type ClassificationBannerProps } from './Classifi
 import { HostDocumentContext } from '../internal/hostDocument.js'
 import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
 
-export type { WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
+export type { WindowInstance, WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
 
 /** One kind of window the app can open. */
 export interface WindowKind {
-  /** Also the window id; a map window's id is `<id>:<n>`. */
+  /** Also the window id; a map window's id is `<id>:<n>`, an instance's `<id>:<key>`. */
   id: string
   title: string
   /** A react-icons/tb glyph. */
   icon: ReactNode
   /** `map` windows count against `maxMaps` and never pop out. */
   role: 'map' | 'pane'
+  /** A pane kind with one window per thing it shows (a table per layer): `open` takes a
+   *  `WindowInstance`, and the window's id is `<id>:<key>`. Without it a pane has one window. */
+  instances?: boolean
+  /** The tab title of one of its windows, read on each render, so a renamed subject renames the
+   *  tab. Without it the title is the one the window opened with. */
+  titleOf?: (windowId: string) => string
   /** The window's size in px along the split it opens into; without it the split is even. */
   initialSize?: number
   /** Asked when the window's tab close is clicked; `false` keeps the window where it is (an unsaved
@@ -148,12 +154,13 @@ function WindowContent({ api }: IDockviewPanelProps) {
 
 function WindowTab({ api }: IDockviewPanelHeaderProps) {
   const { kinds, mainWindowId, labels } = useLayoutContext()
+  const title = kinds.get(kindOf(api.id))?.titleOf?.(api.id) ?? api.title
   const closable = api.id !== mainWindowId
   const close = () => { if (kinds.get(kindOf(api.id))?.onCloseRequest?.(api.id) !== false) api.close() }
   return (
     <div className="ui-windows__tab">
       <span className="ui-windows__tab-icon">{kinds.get(kindOf(api.id))?.icon}</span>
-      <span className="ui-windows__tab-title">{api.title}</span>
+      <span className="ui-windows__tab-title">{title}</span>
       {closable && (
         <span onPointerDown={e => e.stopPropagation()}>
           <Button size="xs" variant="ghost" icon={<TbX />} aria-label={labels.close} title={labels.close} onClick={close} />
