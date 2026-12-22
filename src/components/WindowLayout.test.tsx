@@ -2,6 +2,7 @@
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { startingSize } from './WindowLayout.helpers.js'
 import { WindowLayout, type SavedWindowLayout, type WindowKind, type WindowLayoutApi, type WindowLayoutProps } from './WindowLayout.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -98,6 +99,13 @@ describe('opening windows', () => {
     name = 'Main roads'
     act(() => root?.render(<WindowLayout {...props} kinds={[...kinds]} />))
     expect(container.textContent).toContain('Main roads')
+  })
+
+  it("sizes a window by px along its split, or by a percentage of the layout's width beside", () => {
+    expect(startingSize(200, 'below', 1000)).toEqual({ initialHeight: 200 })
+    expect(startingSize('20%', 'left', 1600)).toEqual({ initialWidth: 320 })
+    expect(startingSize('20%', 'below', 1600)).toEqual({})
+    expect(startingSize('20%', 'within', 1600)).toEqual({})
   })
 
   it('opens a window along an edge of the whole layout', () => {

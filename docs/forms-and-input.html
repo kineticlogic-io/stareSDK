@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BhU1Q5Hg.js"></script>
+  <script type="module" crossorigin src="./assets/main-GCo0sc9b.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.74</span>
+  <span class="guide-version">v0.2.75</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -235,8 +235,9 @@
 <div class="example" data-demo="fontpicker"></div>
 <ul class="notes">
   <li>The app loads the fonts and passes each one's <code>font-family</code> stack.</li>
+  <li><code>onOpen</code> (since 0.2.75) runs each time the list opens, so an app can load its fonts only then.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">5</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>options</code> <span class="required">required</span></td><td><code>readonly FontOption[]</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string) =&gt; void</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>options</code> <span class="required">required</span></td><td><code>readonly FontOption[]</code></td><td></td></tr><tr><td><code>onChange</code> <span class="required">required</span></td><td><code>(value: string) =&gt; void</code></td><td></td></tr><tr><td><code>onOpen</code></td><td><code>() =&gt; void</code></td><td>The list opened: where an app loads the fonts it names.</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td></td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -275,7 +276,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./actions-and-controls.html"><span>Previous</span><strong>Actions and controls</strong></a><a class="pager-link pager-next" href="./overlays-and-menus.html"><span>Next</span><strong>Overlays and menus</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.74 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.75 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
