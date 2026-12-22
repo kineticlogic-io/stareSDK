@@ -1,9 +1,11 @@
 import type { DockviewApi, DockviewGroupPanel, PanelTransfer, SerializedDockview } from 'dockview-react'
 import type { WindowKind } from './WindowLayout.js'
 
-/** Where `open` puts a new window: beside another window, or stacked as a tab with it. */
+/** Where `open` puts a new window: beside another window, along one edge of the whole layout, or
+ *  stacked as a tab with another window. */
 export type WindowPlacement =
   | { beside: string; side: 'left' | 'right' | 'above' | 'below' }
+  | { edge: 'left' | 'right' | 'above' | 'below' }
   | { stackWith: string }
 
 /** The imperative surface an app's own buttons call. */
@@ -54,6 +56,7 @@ function besideMain(d: ApiDeps) {
  */
 function positionFor(d: ApiDeps, at: WindowPlacement | undefined) {
   if (!at) return besideMain(d)
+  if ('edge' in at) return { direction: DIRECTION[at.edge] }
   const ref = 'stackWith' in at ? at.stackWith : at.beside
   const panel = d.raw.getPanel(ref)
   const { mainWindowId, hideMainHeader } = d.current()

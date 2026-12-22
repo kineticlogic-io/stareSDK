@@ -67,6 +67,15 @@ describe('opening windows', () => {
     expect(byLabel('Close')).toHaveLength(2)
   })
 
+  it('opens a window along an edge of the whole layout', () => {
+    const { api } = mount({ maxMaps: 2 })
+    act(() => { api.open('map', { beside: 'map:1', side: 'right' }) })
+    act(() => { expect(api.open('alerts', { edge: 'below' })).toBe(true) })
+    expect(api.isOpen('alerts')).toBe(true)
+    const tabStrips = container.querySelectorAll('.dv-tabs-and-actions-container')
+    expect(tabStrips).toHaveLength(4)
+  })
+
   it('stops at the map limit and reuses the lowest free map number', () => {
     const { api } = mount({ maxMaps: 2 })
     act(() => { expect(api.open('map', { beside: 'map:1', side: 'below' })).toBe(true) })
