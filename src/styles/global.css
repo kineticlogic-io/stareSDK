@@ -1822,5 +1822,4 @@ html::after {
 .ui-windows__content { position: relative; height: 100%; overflow: hidden; }
 /* A popped-out window with a marking: its layout (dockview's container, sized inline) sits between
    ClassificationBanner's two bars (BANNER_HEIGHT_PX). */
-.ui-windows-popout--marked { --banner-height: 19px; }
 .ui-windows-popout--marked .dv-popout-window { top: 19px !important; height: calc(100% - 38px) !important; }
