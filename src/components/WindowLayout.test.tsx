@@ -140,6 +140,28 @@ describe('pop-out', () => {
     expect(byLabel('Pop out to a new window')).toHaveLength(1)
   })
 
+  it('marks a popped-out window with the classification banner', async () => {
+    const frame = document.createElement('iframe')
+    document.body.appendChild(frame)
+    const popout = frame.contentWindow!
+    vi.spyOn(window, 'open').mockImplementation(() => {
+      setTimeout(() => popout.dispatchEvent(new Event('load')), 0)
+      return popout
+    })
+    const { api } = mount({ marking: { enabled: true, text: 'SECRET', background: 'red', color: 'white' } })
+    expect(container.textContent).not.toContain('SECRET')
+    await act(async () => {
+      api.popOut('log')
+      await new Promise(r => setTimeout(r, 50))
+    })
+    expect(seen['log']?.poppedOut).toBe(true)
+    expect(popout.document.body.textContent?.match(/SECRET/g)).toHaveLength(2)
+    expect(popout.document.documentElement.classList.contains('ui-windows-popout--marked')).toBe(true)
+    act(() => root?.unmount())
+    root = null
+    frame.remove()
+  })
+
   it('reports a blocked window through onPopoutBlocked', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const open = vi.spyOn(window, 'open').mockReturnValue(null)

@@ -12,7 +12,7 @@
  *   through a portal: the pane keeps its state and the page's memory, and no second app loads. The
  *   page's stylesheets are copied in with the nonce from the pop-out page's own
  *   `<meta property="csp-nonce">` (its policy is its own), and the window follows theme and look.
- *   Map windows never pop out. Overlays opened inside a popped-out window (popovers, menus,
+ *   Map windows never pop out. A popped-out window carries the `marking` banner. Overlays opened inside a popped-out window (popovers, menus,
  *   dialogs, tooltips) render into and listen on that window's document.
  * - Persistence belongs to the app: `onLayoutChange` reports the layout and `saved` restores it.
  *   A pop-out restores docked, because a browser opens a new window only on a click. A saved layout
@@ -21,6 +21,7 @@
  * - `open` never stacks onto a main window with no tab strip and never places into a pop-out: a
  *   place it cannot use becomes beside the main window.
  */
+import { createPortal } from 'react-dom'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   DockviewReact, type DockviewApi, type DockviewGroupPanel, type DockviewReadyEvent, type DockviewTheme,
@@ -29,6 +30,7 @@ import {
 import { TbArrowBackUp, TbExternalLink, TbX } from 'react-icons/tb'
 import { getCspNonce, metaNonce } from '../csp/cspNonce.js'
 import { Button } from './Button.js'
+import { ClassificationBanner, type ClassificationBannerProps } from './ClassificationBanner.js'
 import { HostDocumentContext } from '../internal/hostDocument.js'
 import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
 
@@ -79,13 +81,18 @@ export interface WindowLayoutProps {
    *  its own nonce in `<meta property="csp-nonce">`, and that nonce styles the copied sheets. */
   popoutUrl: string
   labels: WindowLayoutLabels
+  /** The classification marking a popped-out window carries at its top and bottom, since the
+   *  page's own banner stays on the main window. */
+  marking?: ClassificationBannerProps
   /** The browser refused to open the pop-out window. */
   onPopoutBlocked: () => void
   onReady?: (api: WindowLayoutApi) => void
 }
 
+/** What the windows' parts read: only these, so a re-render of the app above leaves them alone. */
 interface LayoutContext {
-  props: WindowLayoutProps
+  mainWindowId: string
+  labels: WindowLayoutLabels
   kinds: ReadonlyMap<string, WindowKind>
   popOutGroup: (api: DockviewApi, group: DockviewGroupPanel) => void
 }
@@ -135,15 +142,15 @@ function WindowContent({ api }: IDockviewPanelProps) {
 }
 
 function WindowTab({ api }: IDockviewPanelHeaderProps) {
-  const { kinds, props } = useLayoutContext()
-  const closable = api.id !== props.mainWindowId
+  const { kinds, mainWindowId, labels } = useLayoutContext()
+  const closable = api.id !== mainWindowId
   return (
     <div className="ui-windows__tab">
       <span className="ui-windows__tab-icon">{kinds.get(kindOf(api.id))?.icon}</span>
       <span className="ui-windows__tab-title">{api.title}</span>
       {closable && (
         <span onPointerDown={e => e.stopPropagation()}>
-          <Button size="xs" variant="ghost" icon={<TbX />} aria-label={props.labels.close} title={props.labels.close} onClick={() => api.close()} />
+          <Button size="xs" variant="ghost" icon={<TbX />} aria-label={labels.close} title={labels.close} onClick={() => api.close()} />
         </span>
       )}
     </div>
@@ -151,10 +158,10 @@ function WindowTab({ api }: IDockviewPanelHeaderProps) {
 }
 
 function WindowActions({ group, containerApi, location }: IDockviewHeaderActionsProps) {
-  const { kinds, props, popOutGroup } = useLayoutContext()
-  if (!groupCanPopOut(group, kinds, props.mainWindowId)) return null
+  const { kinds, mainWindowId, labels, popOutGroup } = useLayoutContext()
+  if (!groupCanPopOut(group, kinds, mainWindowId)) return null
   const poppedOut = location?.type === 'popout'
-  const label = poppedOut ? props.labels.returnToMain : props.labels.popOut
+  const label = poppedOut ? labels.returnToMain : labels.popOut
   const onClick = () => { if (poppedOut) group.api.moveTo({ position: 'right' }); else popOutGroup(containerApi, group) }
   return (
     <div className="ui-windows__actions">
@@ -205,7 +212,9 @@ function hideMainTabs(d: ApiDeps) {
 }
 
 /** Builds or restores the layout once; every later call reads the latest props. */
-function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowKind>, popOutGroup: LayoutContext['popOutGroup']) {
+type SetPopouts = (popouts: readonly Window[]) => void
+
+function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowKind>, popOutGroup: LayoutContext['popOutGroup'], setPopouts: SetPopouts) {
   const latest = useRef({ props, kinds, popOutGroup })
   useEffect(() => { latest.current = { props, kinds, popOutGroup } }, [props, kinds, popOutGroup])
   return useCallback((e: DockviewReadyEvent) => {
@@ -224,15 +233,31 @@ function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowK
     hideMainTabs(d)
     guardDrops(d)
     e.api.onDidLayoutChange(() => latest.current.props.onLayoutChange(e.api.toJSON()))
+    const listPopouts = () => setPopouts(e.api.getPopouts().map(p => p.window))
+    e.api.onDidAddPopoutGroup(listPopouts)
+    e.api.onDidRemovePopoutGroup(listPopouts)
     latest.current.props.onReady?.(api)
-  }, [])
+  }, [setPopouts])
+}
+
+/** A popped-out window's classification marking: the banner's two bars at the top and bottom of
+ *  that window, with the window's layout inset between them (`.ui-windows-popout--marked`). */
+function PopoutMarking({ win, marking }: { win: Window; marking: ClassificationBannerProps }) {
+  useEffect(() => {
+    const root = win.document.documentElement
+    root.classList.add('ui-windows-popout--marked')
+    return () => root.classList.remove('ui-windows-popout--marked')
+  }, [win])
+  return createPortal(<ClassificationBanner {...marking} />, win.document.body)
 }
 
 export function WindowLayout(props: WindowLayoutProps) {
   const kinds = useMemo(() => new Map(props.kinds.map(k => [k.id, k])), [props.kinds])
   const popOutGroup = usePopOut(props)
-  const onReady = useOnReady(props, kinds, popOutGroup)
-  const ctx = useMemo(() => ({ props, kinds, popOutGroup }), [props, kinds, popOutGroup])
+  const [popouts, setPopouts] = useState<readonly Window[]>([])
+  const onReady = useOnReady(props, kinds, popOutGroup, setPopouts)
+  const { mainWindowId, labels, marking } = props
+  const ctx = useMemo(() => ({ mainWindowId, labels, kinds, popOutGroup }), [mainWindowId, labels, kinds, popOutGroup])
   return (
     <Ctx.Provider value={ctx}>
       <DockviewReact
@@ -245,6 +270,7 @@ export function WindowLayout(props: WindowLayoutProps) {
         nonce={popoutNonce}
         onReady={onReady}
       />
+      {marking?.enabled && popouts.map((win, i) => <PopoutMarking key={i} win={win} marking={marking} />)}
     </Ctx.Provider>
   )
 }
