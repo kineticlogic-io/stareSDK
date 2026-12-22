@@ -34,17 +34,20 @@ import { ClassificationBanner, type ClassificationBannerProps } from './Classifi
 import { HostDocumentContext } from '../internal/hostDocument.js'
 import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi } from './WindowLayout.helpers.js'
 
-export type { WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
+export type { WindowInstance, WindowLayoutApi, WindowPlacement } from './WindowLayout.helpers.js'
 
 /** One kind of window the app can open. */
 export interface WindowKind {
-  /** Also the window id; a map window's id is `<id>:<n>`. */
+  /** Also the window id; a map window's id is `<id>:<n>`, an instance's `<id>:<key>`. */
   id: string
   title: string
   /** A react-icons/tb glyph. */
   icon: ReactNode
   /** `map` windows count against `maxMaps` and never pop out. */
   role: 'map' | 'pane'
+  /** A pane kind with one window per thing it shows (a table per layer): `open` takes a
+   *  `WindowInstance`, and the window's id is `<id>:<key>`. Without it a pane has one window. */
+  instances?: boolean
   /** The window's size in px along the split it opens into; without it the split is even. */
   initialSize?: number
   /** Asked when the window's tab close is clicked; `false` keeps the window where it is (an unsaved

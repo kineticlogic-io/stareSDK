@@ -8,10 +8,18 @@ export type WindowPlacement =
   | { edge: 'left' | 'right' | 'above' | 'below' }
   | { stackWith: string }
 
+/** One window of a kind with `instances`: the app's own key for it, and its tab title. */
+export interface WindowInstance {
+  key: string
+  title: string
+}
+
 /** The imperative surface an app's own buttons call. */
 export interface WindowLayoutApi {
-  /** Opens a window of this kind, or focuses the open one; returns false at the map limit. */
-  open: (kindId: string, at?: WindowPlacement) => boolean
+  /** Opens a window of this kind, or focuses the open one; returns false at the map limit, and
+   *  for a kind with `instances` opened without one. A kind with `instances` opens one window per
+   *  key, `<kind>:<key>`. */
+  open: (kindId: string, at?: WindowPlacement, instance?: WindowInstance) => boolean
   close: (windowId: string) => void
   isOpen: (kindId: string) => boolean
   mapCount: () => number
@@ -65,21 +73,28 @@ function positionFor(d: ApiDeps, at: WindowPlacement | undefined) {
   return 'stackWith' in at ? { referencePanel: ref, direction: 'within' as const } : { referencePanel: ref, direction: DIRECTION[at.side] }
 }
 
-function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined): boolean {
-  const { kinds, maxMaps } = d.current()
-  const kind = kinds.get(kindId)
+/** The id and tab title of this kind's window, or null when a new one may not open (no instance
+ *  for a kind with `instances`, or the map limit). A map always opens a new window. */
+function newWindow(d: ApiDeps, kind: WindowKind, instance: WindowInstance | undefined): { id: string; title: string } | null {
+  if (kind.instances) return instance ? { id: `${kind.id}:${instance.key}`, title: instance.title } : null
+  if (kind.role === 'pane') return { id: kind.id, title: kind.title }
+  if (countMaps(d) >= d.current().maxMaps) return null
+  const n = nextNumber(d.raw.panels.filter(p => kindOf(p.id) === kind.id).map(p => p.id))
+  return { id: `${kind.id}:${n}`, title: `${kind.title} ${n}` }
+}
+
+function openWindow(d: ApiDeps, kindId: string, at: WindowPlacement | undefined, instance: WindowInstance | undefined): boolean {
+  const kind = d.current().kinds.get(kindId)
   if (!kind) return false
-  const same = d.raw.panels.filter(p => kindOf(p.id) === kindId)
-  if (kind.role === 'pane' && same.length > 0) {
-    same[0].api.setActive()
+  const target = newWindow(d, kind, instance)
+  if (!target) return false
+  const open = d.raw.getPanel(target.id)
+  if (open) {
+    open.api.setActive()
     return true
   }
-  if (kind.role === 'map' && countMaps(d) >= maxMaps) return false
-  const n = nextNumber(same.map(p => p.id))
-  const id = kind.role === 'map' ? `${kindId}:${n}` : kindId
-  const title = kind.role === 'map' ? `${kind.title} ${n}` : kind.title
   const position = positionFor(d, at)
-  d.raw.addPanel({ id, title, component: 'window', position, ...startingSize(kind.initialSize, position?.direction) })
+  d.raw.addPanel({ ...target, component: 'window', position, ...startingSize(kind.initialSize, position?.direction) })
   return true
 }
 
@@ -111,7 +126,7 @@ function countMaps(d: ApiDeps): number {
 
 export function makeWindowApi(d: ApiDeps): WindowLayoutApi {
   return {
-    open: (kindId, at) => openWindow(d, kindId, at),
+    open: (kindId, at, instance) => openWindow(d, kindId, at, instance),
     close: id => { if (id !== d.current().mainWindowId) d.raw.getPanel(id)?.api.close() },
     isOpen: kindId => d.raw.panels.some(p => kindOf(p.id) === kindId),
     mapCount: () => countMaps(d),
