@@ -208,6 +208,39 @@ export function restoreLayout(d: ApiDeps, saved: SerializedDockview): boolean {
   return true
 }
 
+interface GroupSize { width: number; height: number }
+
+/** Each docked window group's size, but the main window's. */
+function sizesBesideMain(d: ApiDeps): Map<string, GroupSize> {
+  const main = d.raw.getPanel(d.current().mainWindowId)?.group
+  const sizes = new Map<string, GroupSize>()
+  for (const g of d.raw.groups) {
+    if (g !== main && g.api.location.type === 'grid') sizes.set(g.id, { width: g.api.width, height: g.api.height })
+  }
+  return sizes
+}
+
+/**
+ * A closed window's space goes to the main window: every other docked window keeps the size it had
+ * before the close, rather than the split sharing the space out evenly. Each resize can take from a
+ * neighbour already set, so the sizes are set twice.
+ */
+export function keepSizesOnClose(d: ApiDeps): void {
+  let before: Map<string, GroupSize> | null = null
+  d.raw.onWillMutateLayout(e => { before = e.kind === 'remove' ? sizesBesideMain(d) : null })
+  d.raw.onDidMutateLayout(e => {
+    const sizes = before
+    before = null
+    if (e.kind !== 'remove' || !sizes) return
+    for (let pass = 0; pass < 2; pass++) {
+      for (const g of d.raw.groups) {
+        const size = sizes.get(g.id)
+        if (size && g.api.location.type === 'grid') g.api.setSize(size)
+      }
+    }
+  })
+}
+
 /** Whether a drag would carry a map window or the main window into a pop-out window. */
 export function dropsAnchorIntoPopout(d: ApiDeps, target: DockviewGroupPanel | undefined, data: PanelTransfer | undefined): boolean {
   if (!target || target.api.location.type !== 'popout' || !data) return false

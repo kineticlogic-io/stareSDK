@@ -32,7 +32,7 @@ import { getCspNonce, metaNonce } from '../csp/cspNonce.js'
 import { Button } from './Button.js'
 import { ClassificationBanner, type ClassificationBannerProps } from './ClassificationBanner.js'
 import { HostDocumentContext } from '../internal/hostDocument.js'
-import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi, type WindowSize } from './WindowLayout.helpers.js'
+import { dropsAnchorIntoPopout, followTheme, groupCanPopOut, keepSizesOnClose, kindOf, makeWindowApi, restoreLayout, type ApiDeps, type WindowLayoutApi, type WindowSize } from './WindowLayout.helpers.js'
 
 export type { WindowInstance, WindowLayoutApi, WindowPlacement, WindowSize } from './WindowLayout.helpers.js'
 
@@ -247,6 +247,7 @@ function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowK
     if (!saved || !restoreLayout(d, saved)) defaultLayout(api)
     hideMainTabs(d)
     guardDrops(d)
+    keepSizesOnClose(d)
     e.api.onDidLayoutChange(() => latest.current.props.onLayoutChange(e.api.toJSON()))
     const listPopouts = () => setPopouts(e.api.getPopouts().map(p => p.window))
     e.api.onDidAddPopoutGroup(listPopouts)
