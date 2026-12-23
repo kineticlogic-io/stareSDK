@@ -1854,7 +1854,6 @@ function TrayDemo() {
 }
 
 const TimeSeriesChartDemo = lazy(() => import('./views').then(m => ({ default: m.TimeSeriesChartDemo })))
-const NetworkGraphDemo = lazy(() => import('./views').then(m => ({ default: m.NetworkGraphDemo })))
 const GraphViewDemo = lazy(() => import('./views').then(m => ({ default: m.GraphViewDemo })))
 const FlowCanvasDemo = lazy(() => import('./views').then(m => ({ default: m.FlowCanvasDemo })))
 const MapViewDemo = lazy(() => import('./views').then(m => ({ default: m.MapViewDemo })))
@@ -1986,7 +1985,6 @@ export const DEMOS: Record<string, ComponentType> = {
   tray: TrayDemo,
   timeserieschart: TimeSeriesChartDemo,
   graphview: GraphViewDemo,
-  networkgraph: NetworkGraphDemo,
   flowcanvas: FlowCanvasDemo,
   mapview: MapViewDemo,
   notebookoutput: NotebookOutputDemo,

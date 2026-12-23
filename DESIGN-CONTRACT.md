@@ -21,7 +21,7 @@ its own `CLAUDE.md` Product Bar. Where this document and OpenStare's `CLAUDE.md`
 5. **No placeholder states.** Every view handles loading, empty and error explicitly, with real
    copy. No dead controls, no console spam.
 6. **Compositor-safe motion only.** Animate `transform`, `opacity` and `filter`; never width,
-   height, top/left or colours on a loop. One sanctioned exception: `GraphView` edges marked
+   height, top/left or colours on a loop. One sanctioned exception: `FlowCanvas` edges marked
    `animated` move their dashes (stroke-dashoffset) to show data flowing; they are drawn still
    under `prefers-reduced-motion`. Use it only for flows, never for decoration.
 7. **Tight, not oversized.** Components are compact by default. Do not scale them up to fill space;
@@ -122,9 +122,8 @@ Every page is a full-height column, top to bottom:
 | File input | `FileDropZone` | bare file input |
 | JSON / text editing | `CodeEditor` (`staresdk/code-editor`) | `<textarea>` |
 | Points on a map | `MapView` (`staresdk/map-view`) | a second map library |
-| Lineage, provenance, dependencies (a directed graph) | `GraphView` (`staresdk/graph-view`) | hand-drawn SVG, lists of edges standing in for a graph |
-| A network of linked rows to analyse (who met whom, an organisation, contacts) | `NetworkGraph` (`staresdk/network-graph`; node and link colours and icons are data, the same in every theme) | `GraphView` for thousands of nodes, a second graph library |
-| A pipeline or topology with data moving through it | `GraphView` with `animated` edges (left to right; narrow `width` on stage nodes and a smaller `layerGap` so long chains stay legible; `tone` `warning`/`danger` on failing nodes, `muted` on switched-off ones) | CSS-animated divs, GIFs |
+| A network of linked rows to analyse (who met whom, an organisation, contacts), or lineage, provenance and dependencies | `GraphView` (`staresdk/graph-view`; node and link colours and icons are data, the same in every theme; `layout="hierarchy"` for a directed graph) | hand-drawn SVG, lists of edges standing in for a graph, a second graph library |
+| A pipeline or topology with data moving through it | `FlowCanvas` with `readOnly` and `animated` edges (`staresdk/flow-canvas`) | CSS-animated divs, GIFs |
 | Values over time (rates, lag, sizes) | `TimeSeriesChart` (`staresdk/chart`; series pick a `tone`, never a colour) | a second chart library, hand-drawn sparklines |
 | Dated events and periods (a chronology, a history) | `Timeline` (entries pick a `tone`, never a colour; `onSelect` opens the detail) | a `TimeSeriesChart` bent to show events, a hand-built Gantt |
 | Playing data back over time (per-series lanes, a time range, play and step) | `PlaybackTimeline` (controlled; the caller's clock advances it with `advanceSelection`) | a `RangeSlider` with hand-rolled play buttons, a second timer inside a component |

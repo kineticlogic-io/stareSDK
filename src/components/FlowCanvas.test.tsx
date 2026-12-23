@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { act } from 'react'
 import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
-import { FlowCanvas, FLOW_NODE_MIME, flowCanvasThemeVars, type FlowCanvasEdge, type FlowCanvasNode, type FlowCanvasProps } from './FlowCanvas.js'
+import { FlowCanvas, FLOW_NODE_MIME, flowCanvasThemeVars, type FlowCanvasEdge, type FlowCanvasNode, type FlowCanvasProps, flowEdges } from './FlowCanvas.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -93,6 +93,14 @@ describe('flowCanvasThemeVars', () => {
     const group = el.querySelector('[role="group"][aria-label="Feed"]') as HTMLElement
     expect(group.style.getPropertyValue('--xy-edge-stroke')).toBe('var(--color-text-secondary)')
     expect(group.style.getPropertyValue('--xy-background-color')).toBe('var(--color-bg-primary)')
+  })
+})
+
+describe('flowEdges', () => {
+  it('keeps moving dashes on animated edges, and draws them still under reduced motion', () => {
+    const flowing = [{ id: 'e1', source: 'src', target: 'tx', animated: true }, { id: 'e2', source: 'tx', target: 'out' }]
+    expect(flowEdges(flowing, false)).toBe(flowing)
+    expect(flowEdges(flowing, true).map(e => e.animated)).toEqual([false, undefined])
   })
 })
 

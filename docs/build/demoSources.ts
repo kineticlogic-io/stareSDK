@@ -29,7 +29,6 @@ interface ParsedFile {
 /** A stylesheet the example needs alongside a package entry point. */
 const ENTRY_STYLES: Record<string, string[]> = {
   '@kineticlogic/staresdk/chart': ['uplot/dist/uPlot.min.css'],
-  '@kineticlogic/staresdk/graph-view': ['@xyflow/react/dist/style.css'],
   '@kineticlogic/staresdk/flow-canvas': ['@xyflow/react/dist/style.css'],
   '@kineticlogic/staresdk/map-view': ['maplibre-gl/dist/maplibre-gl.css'],
 }

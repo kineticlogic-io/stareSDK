@@ -1,110 +1,203 @@
 // @vitest-environment jsdom
 import { createRoot } from 'react-dom/client'
 import { act } from 'react'
-import { describe, it, expect, afterEach, beforeAll } from 'vitest'
-import { GraphView, fixedHandles, layoutGraph, toFlowEdges, type GraphViewEdge, type GraphViewNode } from './GraphView.js'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { GraphView, type GraphViewLink, type GraphViewNode } from './GraphView.js'
+import { dashSegments, fitView, hierarchyLayout, networkLayout, nextSelection, resolveLinks, seedPositions } from './GraphView.helpers.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-beforeAll(() => {
-  // React Flow measures its container; jsdom has no layout engine.
-  ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+interface FakeLayer { id: string; props: { data: unknown } }
+interface DeckProps {
+  layers?: Array<FakeLayer | null>
+  onClick?: (info: { object?: number }, event: { srcEvent: Partial<MouseEvent> }) => void
+}
+
+// jsdom has no WebGL: the canvas is replaced by a recorder of what the component hands deck.gl.
+const decks = vi.hoisted(() => [] as Array<{ props: DeckProps; finalized: boolean }>)
+vi.mock('@deck.gl/core', () => ({
+  OrthographicView: class {},
+  Deck: class {
+    props: DeckProps
+    finalized = false
+    constructor(props: DeckProps) {
+      this.props = props
+      decks.push(this)
+    }
+    setProps(next: DeckProps) {
+      this.props = { ...this.props, ...next }
+    }
+    finalize() {
+      this.finalized = true
+    }
+  },
+}))
+vi.mock('@deck.gl/layers', () => {
+  const layer = class {
+    id: string
+    props: { data: unknown }
+    constructor(props: { id: string; data: unknown }) {
+      this.id = props.id
+      this.props = props
+    }
   }
-  // Edges render straight away (fixed handles); their labels measure text, which jsdom cannot.
-  ;(SVGElement.prototype as unknown as { getBBox: () => DOMRect }).getBBox = () => ({ x: 0, y: 0, width: 40, height: 10 }) as DOMRect
+  return { IconLayer: layer, LineLayer: layer, ScatterplotLayer: layer, TextLayer: layer }
 })
 
 const cleanups: Array<() => void> = []
-afterEach(() => cleanups.splice(0).forEach((f) => f()))
+afterEach(() => {
+  cleanups.splice(0).forEach(f => f())
+  decks.length = 0
+  vi.useRealTimers()
+})
 
 const nodes: GraphViewNode[] = [
-  { id: 'ais/1', label: 'ais/366123456', sublabel: 'source track' },
-  { id: 'adsb/1', label: 'adsb/ae1234', sublabel: 'source track', tone: 'muted' },
-  { id: 'OTK1', label: 'tms-OTK000000001', sublabel: 'system track', tone: 'accent' },
-  { id: 'ent', label: 'ent-1', sublabel: 'card' },
+  { id: 'a', label: 'Alpha' },
+  { id: 'b', label: 'Bravo' },
+  { id: 'c', label: 'Charlie' },
 ]
-const edges: GraphViewEdge[] = [
-  { id: 'e1', source: 'ais/1', target: 'OTK1', label: 'REPORTS_FOR' },
-  { id: 'e2', source: 'adsb/1', target: 'OTK1', label: 'REPORTS_FOR', ended: true },
-  { id: 'e3', source: 'OTK1', target: 'ent', label: 'CARD' },
+const links: GraphViewLink[] = [
+  { id: 'ab', source: 'a', target: 'b' },
+  { id: 'bc', source: 'b', target: 'c' },
+  { id: 'gone', source: 'a', target: 'missing' },
 ]
 
-describe('layoutGraph', () => {
-  it('puts each edge target in a later layer', () => {
-    const p = layoutGraph(nodes, edges, 'LR')
-    expect(p['OTK1'].x).toBeGreaterThan(p['ais/1'].x)
-    expect(p['ent'].x).toBeGreaterThan(p['OTK1'].x)
-    expect(p['ais/1'].x).toBe(p['adsb/1'].x)
-    const tb = layoutGraph(nodes, edges, 'TB')
-    expect(tb['OTK1'].y).toBeGreaterThan(tb['ais/1'].y)
+function mount(ui: React.ReactElement) {
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const root = createRoot(host)
+  act(() => root.render(ui))
+  cleanups.push(() => {
+    act(() => root.unmount())
+    host.remove()
+  })
+  return { host, rerender: (next: React.ReactElement) => act(() => root.render(next)) }
+}
+
+/** Runs animation frames until the layout has settled. */
+function settle() {
+  act(() => {
+    vi.advanceTimersByTime(5000)
+  })
+}
+
+function layerData(id: string): unknown {
+  return decks[0].props.layers?.find(l => l?.id === id)?.props.data
+}
+
+describe('graph helpers', () => {
+  it('drops a link whose end is not a node', () => {
+    expect(resolveLinks(nodes, links)).toEqual([[0, 1], [1, 2]])
   })
 
-  it('spaces layers to fit edge labels', () => {
-    const p = layoutGraph(nodes, edges, 'LR')
-    // Gap between the source column and the system track fits "REPORTS_FOR".
-    expect(p['OTK1'].x - (p['ais/1'].x + 200)).toBeGreaterThanOrEqual('REPORTS_FOR'.length * 7.5)
+  it('keeps the place of a node that stays and puts a new node beside its neighbour', () => {
+    const seeded = seedPositions(nodes, [[0, 1], [1, 2]], new Map([['a', [100, 200]]]))
+    expect([seeded[0], seeded[1]]).toEqual([100, 200])
+    expect(Math.hypot(seeded[2] - 100, seeded[3] - 200)).toBeLessThan(200)
   })
 
-  it('honours node widths and a tighter layer gap', () => {
-    const chain: GraphViewNode[] = [
-      { id: 'a', label: 'a', width: 100 },
-      { id: 'b', label: 'b', width: 100 },
-    ]
-    const p = layoutGraph(chain, [{ id: 'ab', source: 'a', target: 'b' }], 'LR', 40)
-    expect(p['b'].x - (p['a'].x + 100)).toBe(40)
+  it('settles a network layout with every node at a finite, distinct place', () => {
+    const run = networkLayout(seedPositions(nodes, [[0, 1], [1, 2]], new Map()), [[0, 1], [1, 2]])
+    let guard = 0
+    while (!run.step(50) && guard++ < 1000);
+    expect([...run.positions].every(Number.isFinite)).toBe(true)
+    expect(new Set([0, 1, 2].map(i => `${run.positions[i * 2]},${run.positions[i * 2 + 1]}`)).size).toBe(3)
   })
 
-  it('ignores edges to unknown nodes', () => {
-    const p = layoutGraph(nodes.slice(0, 1), edges)
-    expect(Object.keys(p)).toEqual(['ais/1'])
+  it('puts each link target on a lower layer in a hierarchy', () => {
+    const run = hierarchyLayout(3, [[0, 1], [1, 2]])
+    expect(run.step(10)).toBe(true)
+    expect(run.positions[3]).toBeGreaterThan(run.positions[1])
+    expect(run.positions[5]).toBeGreaterThan(run.positions[3])
+  })
+
+  it('lays a hierarchy out left to right when asked', () => {
+    const run = hierarchyLayout(3, [[0, 1], [1, 2]], 'LR')
+    expect(run.positions[2]).toBeGreaterThan(run.positions[0])
+    expect(run.positions[4]).toBeGreaterThan(run.positions[2])
+  })
+
+  it('cuts an ended link into dashes along its length', () => {
+    const dashes = dashSegments(new Float32Array([0, 0, 24, 0]), [0])
+    expect([...dashes]).toEqual([0, 0, 7, 0, 12, 0, 19, 0])
+  })
+
+  it('fits the view to the graph and stays at the origin for an empty one', () => {
+    expect(fitView(new Float32Array(), 800, 600)).toEqual({ target: [0, 0, 0], zoom: 0 })
+    const view = fitView(new Float32Array([0, 0, 1600, 0]), 800, 600)
+    expect(view.target).toEqual([800, 0, 0])
+    expect(view.zoom).toBeLessThan(0)
+  })
+
+  it('selects one node, toggles with a modifier and clears on empty space', () => {
+    expect(nextSelection(['a'], 'b', false)).toEqual(['b'])
+    expect(nextSelection(['a'], 'b', true)).toEqual(['a', 'b'])
+    expect(nextSelection(['a', 'b'], 'a', true)).toEqual(['b'])
+    expect(nextSelection(['a'], null, false)).toEqual([])
+    expect(nextSelection(['a'], null, true)).toEqual(['a'])
   })
 })
 
 describe('GraphView', () => {
-  it('renders every node label inside a labelled group', () => {
-    const el = document.createElement('div')
-    document.body.appendChild(el)
-    const root = createRoot(el)
-    act(() => root.render(<GraphView aria-label="Track lineage" nodes={nodes} edges={edges} height={300} />))
-    cleanups.push(() => {
-      act(() => root.unmount())
-      el.remove()
-    })
-    const group = el.querySelector('[role="group"][aria-label="Track lineage"]') as HTMLElement
-    expect(group).toBeTruthy()
-    for (const n of nodes) expect(group.textContent).toContain(n.label)
-    expect(group.textContent).toContain('system track')
-    // Every edge draws without waiting for its handles to be measured.
-    expect(group.querySelectorAll('.react-flow__edge')).toHaveLength(edges.length)
+  it('names the region and shows the placeholder only while there are no nodes', () => {
+    const { host, rerender } = mount(<GraphView aria-label="Contacts" nodes={[]} links={[]} placeholder={<p>No rows yet</p>} />)
+    expect(host.querySelector('[aria-label="Contacts"]')).not.toBeNull()
+    expect(host.textContent).toContain('No rows yet')
+    rerender(<GraphView aria-label="Contacts" nodes={nodes} links={links} placeholder={<p>No rows yet</p>} />)
+    expect(host.textContent).not.toContain('No rows yet')
   })
-})
 
-describe('fixedHandles', () => {
-  it('places the target on the leading side and the source on the trailing side, mid-box', () => {
-    const [t, s] = fixedHandles(136, true)
-    expect(t).toMatchObject({ type: 'target', position: 'left', x: 0 })
-    expect(s).toMatchObject({ type: 'source', position: 'right', x: 135 })
-    expect(t.y).toBe(s.y)
-    const [tt, ss] = fixedHandles(136, false)
-    expect(tt).toMatchObject({ type: 'target', position: 'top', y: 0 })
-    expect(ss).toMatchObject({ type: 'source', position: 'bottom' })
-    expect(tt.x).toBe(ss.x)
+  it('draws every node, the links between them and a label each', () => {
+    mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} />)
+    settle()
+    expect(layerData('circles')).toEqual([0, 1, 2])
+    expect(layerData('labels')).toEqual([0, 1, 2])
+    expect((layerData('links') as { length: number }).length).toBe(2)
   })
-})
 
-describe('toFlowEdges', () => {
-  const flow: GraphViewEdge[] = [
-    { id: 'a', source: 'x', target: 'y', animated: true },
-    { id: 'b', source: 'x', target: 'y', animated: true, ended: true },
-    { id: 'c', source: 'x', target: 'y' },
-  ]
-  it('animates flowing edges, never ended ones', () => {
-    expect(toFlowEdges(flow).map((e) => e.animated)).toEqual([true, false, false])
+  it('draws a node with an icon from the atlas and the rest as circles', () => {
+    const icons = { atlas: 'atlas.png', mapping: { ship: { x: 0, y: 0, width: 32, height: 32 } } }
+    mount(<GraphView aria-label="Contacts" nodes={[{ id: 'a', icon: 'ship' }, { id: 'b' }]} links={[]} icons={icons} />)
+    settle()
+    expect(layerData('icons')).toEqual([0])
+    expect(layerData('circles')).toEqual([1])
   })
-  it('draws everything still under reduced motion', () => {
-    expect(toFlowEdges(flow, true).map((e) => e.animated)).toEqual([false, false, false])
+
+  it('draws an ended link as dashes, and link text and second label lines where given', () => {
+    const marked = [{ id: 'ab', source: 'a', target: 'b', label: 'REPORTS_FOR' }, { id: 'bc', source: 'b', target: 'c', ended: true }]
+    mount(<GraphView aria-label="Lineage" nodes={[{ ...nodes[0], sublabel: 'source track' }, nodes[1], nodes[2]]} links={marked} layout="hierarchy" direction="LR" />)
+    settle()
+    expect((layerData('ended-links') as { length: number }).length).toBeGreaterThan(0)
+    expect(layerData('link-labels')).toEqual([0])
+    expect(layerData('sublabels')).toEqual([0])
+  })
+
+  it('rings the selected nodes', () => {
+    mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['b']} />)
+    settle()
+    expect(layerData('selection')).toEqual([1])
+  })
+
+  it('reports a click as the new selection', () => {
+    const onSelect = vi.fn()
+    mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['a']} onSelect={onSelect} />)
+    settle()
+    decks[0].props.onClick?.({ object: 1 }, { srcEvent: {} })
+    expect(onSelect).toHaveBeenLastCalledWith(['b'])
+    decks[0].props.onClick?.({ object: 2 }, { srcEvent: { shiftKey: true } })
+    expect(onSelect).toHaveBeenLastCalledWith(['a', 'c'])
+    decks[0].props.onClick?.({}, { srcEvent: {} })
+    expect(onSelect).toHaveBeenLastCalledWith([])
+  })
+
+  it('keeps one canvas across data changes and releases it on unmount', () => {
+    const { rerender } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} />)
+    rerender(<GraphView aria-label="Contacts" nodes={nodes.slice(0, 2)} links={links} />)
+    settle()
+    expect(decks).toHaveLength(1)
+    expect(layerData('circles')).toEqual([0, 1])
+    cleanups.splice(0).forEach(f => f())
+    expect(decks[0].finalized).toBe(true)
   })
 })

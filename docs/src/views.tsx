@@ -1,4 +1,4 @@
-// The optional-entry-point examples: TimeSeriesChart (uplot), GraphView (React Flow + dagre),
+// The optional-entry-point examples: TimeSeriesChart (uplot), GraphView (deck.gl),
 // FlowCanvas (React Flow), MapView (MapLibre), CodeEditor (CodeMirror) and WindowLayout (dockview). Loaded on demand from demos.tsx, the way an app
 // imports them from their own subpaths.
 import 'uplot/dist/uPlot.min.css'
@@ -12,8 +12,7 @@ import { TbArrowsShuffle, TbBellRinging, TbFocusCentered, TbMap, TbMessages, TbP
 import { addEdge, applyEdgeChanges, applyNodeChanges, Handle, Position, type Connection, type EdgeChange, type NodeChange, type NodeProps } from '@xyflow/react'
 import { Badge, Button, SegmentedControl, useToast } from '../../src/index'
 import { TimeSeriesChart } from '../../src/chart'
-import { GraphView, type GraphViewEdge, type GraphViewNode } from '../../src/graph-view'
-import { NetworkGraph, type NetworkGraphLink, type NetworkGraphNode } from '../../src/network-graph'
+import { GraphView, type GraphViewLink, type GraphViewNode } from '../../src/graph-view'
 import { FlowCanvas, type FlowCanvasEdge, type FlowCanvasNode, type FlowPaletteItem } from '../../src/flow-canvas'
 import { MapView, type MapArea, type MapLine, type MapPoint } from '../../src/map-view'
 import { NotebookOutput, type NotebookOutputData } from '../../src/notebook-output'
@@ -55,67 +54,29 @@ export function TimeSeriesChartDemo() {
 
 // ---------------------------------------------------------------- GraphView
 
-const PIPELINE_NODES: GraphViewNode[] = [
-  { id: 'radar', label: 'Radar', sublabel: 'source', width: 120 },
-  { id: 'ais', label: 'AIS', sublabel: 'source', width: 120 },
-  { id: 'adsb', label: 'ADS-B', sublabel: 'source', tone: 'warning', width: 120 },
-  { id: 'eo', label: 'EO tower', sublabel: 'switched off', tone: 'muted', width: 120 },
-  { id: 'normalise', label: 'Normalise', sublabel: 'stage', width: 120 },
-  { id: 'fuse', label: 'Fuse', sublabel: 'tracker', tone: 'accent', width: 120 },
-  { id: 'store', label: 'Track DB', sublabel: 'sink', width: 120 },
-  { id: 'nats', label: 'NATS out', sublabel: 'failing', tone: 'danger', width: 120 },
-]
-
-const PIPELINE_EDGES: GraphViewEdge[] = [
-  { id: 'e1', source: 'radar', target: 'normalise', animated: true },
-  { id: 'e2', source: 'ais', target: 'normalise', animated: true },
-  { id: 'e3', source: 'adsb', target: 'normalise', animated: true, label: 'lagging' },
-  { id: 'e4', source: 'eo', target: 'normalise', ended: true },
-  { id: 'e5', source: 'normalise', target: 'fuse', animated: true },
-  { id: 'e6', source: 'fuse', target: 'store', animated: true },
-  { id: 'e7', source: 'fuse', target: 'nats' },
-]
-
-export function GraphViewDemo() {
-  const [selected, setSelected] = useState<string | null>('fuse')
-  const node = PIPELINE_NODES.find(n => n.id === selected)
-  return (
-    <div className="stack" style={{ gap: 'var(--space-sm)' }}>
-      <GraphView aria-label="Ingest pipeline" nodes={PIPELINE_NODES} edges={PIPELINE_EDGES} height={300} layerGap={48}
-        selectedId={selected} onNodeClick={setSelected} />
-      <span className="caption">
-        {node ? <>Selected <strong>{node.label}</strong> ({node.sublabel}). </> : null}
-        Animated edges carry data; the dashed edge has ended. Click a node to select it.
-      </span>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------- NetworkGraph
-
 const VESSELS = ['Arctic Dawn', 'Baltic Star', 'Coral Reef', 'Delta Queen', 'Ebb Tide', 'Fair Wind', 'Gulf Runner', 'Harbor Light']
 const MEETINGS = 6
 const VESSEL_COLOR = '#4FA3D9'
 const MEETING_COLOR = '#E0A33A'
 
-const NETWORK_NODES: NetworkGraphNode[] = [
+const NETWORK_NODES: GraphViewNode[] = [
   ...VESSELS.map((label, i) => ({ id: `v${i}`, label, color: VESSEL_COLOR })),
-  ...Array.from({ length: MEETINGS }, (_, i) => ({ id: `m${i}`, label: `Meeting ${i + 1}`, color: MEETING_COLOR, size: 16, dimmed: i > 3 })),
+  ...Array.from({ length: MEETINGS }, (_, i) => ({ id: `m${i}`, label: `Meeting ${i + 1}`, sublabel: 'stop', color: MEETING_COLOR, size: 16, dimmed: i > 3 })),
 ]
 
-const NETWORK_LINKS: NetworkGraphLink[] = Array.from({ length: MEETINGS }, (_, i) => [
-  { id: `m${i}a`, source: `v${i % VESSELS.length}`, target: `m${i}`, dimmed: i > 3 },
-  { id: `m${i}b`, source: `v${(i * 3 + 1) % VESSELS.length}`, target: `m${i}`, dimmed: i > 3 },
+const NETWORK_LINKS: GraphViewLink[] = Array.from({ length: MEETINGS }, (_, i) => [
+  { id: `m${i}a`, source: `v${i % VESSELS.length}`, target: `m${i}`, dimmed: i > 3, label: i === 0 ? 'first seen' : undefined },
+  { id: `m${i}b`, source: `v${(i * 3 + 1) % VESSELS.length}`, target: `m${i}`, dimmed: i > 3, ended: i === 2 },
 ]).flat()
 
-export function NetworkGraphDemo() {
+export function GraphViewDemo() {
   const [selected, setSelected] = useState<string[]>(['v1'])
   const [layout, setLayout] = useState<'network' | 'hierarchy'>('network')
   return (
     <div className="stack" style={{ gap: 'var(--space-sm)' }}>
       <SegmentedControl aria-label="Layout" value={layout} onChange={setLayout}
         options={[{ value: 'network', label: 'Network' }, { value: 'hierarchy', label: 'Hierarchy' }]} />
-      <NetworkGraph aria-label="Vessel meetings" nodes={NETWORK_NODES} links={NETWORK_LINKS} layout={layout}
+      <GraphView aria-label="Vessel meetings" nodes={NETWORK_NODES} links={NETWORK_LINKS} layout={layout}
         selectedIds={selected} onSelect={setSelected} style={{ height: 440 }} />
       <span className="caption">
         {selected.length} selected. Blue nodes are vessels, amber ones the meetings that link them; the faded meetings are outside the time range.

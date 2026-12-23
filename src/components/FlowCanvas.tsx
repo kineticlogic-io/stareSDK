@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useRef, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import {
   Background,
   BackgroundVariant,
@@ -43,6 +43,8 @@ import { Button } from './Button.js'
  * - **Keyboard**: Delete or Backspace removes the selected step or connection (reported through
  *   `onNodesChange`/`onEdgesChange`, so the consumer decides).
  * - **Read only**: `readOnly` shows the flow without dragging, connecting, deleting or a palette.
+ * - **Motion**: an edge with `animated: true` carries moving dashes from source to target, for data
+ *   moving through a pipeline; under `prefers-reduced-motion` it is drawn still.
  *
  * Node renderers receive `isConnectable` (false when `readOnly`) and pass it to their `Handle`s, so a
  * read-only flow shows no connectable handles.
@@ -52,6 +54,15 @@ import { Button } from './Button.js'
  */
 export type FlowCanvasNode = Node
 export type FlowCanvasEdge = Edge
+
+/** The edges as drawn: `still` (reduced motion) draws animated edges without their moving dashes. Exported for tests. */
+export function flowEdges(edges: FlowCanvasEdge[], still: boolean): FlowCanvasEdge[] {
+  return still ? edges.map(e => (e.animated ? { ...e, animated: false } : e)) : edges
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
 
 export interface FlowPaletteItem {
   /** The node type the consumer creates (`onDropNode`'s first argument). */
@@ -291,6 +302,7 @@ function Canvas(props: FlowCanvasProps) {
     minimap = false,
   } = props
   const { screenToFlowPosition } = useReactFlow()
+  const shownEdges = useMemo(() => flowEdges(edges, prefersReducedMotion()), [edges])
   const pane = useRef<HTMLDivElement>(null)
 
   const dropAt = useCallback(
@@ -331,7 +343,7 @@ function Canvas(props: FlowCanvasProps) {
       >
         <ReactFlow
           nodes={nodes}
-          edges={edges}
+          edges={shownEdges}
           nodeTypes={nodeTypes}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}

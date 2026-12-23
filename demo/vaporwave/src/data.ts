@@ -132,17 +132,17 @@ export const FEED_NODES = [
   { id: 'desk', label: 'Security desk', sublabel: 'fuse', tone: 'accent' as const },
   { id: 'log', label: 'Incident log', sublabel: 'sink' },
   { id: 'callbox', label: 'Police callbox', sublabel: 'line down', tone: 'danger' as const },
-].map((n) => ({ ...n, width: 132 }))
+]
 
-export const FEED_EDGES = [
-  { id: 'f1', source: 'cctv-a', target: 'normalise', animated: true },
-  { id: 'f2', source: 'cctv-b', target: 'normalise', animated: true },
-  { id: 'f3', source: 'radio', target: 'normalise', animated: true, label: 'lagging' },
-  { id: 'f4', source: 'doors', target: 'normalise', animated: true },
-  { id: 'f5', source: 'swipes', target: 'normalise', animated: true },
+export const FEED_LINKS = [
+  { id: 'f1', source: 'cctv-a', target: 'normalise' },
+  { id: 'f2', source: 'cctv-b', target: 'normalise' },
+  { id: 'f3', source: 'radio', target: 'normalise', label: 'lagging' },
+  { id: 'f4', source: 'doors', target: 'normalise' },
+  { id: 'f5', source: 'swipes', target: 'normalise' },
   { id: 'f6', source: 'pa', target: 'normalise', ended: true },
-  { id: 'f7', source: 'normalise', target: 'desk', animated: true },
-  { id: 'f8', source: 'desk', target: 'log', animated: true },
+  { id: 'f7', source: 'normalise', target: 'desk' },
+  { id: 'f8', source: 'desk', target: 'log' },
   { id: 'f9', source: 'desk', target: 'callbox' },
 ]
 
