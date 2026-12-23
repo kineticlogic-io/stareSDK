@@ -9,6 +9,7 @@ import { dashSegments, fitView, hierarchyLayout, networkLayout, nextSelection, r
 
 interface FakeLayer { id: string; props: { data: unknown } }
 interface DeckProps {
+  canvas?: HTMLCanvasElement
   layers?: Array<FakeLayer | null>
   onClick?: (info: { object?: number }, event: { srcEvent: Partial<MouseEvent> }) => void
 }
@@ -196,8 +197,10 @@ describe('GraphView', () => {
     rerender(<GraphView aria-label="Contacts" nodes={nodes.slice(0, 2)} links={links} />)
     settle()
     expect(decks).toHaveLength(1)
+    expect(decks[0].props.canvas?.isConnected).toBe(true)
     expect(layerData('circles')).toEqual([0, 1])
     cleanups.splice(0).forEach(f => f())
     expect(decks[0].finalized).toBe(true)
+    expect(decks[0].props.canvas?.isConnected).toBe(false)
   })
 })
