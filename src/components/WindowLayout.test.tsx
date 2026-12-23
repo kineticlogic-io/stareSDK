@@ -2,7 +2,7 @@
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { keepSizesOnClose, startingSize, type ApiDeps } from './WindowLayout.helpers.js'
+import { keepSizesOnChange, startingSize, type ApiDeps } from './WindowLayout.helpers.js'
 import { WindowLayout, type SavedWindowLayout, type WindowKind, type WindowLayoutApi, type WindowLayoutProps } from './WindowLayout.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -126,7 +126,7 @@ describe('opening windows', () => {
       getPanel: (id: string) => id === 'map:1' ? { group: main } : undefined,
       get groups() { return groups },
     }
-    keepSizesOnClose({ raw, current: () => ({ mainWindowId: 'map:1' }) } as unknown as ApiDeps)
+    keepSizesOnChange({ raw, current: () => ({ mainWindowId: 'map:1' }) } as unknown as ApiDeps)
     will.forEach(f => f({ kind: 'remove' }))
     groups = [main, assistant]
     assistant.api.width = 500
@@ -137,6 +137,34 @@ describe('opening windows', () => {
     will.forEach(f => f({ kind: 'move' }))
     did.forEach(f => f({ kind: 'move' }))
     expect(assistant.api.setSize).toHaveBeenCalledTimes(2)
+  })
+
+  it('takes a new window\'s space from the main window, keeping every other window\'s size', () => {
+    type Mutation = { kind: string }
+    const will: ((e: Mutation) => void)[] = []
+    const did: ((e: Mutation) => void)[] = []
+    const group = (id: string, width: number) => {
+      const g = { id, api: { location: { type: 'grid' }, width, height: 600, setSize: vi.fn((s: { width: number }) => { g.api.width = s.width }) } }
+      return g
+    }
+    const main = group('g-main', 800)
+    const layers = group('g-layers', 200)
+    const imagery = group('g-imagery', 320)
+    let groups = [layers, main]
+    const raw = {
+      onWillMutateLayout: (f: (e: Mutation) => void) => { will.push(f) },
+      onDidMutateLayout: (f: (e: Mutation) => void) => { did.push(f) },
+      getPanel: (id: string) => id === 'map:1' ? { group: main } : undefined,
+      get groups() { return groups },
+    }
+    keepSizesOnChange({ raw, current: () => ({ mainWindowId: 'map:1' }) } as unknown as ApiDeps)
+    will.forEach(f => f({ kind: 'add' }))
+    groups = [layers, main, imagery]
+    layers.api.width = 333
+    did.forEach(f => f({ kind: 'add' }))
+    expect(layers.api.setSize).toHaveBeenLastCalledWith({ width: 200, height: 600 })
+    expect(imagery.api.setSize).toHaveBeenLastCalledWith({ width: 320, height: 600 })
+    expect(main.api.setSize).not.toHaveBeenCalled()
   })
 
   it('opens a window along an edge of the whole layout', () => {

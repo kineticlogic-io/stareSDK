@@ -220,18 +220,23 @@ function sizesBesideMain(d: ApiDeps): Map<string, GroupSize> {
   return sizes
 }
 
+/** A change that takes or frees space: a window opened beside another, or one closed. */
+const RESIZING_CHANGES = new Set(['add', 'remove'])
+
 /**
- * A closed window's space goes to the main window: every other docked window keeps the size it had
- * before the close, rather than the split sharing the space out evenly. Each resize can take from a
- * neighbour already set, so the sizes are set twice.
+ * The main window (the map) takes or gives the space when a window opens beside it or closes:
+ * every other docked window keeps the size it had, and a new one keeps its starting size, rather
+ * than the split sharing the space out evenly. Each resize can take from a neighbour already set,
+ * so the sizes are set twice.
  */
-export function keepSizesOnClose(d: ApiDeps): void {
+export function keepSizesOnChange(d: ApiDeps): void {
   let before: Map<string, GroupSize> | null = null
-  d.raw.onWillMutateLayout(e => { before = e.kind === 'remove' ? sizesBesideMain(d) : null })
+  d.raw.onWillMutateLayout(e => { before = RESIZING_CHANGES.has(e.kind) ? sizesBesideMain(d) : null })
   d.raw.onDidMutateLayout(e => {
     const sizes = before
     before = null
-    if (e.kind !== 'remove' || !sizes) return
+    if (!RESIZING_CHANGES.has(e.kind) || !sizes) return
+    for (const [id, size] of sizesBesideMain(d)) if (!sizes.has(id)) sizes.set(id, size)
     for (let pass = 0; pass < 2; pass++) {
       for (const g of d.raw.groups) {
         const size = sizes.get(g.id)
