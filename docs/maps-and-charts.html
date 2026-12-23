@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-Cn6LWLfr.js"></script>
+  <script type="module" crossorigin src="./assets/main-Got4gxt7.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.77</span>
+  <span class="guide-version">v0.2.78</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a><a class="toc-link toc-link--sub" href="#mapsymboleditor">MapSymbolEditor</a><a class="toc-link toc-link--sub" href="#mapsymbolpreview">MapSymbolPreview</a><a class="toc-link toc-link--sub" href="#mapsymbolfavorites">MapSymbolFavorites</a><a class="toc-link toc-link--sub" href="#mapsymboliconpicker">MapSymbolIconPicker</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#networkgraph">NetworkGraph</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a><a class="toc-link toc-link--sub" href="#mapsymboleditor">MapSymbolEditor</a><a class="toc-link toc-link--sub" href="#mapsymbolpreview">MapSymbolPreview</a><a class="toc-link toc-link--sub" href="#mapsymbolfavorites">MapSymbolFavorites</a><a class="toc-link toc-link--sub" href="#mapsymboliconpicker">MapSymbolIconPicker</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -165,6 +165,21 @@
 </section>
 
 <section class="component">
+<h2 id="networkgraph" class="guide-heading">NetworkGraph <span class="since">since 0.2.78</span><a class="guide-anchor" href="#networkgraph" aria-label="Link to this section">#</a></h2>
+<p class="summary">A network of nodes and links for analysis, drawn on the GPU so tens of thousands of nodes stay interactive.</p>
+<div class="example" data-demo="networkgraph"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/network-graph</code>.</li>
+  <li>A node's <code>color</code> and <code>icon</code> and a link's <code>color</code> are your data colours and symbols, the same in every theme; <code>icons</code> is the sprite sheet your map uses, so a row looks the same in both.</li>
+  <li><code>layout</code> is <code>network</code> (force-directed, settling in short slices) or <code>hierarchy</code> (layers along each link's direction, up to 2,000 nodes). A node that stays keeps its place when others come and go.</li>
+  <li>Selection is controlled: a click selects, Shift, Ctrl or ⌘ toggles, empty space clears. <code>dimmed</code> fades a node or link without removing it.</li>
+  <li>Every node is labelled up to 1,500 nodes; above that only selected ones are.</li>
+  <li><code>placeholder</code> is shown while there are no nodes: your empty, loading or error state.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>readonly NetworkGraphNode[]</code></td><td></td></tr><tr><td><code>links</code> <span class="required">required</span></td><td><code>readonly NetworkGraphLink[]</code></td><td></td></tr><tr><td><code>icons</code></td><td><code>NetworkGraphIcons</code></td><td></td></tr><tr><td><code>layout</code></td><td><code>'network' | 'hierarchy'</code></td><td></td></tr><tr><td><code>selectedIds</code></td><td><code>readonly string[]</code></td><td></td></tr><tr><td><code>onSelect</code></td><td><code>(ids: string[]) =&gt; void</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
 <h2 id="flowcanvas" class="guide-heading">FlowCanvas <span class="since">since 0.2.22</span><a class="guide-anchor" href="#flowcanvas" aria-label="Link to this section">#</a></h2>
 <p class="summary">An editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour on tokens.</p>
 <div class="example" data-demo="flowcanvas"></div>
@@ -209,7 +224,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./status-and-feedback.html"><span>Previous</span><strong>Status and feedback</strong></a><a class="pager-link pager-next" href="./reference.html"><span>Next</span><strong>Reference</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.77 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.78 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

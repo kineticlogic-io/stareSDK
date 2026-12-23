@@ -117,6 +117,20 @@
 </ul>
 </section>
 
+<section class="component" data-component="NetworkGraph">
+<h2>NetworkGraph <span class="since">since 0.2.78</span></h2>
+<p class="summary">A network of nodes and links for analysis, drawn on the GPU so tens of thousands of nodes stay interactive.</p>
+<div class="example" data-demo="networkgraph"></div>
+<ul class="notes">
+  <li>Import from <code>@kineticlogic/staresdk/network-graph</code>.</li>
+  <li>A node's <code>color</code> and <code>icon</code> and a link's <code>color</code> are your data colours and symbols, the same in every theme; <code>icons</code> is the sprite sheet your map uses, so a row looks the same in both.</li>
+  <li><code>layout</code> is <code>network</code> (force-directed, settling in short slices) or <code>hierarchy</code> (layers along each link's direction, up to 2,000 nodes). A node that stays keeps its place when others come and go.</li>
+  <li>Selection is controlled: a click selects, Shift, Ctrl or ⌘ toggles, empty space clears. <code>dimmed</code> fades a node or link without removing it.</li>
+  <li>Every node is labelled up to 1,500 nodes; above that only selected ones are.</li>
+  <li><code>placeholder</code> is shown while there are no nodes: your empty, loading or error state.</li>
+</ul>
+</section>
+
 <section class="component" data-component="FlowCanvas">
 <h2>FlowCanvas <span class="since">since 0.2.22</span></h2>
 <p class="summary">An editable drag-and-drop flow (LOOM's feed editor): React Flow with every colour on tokens.</p>

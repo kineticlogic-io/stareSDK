@@ -10,9 +10,10 @@ import { setWorkerUrl } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { TbArrowsShuffle, TbBellRinging, TbFocusCentered, TbMap, TbMessages, TbPlugConnected, TbStack2 } from 'react-icons/tb'
 import { addEdge, applyEdgeChanges, applyNodeChanges, Handle, Position, type Connection, type EdgeChange, type NodeChange, type NodeProps } from '@xyflow/react'
-import { Badge, Button, useToast } from '../../src/index'
+import { Badge, Button, SegmentedControl, useToast } from '../../src/index'
 import { TimeSeriesChart } from '../../src/chart'
 import { GraphView, type GraphViewEdge, type GraphViewNode } from '../../src/graph-view'
+import { NetworkGraph, type NetworkGraphLink, type NetworkGraphNode } from '../../src/network-graph'
 import { FlowCanvas, type FlowCanvasEdge, type FlowCanvasNode, type FlowPaletteItem } from '../../src/flow-canvas'
 import { MapView, type MapArea, type MapLine, type MapPoint } from '../../src/map-view'
 import { NotebookOutput, type NotebookOutputData } from '../../src/notebook-output'
@@ -85,6 +86,39 @@ export function GraphViewDemo() {
       <span className="caption">
         {node ? <>Selected <strong>{node.label}</strong> ({node.sublabel}). </> : null}
         Animated edges carry data; the dashed edge has ended. Click a node to select it.
+      </span>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- NetworkGraph
+
+const VESSELS = ['Arctic Dawn', 'Baltic Star', 'Coral Reef', 'Delta Queen', 'Ebb Tide', 'Fair Wind', 'Gulf Runner', 'Harbor Light']
+const MEETINGS = 6
+const VESSEL_COLOR = '#4FA3D9'
+const MEETING_COLOR = '#E0A33A'
+
+const NETWORK_NODES: NetworkGraphNode[] = [
+  ...VESSELS.map((label, i) => ({ id: `v${i}`, label, color: VESSEL_COLOR })),
+  ...Array.from({ length: MEETINGS }, (_, i) => ({ id: `m${i}`, label: `Meeting ${i + 1}`, color: MEETING_COLOR, size: 16, dimmed: i > 3 })),
+]
+
+const NETWORK_LINKS: NetworkGraphLink[] = Array.from({ length: MEETINGS }, (_, i) => [
+  { id: `m${i}a`, source: `v${i % VESSELS.length}`, target: `m${i}`, dimmed: i > 3 },
+  { id: `m${i}b`, source: `v${(i * 3 + 1) % VESSELS.length}`, target: `m${i}`, dimmed: i > 3 },
+]).flat()
+
+export function NetworkGraphDemo() {
+  const [selected, setSelected] = useState<string[]>(['v1'])
+  const [layout, setLayout] = useState<'network' | 'hierarchy'>('network')
+  return (
+    <div className="stack" style={{ gap: 'var(--space-sm)' }}>
+      <SegmentedControl aria-label="Layout" value={layout} onChange={setLayout}
+        options={[{ value: 'network', label: 'Network' }, { value: 'hierarchy', label: 'Hierarchy' }]} />
+      <NetworkGraph aria-label="Vessel meetings" nodes={NETWORK_NODES} links={NETWORK_LINKS} layout={layout}
+        selectedIds={selected} onSelect={setSelected} style={{ height: 440 }} />
+      <span className="caption">
+        {selected.length} selected. Blue nodes are vessels, amber ones the meetings that link them; the faded meetings are outside the time range.
       </span>
     </div>
   )

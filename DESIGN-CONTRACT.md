@@ -123,6 +123,7 @@ Every page is a full-height column, top to bottom:
 | JSON / text editing | `CodeEditor` (`staresdk/code-editor`) | `<textarea>` |
 | Points on a map | `MapView` (`staresdk/map-view`) | a second map library |
 | Lineage, provenance, dependencies (a directed graph) | `GraphView` (`staresdk/graph-view`) | hand-drawn SVG, lists of edges standing in for a graph |
+| A network of linked rows to analyse (who met whom, an organisation, contacts) | `NetworkGraph` (`staresdk/network-graph`; node and link colours and icons are data, the same in every theme) | `GraphView` for thousands of nodes, a second graph library |
 | A pipeline or topology with data moving through it | `GraphView` with `animated` edges (left to right; narrow `width` on stage nodes and a smaller `layerGap` so long chains stay legible; `tone` `warning`/`danger` on failing nodes, `muted` on switched-off ones) | CSS-animated divs, GIFs |
 | Values over time (rates, lag, sizes) | `TimeSeriesChart` (`staresdk/chart`; series pick a `tone`, never a colour) | a second chart library, hand-drawn sparklines |
 | Dated events and periods (a chronology, a history) | `Timeline` (entries pick a `tone`, never a colour; `onSelect` opens the detail) | a `TimeSeriesChart` bent to show events, a hand-built Gantt |
