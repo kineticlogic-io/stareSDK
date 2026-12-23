@@ -40,7 +40,8 @@ import {
  * so a large graph never freezes the page; `hierarchy` arranges nodes in layers along each
  * link's direction (`direction`: top to bottom, or left to right) and is used up to `HIERARCHY_MAX_NODES` nodes, above which the graph is drawn
  * as a network. A node that stays in the graph keeps its place when others are added or removed.
- * The view fits the graph when the set of nodes changes, not when only their text or colour does.
+ * The view fits the graph when the set of nodes changes and when its box changes size, not when
+ * only their text or colour does.
  *
  * Every node and link is labelled up to `LABEL_MAX_NODES` nodes; above that only selected nodes
  * are.
@@ -258,8 +259,12 @@ function useDeck(host: RefObject<HTMLDivElement | null>, onPick: RefObject<(id: 
   const deck = useRef<Deck<OrthographicView> | null>(null)
   useEffect(() => {
     if (!host.current) return
+    // The canvas is this mount's own, so unmounting removes it (deck.gl leaves one it made itself).
+    const canvas = host.current.ownerDocument.createElement('canvas')
+    Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%' })
+    host.current.appendChild(canvas)
     const created = new Deck<OrthographicView>({
-      parent: host.current,
+      canvas,
       views: new OrthographicView({}),
       initialViewState: { target: [0, 0, 0], zoom: 0 },
       controller: true,
@@ -273,6 +278,7 @@ function useDeck(host: RefObject<HTMLDivElement | null>, onPick: RefObject<(id: 
     deck.current = created
     return () => {
       created.finalize()
+      canvas.remove()
       deck.current = null
     }
   }, [host, nodes, onPick])
@@ -285,6 +291,12 @@ interface LayoutArgs {
   scene: Scene
   layout: 'network' | 'hierarchy'
   direction: 'TB' | 'LR'
+}
+
+/** Fits the view to a settled layout inside the host's box. */
+function fitHost(host: RefObject<HTMLDivElement | null>, deck: RefObject<Deck<OrthographicView> | null>, positions: Float32Array | null) {
+  const box = host.current?.getBoundingClientRect()
+  if (box && positions) deck.current?.setProps({ initialViewState: fitView(positions, box.width, box.height) })
 }
 
 /** Lays the graph out, draws each slice, and fits the view once the set of nodes has settled. */
@@ -301,8 +313,19 @@ function useGraphLayout({ host, deck, scene, layout, direction }: LayoutArgs) {
     if (current) deck.current?.setProps({ layers: [...linkLayers(scene, current.positions), ...nodeLayers(scene, current.positions, performance.now())] })
   }, [scene, deck])
 
+  const laidOut = useRef<Float32Array | null>(null)
+
+  // The view fits again when its box changes size (a panel opened beside it, a window resized).
+  useEffect(() => {
+    if (!host.current || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => fitHost(host, deck, laidOut.current))
+    observer.observe(host.current)
+    return () => observer.disconnect()
+  }, [host, deck])
+
   useEffect(() => {
     const { nodes, pairs } = sceneRef.current
+    laidOut.current = null
     const layered = layout === 'hierarchy' && nodes.length <= HIERARCHY_MAX_NODES
     const started = layered ? hierarchyLayout(nodes.length, pairs, direction) : networkLayout(seedPositions(nodes, pairs, known.current), pairs)
     run.current = started
@@ -316,8 +339,8 @@ function useGraphLayout({ host, deck, scene, layout, direction }: LayoutArgs) {
         return
       }
       known.current = new Map(nodes.map((n, i) => [n.id, [started.positions[i * 2], started.positions[i * 2 + 1]]]))
-      const box = host.current?.getBoundingClientRect()
-      if (box) deck.current?.setProps({ initialViewState: fitView(started.positions, box.width, box.height) })
+      laidOut.current = started.positions
+      fitHost(host, deck, started.positions)
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
