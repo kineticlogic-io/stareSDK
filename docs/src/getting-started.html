@@ -15,7 +15,7 @@
       <tbody>
         <tr><td><code>@kineticlogic/staresdk/map-view</code></td><td><code>maplibre-gl</code></td></tr>
         <tr><td><code>@kineticlogic/staresdk/notebook-output</code></td><td><code>vega vega-lite vega-embed vega-interpreter dompurify maplibre-gl</code></td></tr>
-        <tr><td><code>@kineticlogic/staresdk/graph-view</code></td><td><code>@xyflow/react @dagrejs/dagre</code></td></tr>
+        <tr><td><code>@kineticlogic/staresdk/graph-view</code></td><td><code>@deck.gl/core @deck.gl/layers d3-force @dagrejs/dagre</code></td></tr>
         <tr><td><code>@kineticlogic/staresdk/flow-canvas</code></td><td><code>@xyflow/react</code></td></tr>
         <tr><td><code>@kineticlogic/staresdk/chart</code></td><td><code>uplot</code></td></tr>
         <tr><td><code>@kineticlogic/staresdk/code-editor</code></td><td><code>@codemirror/*</code> and <code>@lezer/highlight</code></td></tr>
@@ -107,7 +107,8 @@ commitTheme('light')  // paint and remember the choice (localStorage 'theme')</c
         <tr><td>JSON / text editing</td><td><a href="#codeeditor"><code>CodeEditor</code></a></td><td><code>&lt;textarea&gt;</code></td></tr>
         <tr><td>Points on a map</td><td><a href="#mapview"><code>MapView</code></a></td><td>a second map library</td></tr>
         <tr><td>A notebook cell's output</td><td><a href="#notebookoutput"><code>NotebookOutput</code></a></td><td>a Jupyter output renderer</td></tr>
-        <tr><td>Lineage or a pipeline</td><td><a href="#graphview"><code>GraphView</code></a></td><td>hand-drawn SVG</td></tr>
+        <tr><td>A network of linked rows, lineage or dependencies</td><td><a href="#graphview"><code>GraphView</code></a></td><td>hand-drawn SVG</td></tr>
+        <tr><td>A pipeline with data moving through it</td><td><a href="#flowcanvas"><code>FlowCanvas</code></a> with <code>readOnly</code></td><td>CSS-animated divs</td></tr>
         <tr><td>Editing a flow (drag-and-drop steps)</td><td><a href="#flowcanvas"><code>FlowCanvas</code></a></td><td>a second flow library</td></tr>
         <tr><td>Values over time</td><td><a href="#timeserieschart"><code>TimeSeriesChart</code></a></td><td>a second chart library</td></tr>
         <tr><td>Dated events and periods</td><td><a href="#timeline"><code>Timeline</code></a></td><td>a hand-built Gantt</td></tr>

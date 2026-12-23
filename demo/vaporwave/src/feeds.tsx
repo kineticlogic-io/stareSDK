@@ -1,23 +1,23 @@
-// FEEDS: every signal the security desk fuses (GraphView, animated edges for data in flight), and
-// the editor for building a new feed (FlowCanvas).
+// FEEDS: every signal the security desk fuses (GraphView), and the editor for building a new feed
+// (FlowCanvas), its edges animated for data in flight.
 import { useCallback, useState } from 'react'
 import { TbRoute, TbSpeakerphone, TbVideo } from 'react-icons/tb'
 import { addEdge, applyEdgeChanges, applyNodeChanges, Handle, Position, type Connection, type EdgeChange, type NodeChange, type NodeProps } from '@xyflow/react'
 import { Badge, CollapsiblePanel } from '../../../src/index'
 import { GraphView } from '../../../src/graph-view'
 import { FlowCanvas, type FlowCanvasEdge, type FlowCanvasNode, type FlowPaletteItem } from '../../../src/flow-canvas'
-import { FEED_EDGES, FEED_NODES } from './data'
+import { FEED_LINKS, FEED_NODES } from './data'
 import { PAD, PanelBody, type PanelState } from './shared'
 
 export function FeedsView({ state, onRetry }: { state: PanelState; onRetry: () => void }) {
-  const [selected, setSelected] = useState<string | null>('desk')
-  const node = FEED_NODES.find((n) => n.id === selected)
+  const [selected, setSelected] = useState<string[]>(['desk'])
+  const node = FEED_NODES.find((n) => n.id === selected[0])
   return (
     <>
       <CollapsiblePanel title="Signal flow" persistKey="plaza:signal-flow" badge={state === 'ready' ? `${FEED_NODES.length} nodes` : undefined}>
         <PanelBody state={state} noun="feeds" emptyHint="Connect a camera bank, door contact or radio to start a feed." onRetry={onRetry}>
           <div style={{ ...PAD, display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-            <GraphView aria-label="Signal flow into the security desk" nodes={FEED_NODES} edges={FEED_EDGES} height={400} layerGap={56} selectedId={selected} onNodeClick={setSelected} />
+            <GraphView aria-label="Signal flow into the security desk" nodes={FEED_NODES} links={FEED_LINKS} layout="hierarchy" direction="LR" selectedIds={selected} onSelect={setSelected} style={{ height: 400 }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
               {node ? <><Badge size="sm" color={node.tone === 'danger' ? 'danger' : node.tone === 'warning' ? 'warning' : node.tone === 'muted' ? 'grey' : 'brand'}>{node.label}</Badge>{node.sublabel}</> : 'Select a node.'}
             </div>
@@ -65,8 +65,8 @@ const START_NODES: FlowCanvasNode[] = [
   { id: 'n3', type: 'step', position: { x: 440, y: 40 }, data: { kind: 'output', label: 'Security desk' } },
 ]
 const START_EDGES: FlowCanvasEdge[] = [
-  { id: 'n1-n2', source: 'n1', target: 'n2' },
-  { id: 'n2-n3', source: 'n2', target: 'n3' },
+  { id: 'n1-n2', source: 'n1', target: 'n2', animated: true },
+  { id: 'n2-n3', source: 'n2', target: 'n3', animated: true },
 ]
 
 function FeedEditor() {

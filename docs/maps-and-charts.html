@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-Cn6LWLfr.js"></script>
+  <script type="module" crossorigin src="./assets/main-WZmu33pV.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.77</span>
+  <span class="guide-version">v0.3.0</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -155,13 +155,19 @@
 
 <section class="component">
 <h2 id="graphview" class="guide-heading">GraphView <span class="since">since 0.2.0</span><a class="guide-anchor" href="#graphview" aria-label="Link to this section">#</a></h2>
-<p class="summary">A directed graph for lineage, provenance and pipelines: React Flow rendering, dagre layout and token-styled nodes.</p>
+<p class="summary">A graph of nodes and links, as a network to analyse or a directed graph in layers, drawn on the GPU so tens of thousands of nodes stay interactive.</p>
 <div class="example" data-demo="graphview"></div>
 <ul class="notes">
   <li>Import from <code>@kineticlogic/staresdk/graph-view</code>.</li>
-  <li><code>ended</code> edges are dashed, and <code>animated</code> edges move to show data flowing (drawn still under reduced motion).</li>
+  <li>A node's <code>color</code> and <code>icon</code> and a link's <code>color</code> are your data colours and symbols, the same in every theme; <code>icons</code> is the sprite sheet your map uses, so a row looks the same in both.</li>
+  <li>Redrawn on deck.gl in 0.3.0: nodes are symbols with their label beneath, <code>edges</code> became <code>links</code>, <code>selectedId</code>/<code>onNodeClick</code> became <code>selectedIds</code>/<code>onSelect</code>, and moving dashes are <code>FlowCanvas</code>'s.</li>
+  <li>A node with no <code>color</code> takes its <code>tone</code> from the theme; a link's <code>label</code> sits at its middle and an <code>ended</code> link is dashed.</li>
+  <li><code>layout</code> is <code>network</code> (force-directed, settling in short slices) or <code>hierarchy</code> (layers along each link's direction, top to bottom or left to right with <code>direction</code>, up to 2,000 nodes). A node that stays keeps its place when others come and go.</li>
+  <li>Selection is controlled: a click selects, Shift, Ctrl or ⌘ toggles, empty space clears. <code>dimmed</code> fades a node or link without removing it.</li>
+  <li>Every node is labelled up to 1,500 nodes; above that only selected ones are.</li>
+  <li><code>placeholder</code> is shown while there are no nodes: your empty, loading or error state.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">9</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>GraphViewNode[]</code></td><td></td></tr><tr><td><code>edges</code> <span class="required">required</span></td><td><code>GraphViewEdge[]</code></td><td></td></tr><tr><td><code>direction</code></td><td><code>'LR' | 'TB'</code></td><td>Layout direction: left to right (default) or top to bottom.</td></tr><tr><td><code>height</code></td><td><code>number | string</code></td><td>Height of the view (it fills its container's width). Default 280.</td></tr><tr><td><code>layerGap</code></td><td><code>number</code></td><td>Minimum gap between layers in pixels (default 72); edge labels widen it to fit.</td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onNodeClick</code></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">10</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>readonly GraphViewNode[]</code></td><td></td></tr><tr><td><code>links</code> <span class="required">required</span></td><td><code>readonly GraphViewLink[]</code></td><td></td></tr><tr><td><code>icons</code></td><td><code>GraphViewIcons</code></td><td></td></tr><tr><td><code>layout</code></td><td><code>'network' | 'hierarchy'</code></td><td></td></tr><tr><td><code>direction</code></td><td><code>'TB' | 'LR'</code></td><td>The hierarchy's direction: top to bottom (default) or left to right.</td></tr><tr><td><code>selectedIds</code></td><td><code>readonly string[]</code></td><td></td></tr><tr><td><code>onSelect</code></td><td><code>(ids: string[]) =&gt; void</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -209,7 +215,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./status-and-feedback.html"><span>Previous</span><strong>Status and feedback</strong></a><a class="pager-link pager-next" href="./reference.html"><span>Next</span><strong>Reference</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.77 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.0 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
