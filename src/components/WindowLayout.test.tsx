@@ -2,7 +2,7 @@
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { startingSize } from './WindowLayout.helpers.js'
+import { keepSizesOnClose, startingSize, type ApiDeps } from './WindowLayout.helpers.js'
 import { WindowLayout, type SavedWindowLayout, type WindowKind, type WindowLayoutApi, type WindowLayoutProps } from './WindowLayout.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -106,6 +106,37 @@ describe('opening windows', () => {
     expect(startingSize('20%', 'left', 1600)).toEqual({ initialWidth: 320 })
     expect(startingSize('20%', 'below', 1600)).toEqual({})
     expect(startingSize('20%', 'within', 1600)).toEqual({})
+  })
+
+  it("gives a closed window's space to the main window, keeping every other window's size", () => {
+    type Mutation = { kind: string }
+    const will: ((e: Mutation) => void)[] = []
+    const did: ((e: Mutation) => void)[] = []
+    const group = (id: string, width: number) => {
+      const g = { id, api: { location: { type: 'grid' }, width, height: 600, setSize: vi.fn((s: { width: number }) => { g.api.width = s.width }) } }
+      return g
+    }
+    const main = group('g-main', 600)
+    const layers = group('g-layers', 200)
+    const assistant = group('g-assistant', 200)
+    let groups = [layers, main, assistant]
+    const raw = {
+      onWillMutateLayout: (f: (e: Mutation) => void) => { will.push(f) },
+      onDidMutateLayout: (f: (e: Mutation) => void) => { did.push(f) },
+      getPanel: (id: string) => id === 'map:1' ? { group: main } : undefined,
+      get groups() { return groups },
+    }
+    keepSizesOnClose({ raw, current: () => ({ mainWindowId: 'map:1' }) } as unknown as ApiDeps)
+    will.forEach(f => f({ kind: 'remove' }))
+    groups = [main, assistant]
+    assistant.api.width = 500
+    main.api.width = 500
+    did.forEach(f => f({ kind: 'remove' }))
+    expect(assistant.api.setSize).toHaveBeenLastCalledWith({ width: 200, height: 600 })
+    expect(main.api.setSize).not.toHaveBeenCalled()
+    will.forEach(f => f({ kind: 'move' }))
+    did.forEach(f => f({ kind: 'move' }))
+    expect(assistant.api.setSize).toHaveBeenCalledTimes(2)
   })
 
   it('opens a window along an edge of the whole layout', () => {

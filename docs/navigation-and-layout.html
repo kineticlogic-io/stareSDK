@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-zmj8rtdN.js"></script>
+  <script type="module" crossorigin src="./assets/main-Dvothq3u.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.2.75</span>
+  <span class="guide-version">v0.2.76</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -116,6 +116,7 @@
   <li>A kind's <code>onCloseRequest</code> is asked when its tab's close is clicked; returning <code>false</code> keeps the window where it is, for a prompt about unsaved changes (since 0.2.71).</li>
   <li>A pane kind with <code>instances</code> has one window per thing it shows, such as a table per layer: <code>open(kind, at, { key, title })</code> opens or focuses the window <code>&lt;kind&gt;:&lt;key&gt;</code> with that tab title, <code>windowIds(kind)</code> lists the kind's open windows, <code>isPoppedOut(id)</code> says whether one is popped out, and a kind's <code>titleOf(windowId)</code> keeps its tabs' titles current. A <code>confirm</code> asked from inside a popped-out window opens in that window (since 0.2.72).</li>
   <li>A kind's <code>initialSize</code> takes px along the split it opens into, or a percentage of the whole layout's width, such as <code>'20%'</code>, for a window that opens to the left or right (since 0.2.74).</li>
+  <li>Closing a window gives its space to the main window; every other window keeps its size (since 0.2.76).</li>
 </ul>
 <details class="props"><summary>Props <span class="count">12</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kinds</code> <span class="required">required</span></td><td><code>readonly WindowKind[]</code></td><td></td></tr><tr><td><code>mainWindowId</code> <span class="required">required</span></td><td><code>string</code></td><td>The window that is always present: it never closes or pops out. Read when the layout is built.</td></tr><tr><td><code>hideMainHeader</code></td><td><code>boolean</code></td><td>No tab strip on the main window; other windows tile around it and never stack onto it. Read when the layout is built.</td></tr><tr><td><code>saved</code> <span class="required">required</span></td><td><code>SavedWindowLayout | null</code></td><td>The layout to restore, or null to build <code>defaultLayout</code>.</td></tr><tr><td><code>defaultLayout</code> <span class="required">required</span></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr><tr><td><code>onLayoutChange</code> <span class="required">required</span></td><td><code>(layout: SavedWindowLayout) =&gt; void</code></td><td></td></tr><tr><td><code>maxMaps</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>popoutUrl</code> <span class="required">required</span></td><td><code>string</code></td><td>A same-origin blank page the app serves for pop-out windows. Under a strict policy it carries its own nonce in <code>&lt;meta property=&quot;csp-nonce&quot;&gt;</code>, and that nonce styles the copied sheets.</td></tr><tr><td><code>labels</code> <span class="required">required</span></td><td><code>WindowLayoutLabels</code></td><td></td></tr><tr><td><code>marking</code></td><td><code>ClassificationBannerProps</code></td><td>The classification marking a popped-out window carries at its top and bottom, since the page's own banner stays on the main window.</td></tr><tr><td><code>onPopoutBlocked</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td>The browser refused to open the pop-out window.</td></tr><tr><td><code>onReady</code></td><td><code>(api: WindowLayoutApi) =&gt; void</code></td><td></td></tr></tbody></table></div></details>
 </section>
@@ -174,7 +175,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.2.75 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.2.76 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
