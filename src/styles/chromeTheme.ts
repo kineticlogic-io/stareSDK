@@ -38,13 +38,13 @@ export const LOOK_NAMES: readonly LookName[] = ['standard', 'vaporwave', 'vice']
 export type Rgb = [number, number, number]
 
 /**
- * How strongly a look makes map lines glow (#66): `none` in `standard`, `full` neon on a look's
+ * How strongly a look makes map lines glow: `none` in `standard`, `full` neon on a look's
  * dark theme, a soft `halo` on its light theme. Read the numbers from `MAP_GLOW`.
  */
 export type MapGlow = 'none' | 'halo' | 'full'
 
 /**
- * What each glow strength means on a render path (#66). The glow is a second stroke under the
+ * What each glow strength means on a render path. The glow is a second stroke under the
  * crisp line: `width` pixels wide, blurred by `blur` pixels, drawn at `opacity` in the line's own
  * colour. MapLibre: `line-width`, `line-blur`, `line-opacity`. Canvas2D: `shadowBlur = blur`
  * with the colour at `opacity`. `none` draws nothing.
@@ -130,7 +130,7 @@ export interface ChromeTheme {
   landingTrackBlendMode: GlobalCompositeOperation
 
   /**
-   * The title screen's ambient tracks and pulses (#66): OpenStare's `c2MapData.ts` `CONFIG.ship`,
+   * The title screen's ambient tracks and pulses: OpenStare's `c2MapData.ts` `CONFIG.ship`,
    * `plane`, `ping` and `beacon` colours. They are ambient animation, not symbology, so a look
    * repaints them in its neon; `standard` keeps OpenStare's burnt orange in both themes, byte for
    * byte. Tracks are drawn from `tail`; `head` is the look's colour and `tail` the same hue, dimmer.
@@ -143,7 +143,7 @@ export interface ChromeTheme {
   }
 
   /**
-   * The title screen's radar sweep (#66), vice only (`null` in every other look): a faint line
+   * The title screen's radar sweep, vice only (`null` in every other look): a faint line
    * turning once every `periodS` seconds about the map's centre, trailing a soft wedge of
    * `wedgeDeg` degrees, drawn above the land and beneath the tracks. Never drawn under
    * `prefers-reduced-motion`.
@@ -151,17 +151,17 @@ export interface ChromeTheme {
   landingRadarSweep: { color: string; periodS: number; wedgeDeg: number } | null
 
   /**
-   * How strongly map lines glow in this look and theme (#66): the title screen's `landBorder`,
+   * How strongly map lines glow in this look and theme: the title screen's `landBorder`,
    * the app maps' major roads and borders, and `MapView`'s borders and selection ring. See
    * `MAP_GLOW` for the numbers.
    */
   mapGlow: MapGlow
 
   /**
-   * The app maps' colours (#66). OpenStare builds its basemap from these under `vaporwave` and
+   * The app maps' colours. OpenStare builds its basemap from these under `vaporwave` and
    * `vice` (dark only; it keeps its own basemap under `standard`), and `MapView` draws its
    * built-in basemap from them in every look and theme: `standard`'s values are MapView's
-   * offline colours from before #66, so it renders exactly as it did. Data colours (points,
+   * own offline colours. Data colours (points,
    * lines, areas, tracks) never come from here: they stay the caller's.
    */
   appMap: {
@@ -266,7 +266,7 @@ export const DARK_THEME: ChromeTheme = {
   // Byte-identical to the shipped `'lighter'` additive glow — dark mode is a provable no-op.
   landingTrackBlendMode: 'lighter',
 
-  // OpenStare's c2MapData.ts CONFIG colours, byte for byte (#66): standard keeps its burnt orange.
+  // OpenStare's c2MapData.ts CONFIG colours, byte for byte: standard keeps its burnt orange.
   landingTracks: {
     ship: { head: [204, 104, 36], tail: [160, 80, 22] },
     plane: { head: [212, 112, 42], tail: [188, 94, 26] },
@@ -277,7 +277,7 @@ export const DARK_THEME: ChromeTheme = {
   mapGlow: 'none',
 
   // water/land/landOpacity/border are offlineBasemap's ocean/landFill/landFillOpacity/countryBorder
-  // and selectionRing is colorTextPrimary: MapView's colours before #66, so standard is unchanged.
+  // and selectionRing is colorTextPrimary: MapView's own colours.
   appMap: {
     water: '#000000',
     land: '#14141a',
@@ -375,7 +375,7 @@ export const LIGHT_THEME: ChromeTheme = {
   // colors (`landingTracks` below) actually paint.
   landingTrackBlendMode: 'source-over',
 
-  // Theme-invariant under standard: the same burnt orange as dark (#66).
+  // Theme-invariant under standard: the same burnt orange as dark.
   landingTracks: {
     ship: { head: [204, 104, 36], tail: [160, 80, 22] },
     plane: { head: [212, 112, 42], tail: [188, 94, 26] },
@@ -385,7 +385,7 @@ export const LIGHT_THEME: ChromeTheme = {
   landingRadarSweep: null,
   mapGlow: 'none',
 
-  // As in dark: MapView's pre-#66 colours (offlineBasemap and colorTextPrimary).
+  // As in dark: MapView's own colours (offlineBasemap and colorTextPrimary).
   appMap: {
     water: '#F8F7F6',
     land: '#E6E1D3',

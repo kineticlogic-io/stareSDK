@@ -35,8 +35,8 @@ export interface FlyoutItem {
   /** Required (in substance) when `disabled` is true — carried as the row's `title` +
    *  `aria-label` and shown as the secondary line in place of `hint`. */
   disabledReason?: string
-  /** Whether this item is currently pinned as a favourite — `Flyout` groups favourited
-   *  items into a leading "Favourites" section; it does not persist this itself. */
+  /** Whether this item is currently pinned as a favourite — `Flyout` groups favorited
+   *  items into a leading "Favorites" section; it does not persist this itself. */
   favourite?: boolean
   /** The heading the item is listed under. Items keep their order within a section, and sections
    *  follow the order their first item appears in. */
@@ -140,7 +140,7 @@ function bySection(items: FlyoutItem[]): FlyoutItem[] {
 /** The list's headed runs: a run per section, or one "All tools" run under favourites. */
 function headedRuns(favourites: FlyoutItem[], rest: FlyoutItem[]): { heading: string | null; items: FlyoutItem[] }[] {
   const runs: { heading: string | null; items: FlyoutItem[] }[] = []
-  if (favourites.length > 0) runs.push({ heading: 'Favourites', items: favourites })
+  if (favourites.length > 0) runs.push({ heading: 'Favorites', items: favourites })
   for (const item of rest) {
     const heading = item.section ?? (favourites.length > 0 ? 'All tools' : null)
     const last = runs[runs.length - 1]

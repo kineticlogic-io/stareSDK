@@ -1,7 +1,7 @@
 /**
  * @module crtOptOut
  *
- * Lets a map keep clear of vice's CRT layer (#66). Vice draws scanlines, a vignette and a slow
+ * Lets a map keep clear of vice's CRT layer. Vice draws scanlines, a vignette and a slow
  * flicker over the whole page in one fixed overlay (`html::after`, above everything, modals
  * included), and a map under them is hard to read. An element that opts out gets a hole cut in
  * that overlay over its on-screen rectangle, through a CSS mask (`--ui-crt-mask`), so it keeps

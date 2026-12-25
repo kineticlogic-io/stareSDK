@@ -281,7 +281,7 @@ describe('Flyout', () => {
     expect(onToggleFavourite).toHaveBeenCalledWith('alpha')
   })
 
-  it('groups favourited items into a leading Favourites section', () => {
+  it('groups favorited items into a leading Favorites section', () => {
     const items = makeItems()
     items[2].favourite = true // charlie
     act(() => {
