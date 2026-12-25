@@ -17,7 +17,7 @@ import { log } from '../lib/log.js'
  * Looks like OpenStare's offline basemap (the airgapped default): the water, land and country
  * borders come from `chromeTheme`'s `appMap` for the active look and theme — a JS render path
  * cannot read CSS custom properties, so per CLAUDE.md it uses the JS theme objects, never
- * `getComputedStyle`. Under `vaporwave` and `vice` (#66) the borders and the selection ring glow
+ * `getComputedStyle`. Under `vaporwave` and `vice` the borders and the selection ring glow
  * (`mapGlow`: full neon in dark, a soft halo in light), the hover label takes the look's glass
  * and glow, and the map opts out of vice's scanlines and flicker (it keeps the grain); under
  * `standard` it renders exactly as before. Country outlines are passed in (`outlines`: a
@@ -253,7 +253,7 @@ function addBuiltInBasemap(m: MapLibreMap) {
   m.addLayer({ id: 'borders', type: 'line', source: 'outlines' })
 }
 
-/** The basemap's colours and glow for a look and theme. `standard` (no glow) is the pre-#66 map:
+/** The basemap's colours and glow for a look and theme. `standard` (no glow) is the plain map:
  *  0.6px borders and no glow layer. `tiles` hides the land and borders, glow included. */
 function paintBasemap(m: MapLibreMap, palette: ChromeTheme, tiles: boolean) {
   const a = palette.appMap

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * crtOptOut (#66): a map cuts itself out of vice's scanline layer through `--ui-crt-mask`, only
+ * crtOptOut: a map cuts itself out of vice's scanline layer through `--ui-crt-mask`, only
  * while the CRT layer is shown, and puts it back when it leaves.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'

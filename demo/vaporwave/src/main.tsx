@@ -1,5 +1,5 @@
 // PLAZA OPS — the night-security console of the Evergreen Galleria, an imaginary two-level mall
-// that opened in 1983, built only from stareSDK components. It is the test website for the looks (#52, #53): pick Standard, Vaporwave or Vice
+// that opened in 1983, built only from stareSDK components. It is the test website for the looks: pick Standard, Vaporwave or Vice
 // in the header and flip dark/light with the sun/moon button. `?look=` and `?theme=` force a
 // combination without saving it; `#floor?state=loading|empty|error` forces a panel state.
 import '../../../src/styles/global.css'
@@ -33,7 +33,7 @@ const TABS: Array<{ id: TabId; label: string }> = [
 ]
 const TAB_PREFIX = 'plaza'
 
-/** The look picker: demo-only for now (#53), the place we try it before it moves anywhere else. */
+/** The look picker: demo-only for now, the place we try it before it moves anywhere else. */
 function LookPicker({ compact }: { compact: boolean }) {
   const { look, commitLook } = useTheme()
   const option = (value: LookName, label: string, icon: ReactNode) =>

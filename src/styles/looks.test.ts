@@ -15,7 +15,7 @@
  *   - NESTING: which block wins for nested data-theme / data-look elements (computed from the
  *     real selectors with Element.matches, specificity and source order).
  *   - MOTION: every rule that animates through a look hook stops under prefers-reduced-motion.
- *   - MAPS (#66): the map palette's parity, place-label contrast, glow strength, and the title
+ *   - MAPS: the map palette's parity, place-label contrast, glow strength, and the title
  *     screen's values against the issue's tables.
  */
 
@@ -400,7 +400,7 @@ describe('Look motion gate — every look animation stops under prefers-reduced-
   })
 })
 
-// --- Maps (#66) ----------------------------------------------------------------------------------
+// --- Maps ----------------------------------------------------------------------------------
 
 const ALL: Array<[LookName, ThemeName]> = LOOK_NAMES.flatMap((look) => (['dark', 'light'] as const).map((theme) => [look, theme] as [LookName, ThemeName]))
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb
@@ -417,7 +417,7 @@ function hueLightness([r, g, b]: Rgb): [number, number] {
   return [(h * 60 + 360) % 360, l]
 }
 
-describe('Map palette parity (#66)', () => {
+describe('Map palette parity', () => {
   const keys = (o: object) => Object.keys(o).sort()
   const reference = DARK_THEME
 
@@ -438,7 +438,7 @@ describe('Map palette parity (#66)', () => {
 
   it.each(ALL)('%s/%s: borders and the selection ring stand out from the water (3:1)', (look, theme) => {
     const a = themeFor(theme, look).appMap
-    if (look === 'standard') return // standard keeps its pre-#66 quiet borders
+    if (look === 'standard') return // standard keeps its quiet borders
     expect(contrastRatio(a.border, a.water)).toBeGreaterThanOrEqual(BORDER)
     expect(contrastRatio(a.selectionRing, a.water)).toBeGreaterThanOrEqual(BORDER)
   })
@@ -457,7 +457,7 @@ describe('Map palette parity (#66)', () => {
     expect(MAP_GLOW.halo.opacity).toBeLessThan(MAP_GLOW.full.opacity)
   })
 
-  it('standard appMap is MapView’s pre-#66 basemap (offlineBasemap and colorTextPrimary)', () => {
+  it('standard appMap is MapView’s plain basemap (offlineBasemap and colorTextPrimary)', () => {
     for (const t of [DARK_THEME, LIGHT_THEME]) {
       expect(t.appMap.water).toBe(t.offlineBasemap.ocean)
       expect(t.appMap.land).toBe(t.offlineBasemap.landFill)
@@ -483,7 +483,7 @@ describe('Map palette parity (#66)', () => {
   })
 })
 
-describe('Title screen (#66)', () => {
+describe('Title screen', () => {
   it.each([
     ['vaporwave', 'dark', '#B967FF', 'rgba(255,113,206,0.18)'],
     ['vaporwave', 'light', '#C27BD6', 'rgba(163,19,111,0.12)'],

@@ -19,7 +19,7 @@ export const RAW_COLOR_MESSAGE =
   'Raw color literal (hex or rgb()/rgba()). Use a design token from stareSDK\'s chromeTheme ' +
   '(JS/TS/Canvas/map render paths) or its global.css custom properties (CSS/inline style var()) ' +
   'instead of a hardcoded literal. If this is a genuine domain-color exception (map/track/' +
-  'tactical/data-viz/classification-banner color, D-13/D-07), use a per-site ' +
+  'tactical/data-viz/classification-banner color), use a per-site ' +
   '`eslint-disable-next-line no-restricted-syntax` with a comment naming the exception, or add ' +
   'this file to the allowlist block in its package\'s eslint.config.js if the WHOLE file is such an exception.'
 

@@ -1,4 +1,4 @@
-// Builds the PLAZA OPS vaporwave test website (#53) from `demo/vaporwave/src/` into
+// Builds the PLAZA OPS vaporwave test website from `demo/vaporwave/src/` into
 // `docs/vaporwave/`, served on GitHub Pages next to the component guide:
 //
 //   npm run demo:vaporwave          (dev server)

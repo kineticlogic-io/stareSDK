@@ -126,11 +126,11 @@ const THEME: DockviewTheme = {
   dndTabIndicator: 'line',
 }
 
-/** Whether the window is on screen and whether it is popped out, kept current as they change. */
 function popoutDocumentOf(location: IDockviewPanelProps['api']['location']): Document | null {
   return location.type === 'popout' ? location.getWindow().document : null
 }
 
+/** Whether the window is on screen and whether it is popped out, kept current as they change. */
 function useWindowState(api: IDockviewPanelProps['api']) {
   const [visible, setVisible] = useState(api.isVisible)
   // The pop-out's document while popped out, so overlays opened inside follow the window it is in.
@@ -226,9 +226,9 @@ function hideMainTabs(d: ApiDeps) {
   if (hideMainHeader && main) main.group.header.hidden = true
 }
 
-/** Builds or restores the layout once; every later call reads the latest props. */
 type SetPopouts = (popouts: readonly Window[]) => void
 
+/** Builds or restores the layout once; every later call reads the latest props. */
 function useOnReady(props: WindowLayoutProps, kinds: ReadonlyMap<string, WindowKind>, popOutGroup: LayoutContext['popOutGroup'], setPopouts: SetPopouts) {
   const latest = useRef({ props, kinds, popOutGroup })
   useEffect(() => { latest.current = { props, kinds, popOutGroup } }, [props, kinds, popOutGroup])

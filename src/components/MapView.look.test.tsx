@@ -1,6 +1,6 @@
 /**
- * MapView under each look and theme (#66), against a fake MapLibre map that records every layer's
- * paint and layout. `standard` must paint exactly what it painted before #66; a look paints its
+ * MapView under each look and theme, against a fake MapLibre map that records every layer's
+ * paint and layout. `standard` must paint the plain basemap; a look paints its
  * `appMap` colours with glowing borders and selection ring. React 19 createRoot + act (project
  * convention — no @testing-library/react).
  */
@@ -110,8 +110,8 @@ function mount(initial: Props) {
   return { map: maps[0], render }
 }
 
-describe('MapView looks (#66)', () => {
-  it.each(['dark', 'light'] as const)('standard/%s paints exactly what MapView painted before #66', (theme) => {
+describe('MapView looks', () => {
+  it.each(['dark', 'light'] as const)('standard/%s paints the plain basemap', (theme) => {
     const { map } = mount({ look: 'standard', theme })
     const t = themeFor(theme, 'standard')
     const o = t.offlineBasemap
