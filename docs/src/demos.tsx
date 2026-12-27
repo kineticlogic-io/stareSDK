@@ -14,7 +14,7 @@ import {
   ChatColorPicker, ChatLog, Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, FontPicker, HomeButton, InfoTip,
   Input, ItemCard, ItemClassificationBar, Label, MapSymbolEditor, MapSymbolFavorites, MapSymbolIconPicker, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
-  Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
+  Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, ResizableSidePanel, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
   SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Toolbar, ToolbarButton, ToolbarChip, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
   type BadgeColor, type ChatLogColor, type ChatLogEntry, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
@@ -962,6 +962,15 @@ function ChatLogDemo() {
       <div style={{ height: 300, maxWidth: 460, border: '1px solid var(--color-glass-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-glass-bg)' }}>
         <ChatLog entries={entries} status="ready" composer={{ callsign: 'WATCH-1', color, value, onChange: setValue, onSend: send }} />
       </div>
+    </div>
+  )
+}
+
+function ResizableSidePanelDemo() {
+  return (
+    <div style={{ display: 'flex', height: 160, border: '1px solid var(--color-glass-border)' }}>
+      <div style={{ flex: 1, minWidth: 0, padding: 'var(--space-md)' }}>Graph</div>
+      <ResizableSidePanel side="right" defaultPercent={35} handleLabel="Resize Sources" style={{ padding: 'var(--space-md)' }}>Sources</ResizableSidePanel>
     </div>
   )
 }
@@ -1953,6 +1962,7 @@ export const DEMOS: Record<string, ComponentType> = {
   'agent-activity': AgentActivityDemo,
   chatlog: ChatLogDemo,
   disclosure: DisclosureDemo,
+  'resizable-side-panel': ResizableSidePanelDemo,
   stepper: StepperDemo,
   sidenav: SideNavDemo,
   modal: ModalDemo,
