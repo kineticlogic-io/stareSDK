@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-CyEKVPnd.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-DkKnuIV9.css">
+  <script type="module" crossorigin src="./assets/main-ClF0Y_Cc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-D1JZhioh.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.1</span>
+  <span class="guide-version">v0.3.2</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#toolbar">Toolbar</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#toolbar">Toolbar</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#resizablesidepanel">ResizableSidePanel</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -143,6 +143,18 @@
 </section>
 
 <section class="component">
+<h2 id="resizablesidepanel" class="guide-heading">ResizableSidePanel <span class="since">since 0.3.2</span><a class="guide-anchor" href="#resizablesidepanel" aria-label="Link to this section">#</a></h2>
+<p class="summary">A side panel whose width the user drags.</p>
+<div class="example" data-demo="resizable-side-panel"></div>
+<ul class="notes">
+  <li>It is a child of a flex row and holds its width as a percentage of that row.</li>
+  <li>The handle takes the arrow keys, Home and End.</li>
+  <li><code>storageKey</code> remembers the width.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>side</code> <span class="required">required</span></td><td><code>'left' | 'right'</code></td><td>The side of the row the panel sits at.</td></tr><tr><td><code>defaultPercent</code> <span class="required">required</span></td><td><code>number</code></td><td>The width, as a percentage of the row, before the user resizes it.</td></tr><tr><td><code>minPercent</code></td><td><code>number</code></td><td>The narrowest the panel gets, as a percentage of the row. Defaults to 15.</td></tr><tr><td><code>maxPercent</code></td><td><code>number</code></td><td>The widest the panel gets, as a percentage of the row. Defaults to 70.</td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td><code>localStorage</code> key for the user's percentage. Omit to keep it for the mount only.</td></tr><tr><td><code>handleLabel</code> <span class="required">required</span></td><td><code>string</code></td><td>Names the handle for assistive technology, e.g. &quot;Resize Sources&quot;.</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td>Styles of the panel's content box (padding, scrolling, layout).</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
 <h2 id="agentactivity" class="guide-heading">AgentActivity <span class="since">since 0.2.57</span><a class="guide-anchor" href="#agentactivity" aria-label="Link to this section">#</a></h2>
 <p class="summary">The agents an assistant turn runs, shown live.</p>
 <div class="example" data-demo="agent-activity"></div>
@@ -175,7 +187,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.1 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.2 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
