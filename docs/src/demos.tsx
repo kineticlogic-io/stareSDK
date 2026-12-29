@@ -4,7 +4,7 @@
 import { lazy, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactElement } from 'react'
 import {
   TbAlertTriangle, TbBell, TbBolt, TbChartLine, TbDatabase, TbDownload, TbFilter, TbFocus2, TbHome,
-  TbGridDots, TbInfoCircle, TbLayersSubtract, TbMap2, TbPencil, TbPhoto, TbPlus, TbPointer, TbPolygon, TbRadar2,
+  TbGridDots, TbInfoCircle, TbLayersSubtract, TbMap2, TbMapPinFilled, TbPencil, TbPhoto, TbPlus, TbPointer, TbPolygon, TbRadar2,
   TbMenu2, TbRefresh, TbRuler2, TbSearch, TbSettings, TbShare, TbTag, TbTool, TbTrash, TbUpload, TbUsers, TbX,
   TbDotsVertical, TbFolderOpen, TbLayoutGrid, TbList, TbLock, TbTable, TbWorld,
   TbAnchor, TbPlane, TbShip, TbArrowDown, TbClock, TbStack2, TbMapPlus, TbLink,
@@ -13,7 +13,7 @@ import {
   AdminModal, AgentActivity, AppCard, AssistantButton, Avatar, Badge, Breadcrumbs, Button, ButtonPalette, ButtonPalettePopover, ClassificationBanner,
   ChatColorPicker, ChatLog, Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, FontPicker, HomeButton, InfoTip,
-  Input, ItemCard, ItemClassificationBar, Label, MapSymbolEditor, MapSymbolFavorites, MapSymbolIconPicker, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
+  Input, ItemCard, ItemClassificationBar, Label, MapReferencePoint, MapSymbolEditor, MapSymbolFavorites, MapSymbolIconPicker, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
   Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, ResizableSidePanel, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
   SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Toolbar, ToolbarButton, ToolbarChip, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
@@ -511,6 +511,30 @@ function MapSymbolEditorDemo() {
           onRemoveFavorite={id => setFavorites(f => f.filter(x => x.id !== id))}
         />
       )}
+    </div>
+  )
+}
+
+function MapReferencePointDemo() {
+  const [shown, setShown] = useState(0)
+  const [marked, setMarked] = useState(true)
+  const go = (marker: boolean) => { setMarked(marker); setShown(n => n + 1) }
+  return (
+    <div className="stack">
+      <div className="row">
+        <Button size="sm" onClick={() => go(false)}>Go to a feature</Button>
+        <Button size="sm" onClick={() => go(true)}>Go to a coordinate</Button>
+      </div>
+      <div style={{ height: 150, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+        {shown > 0 && (
+          <MapReferencePoint
+            key={shown}
+            color={SYMBOL_COLOR}
+            marker={marked ? <TbMapPinFilled size={32} color={SYMBOL_COLOR} /> : undefined}
+            onDismiss={() => setShown(0)}
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -1940,6 +1964,7 @@ export const DEMOS: Record<string, ComponentType> = {
   zoomrangeslider: ZoomRangeSliderDemo,
   colorpicker: ColorPickerDemo,
   fontpicker: FontPickerDemo,
+  mapreferencepoint: MapReferencePointDemo,
   mapsymboleditor: MapSymbolEditorDemo,
   mapsymbolpreview: MapSymbolPreviewDemo,
   mapsymbolfavorites: MapSymbolFavoritesDemo,

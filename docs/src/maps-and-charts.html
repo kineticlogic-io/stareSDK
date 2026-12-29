@@ -18,6 +18,18 @@
 </ul>
 </section>
 
+<section class="component" data-component="MapReferencePoint">
+<h2>MapReferencePoint <span class="since">since 0.3.3</span></h2>
+<p class="summary">Shows where a map has just gone: a ring that pulses three times and, for a place that is not a feature, a marker that stays until dismissed.</p>
+<div class="example" data-demo="mapreferencepoint"></div>
+<ul class="notes">
+  <li>Render it in the zero-size element your map engine keeps at the point, such as a MapLibre <code>Marker</code>'s.</li>
+  <li>A <code>key</code> per point starts a new ring.</li>
+  <li><code>color</code> and <code>marker</code> are map colours and symbols, the same in both themes.</li>
+  <li>With reduced motion the ring holds still instead of pulsing.</li>
+</ul>
+</section>
+
 <section class="component" data-component="NotebookOutput">
 <h2>NotebookOutput <span class="since">since 0.2.58</span></h2>
 <p class="summary">One Jupyter cell output (nbformat 4): stream text, an error, or the richest representation in a display's MIME bundle.</p>

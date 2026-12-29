@@ -118,6 +118,7 @@ Every page is a full-height column, top to bottom:
 | Paging a long list | `Pagination` (or `DataTable` virtualisation) | infinite scroll |
 | Explaining a field, setting or heading | `InfoTip` (ⓘ beside the label; shows above a `Modal`) | helper text under every field, `title` attributes |
 | Hover label of a map feature | `Tooltip` (below a `Modal`) | `title` on key affordances |
+| Show where the map has just gone | `MapReferencePoint` (ring alone for a feature, with a dismissible marker for a bare coordinate) | moving the map with nothing marked at the point |
 | Row actions menu | `PopoverMenuButton` / `ContextMenu` | |
 | File input | `FileDropZone` | bare file input |
 | JSON / text editing | `CodeEditor` (`staresdk/code-editor`) | `<textarea>` |
