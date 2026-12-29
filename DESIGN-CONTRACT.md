@@ -93,7 +93,7 @@ Every page is a full-height column, top to bottom:
 | A panel's own compact controls (a table's search, a filter) | `CollapsiblePanel` `titleActions` (the search, directly after the title) and `actions` (filters, right-aligned); `Input`/`FieldSelect` at compact width | a toolbar row above the table for a single search box |
 | Detail of a selected item | `SideNav` (`side="right"`, `storageKey` for width) | a split column, a modal |
 | Several panes beside a map: tiled, stacked as tabs, popped out to a second monitor | `WindowLayout` (`@kineticlogic/staresdk/windows`) | a second app tab, hand-built splitters, floating `DraggablePopup`s |
-| Confirm / short form | `Modal`, `useToast().confirm()` | `window.confirm`, custom overlays |
+| Confirm / short form | `Modal` (`closeOnBackdrop={false}` for a form), `useToast().confirm()` | `window.confirm`, custom overlays |
 | Admin-only form dialog | `AdminModal` | |
 | Transient result or error | `useToast().toast({ variant, message })` | inline banners that never clear |
 | Tabular data | `DataTable` (sortable, selectable, virtualised with `maxHeight`) | hand-built `<table>` |
@@ -110,6 +110,7 @@ Every page is a full-height column, top to bottom:
 | Pick one of a list | `FieldSelect` (`allowNone` when empty is valid) | bare `<select>` |
 | Pick a unit, orientation convention or confidence level | `UnitSelect` (`family`: distance, elevation, elevation-reference, orientation, confidence; conversions in `units.ts`) | a hand-built unit list, inline unit math |
 | Search-and-pick from many | `TypeaheadPicker` | |
+| The contents of a map or graph: symbol, count, show/hide, row actions | `Tree` (`variant="contents"`) | cards standing in for a tree, a hand-built row |
 | On/off setting | `Toggle` | checkboxes for settings |
 | Pick a font | `FontPicker` | a `Select` of font names |
 | Design, preview or pick a map symbol | `MapSymbolEditor`, `MapSymbolPreview`, `MapSymbolFavorites`, `MapSymbolIconPicker` | an icon list with a colour and a backing circle |

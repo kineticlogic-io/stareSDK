@@ -5,14 +5,14 @@ import 'uplot/dist/uPlot.min.css'
 import '@xyflow/react/dist/style.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import 'dockview-react/dist/styles/dockview.css'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { setWorkerUrl } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { TbArrowsShuffle, TbBellRinging, TbFocusCentered, TbMap, TbMessages, TbPlugConnected, TbStack2 } from 'react-icons/tb'
+import { TbArrowsShuffle, TbBellRinging, TbDownload, TbFocusCentered, TbMap, TbMessages, TbMinus, TbPlugConnected, TbPlus, TbSelect, TbStack2 } from 'react-icons/tb'
 import { addEdge, applyEdgeChanges, applyNodeChanges, Handle, Position, type Connection, type EdgeChange, type NodeChange, type NodeProps } from '@xyflow/react'
-import { Badge, Button, SegmentedControl, useToast } from '../../src/index'
+import { Badge, Button, SegmentedControl, ToolbarButton, useToast } from '../../src/index'
 import { TimeSeriesChart } from '../../src/chart'
-import { GraphView, type GraphViewLink, type GraphViewNode } from '../../src/graph-view'
+import { GraphView, type GraphViewHandle, type GraphViewLayout, type GraphViewLegendItem, type GraphViewLink, type GraphViewNode } from '../../src/graph-view'
 import { FlowCanvas, type FlowCanvasEdge, type FlowCanvasNode, type FlowPaletteItem } from '../../src/flow-canvas'
 import { MapView, type MapArea, type MapLine, type MapPoint } from '../../src/map-view'
 import { NotebookOutput, type NotebookOutputData } from '../../src/notebook-output'
@@ -65,19 +65,40 @@ const NETWORK_NODES: GraphViewNode[] = [
 ]
 
 const NETWORK_LINKS: GraphViewLink[] = Array.from({ length: MEETINGS }, (_, i) => [
-  { id: `m${i}a`, source: `v${i % VESSELS.length}`, target: `m${i}`, dimmed: i > 3, label: i === 0 ? 'first seen' : undefined },
+  { id: `m${i}a`, source: `v${i % VESSELS.length}`, target: `m${i}`, dimmed: i > 3, directed: true, label: i === 0 ? 'first seen' : undefined },
   { id: `m${i}b`, source: `v${(i * 3 + 1) % VESSELS.length}`, target: `m${i}`, dimmed: i > 3, ended: i === 2 },
 ]).flat()
 
+const LEGEND: GraphViewLegendItem[] = [{ label: 'Vessel', color: VESSEL_COLOR }, { label: 'Meeting', color: MEETING_COLOR }, { label: 'Took part in', color: '#7f8fa3', line: true }]
+
 export function GraphViewDemo() {
   const [selected, setSelected] = useState<string[]>(['v1'])
-  const [layout, setLayout] = useState<'network' | 'hierarchy'>('network')
+  const [layout, setLayout] = useState<GraphViewLayout>('network')
+  const [box, setBox] = useState(false)
+  const view = useRef<GraphViewHandle>(null)
+  const { toast } = useToast()
+  const save = async () => {
+    try {
+      const url = URL.createObjectURL(await view.current!.toPng('all', LEGEND))
+      Object.assign(document.createElement('a'), { href: url, download: 'vessel-meetings.png' }).click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    } catch (error) {
+      toast({ variant: 'error', message: error instanceof Error ? error.message : 'The picture could not be made.' })
+    }
+  }
   return (
     <div className="stack" style={{ gap: 'var(--space-sm)' }}>
+      <div className="row">
       <SegmentedControl aria-label="Layout" value={layout} onChange={setLayout}
-        options={[{ value: 'network', label: 'Network' }, { value: 'hierarchy', label: 'Hierarchy' }]} />
-      <GraphView aria-label="Vessel meetings" nodes={NETWORK_NODES} links={NETWORK_LINKS} layout={layout}
-        selectedIds={selected} onSelect={setSelected} style={{ height: 440 }} />
+        options={[{ value: 'network', label: 'Network' }, { value: 'hierarchy', label: 'Hierarchy' }, { value: 'rings', label: 'Rings' }]} />
+        <ToolbarButton size="row" icon={<TbSelect />} label="Box select" pressed={box} onClick={() => setBox(on => !on)} />
+        <ToolbarButton size="row" icon={<TbPlus />} label="Zoom in" onClick={() => view.current?.zoomBy(1.4)} />
+        <ToolbarButton size="row" icon={<TbMinus />} label="Zoom out" onClick={() => view.current?.zoomBy(1 / 1.4)} />
+        <ToolbarButton size="row" icon={<TbFocusCentered />} label="Fit" onClick={() => view.current?.fit()} />
+        <ToolbarButton size="row" icon={<TbDownload />} label="PNG" onClick={() => void save()} />
+      </div>
+      <GraphView ref={view} aria-label="Vessel meetings" nodes={NETWORK_NODES} links={NETWORK_LINKS} layout={layout} centerId={selected[0]} tool={box ? 'box' : 'pan'}
+        selectionColor="#ffd400" selectedIds={selected} onSelect={setSelected} style={{ height: 440 }} />
       <span className="caption">
         {selected.length} selected. Blue nodes are vessels, amber ones the meetings that link them; the faded meetings are outside the time range.
       </span>

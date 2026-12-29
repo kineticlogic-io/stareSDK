@@ -46,6 +46,8 @@ export function useTypeaheadKeyboard({
         onCommit()
       } else if (e.key === 'Escape') {
         e.preventDefault()
+        // The list is what Escape closes, not the dialog it is in.
+        e.stopPropagation()
         onDismiss()
       }
     },

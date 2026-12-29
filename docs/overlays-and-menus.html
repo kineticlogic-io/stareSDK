@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BXBM2RPk.js"></script>
+  <script type="module" crossorigin src="./assets/main-72uUhs1j.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BPqxEZXt.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.3</span>
+  <span class="guide-version">v0.3.4</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -51,9 +51,15 @@
 <div class="example" data-demo="modal"></div>
 <ul class="notes">
   <li><code>AdminModal</code> is the same dialog for admin-only forms.</li>
-  <li>Esc and the backdrop close it.</li>
+  <li>Esc and a click on the backdrop close it; a drag that starts inside the dialog does not.</li>
+  <li>Set <code>closeOnBackdrop={false}</code> for a form, so a stray click never loses what was entered.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>title</code> <span class="required">required</span></td><td><code>string</code></td><td>Title bar text (rendered uppercased by the design system).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>width</code></td><td><code>number | string</code></td><td>Content width — px number (default 520) or any CSS width string (e.g. '70vw'). Caps at the viewport width via maxWidth.</td></tr><tr><td><code>titleActions</code></td><td><code>ReactNode</code></td><td>Optional controls rendered in the title bar, left of the close button.</td></tr><tr><td><code>resizable</code></td><td><code>boolean</code></td><td>Corner resize grip (default true). Set false for small fixed dialogs.</td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">7</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>onClose</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>title</code> <span class="required">required</span></td><td><code>string</code></td><td>Title bar text (rendered uppercased by the design system).</td></tr><tr><td><code>children</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>width</code></td><td><code>number | string</code></td><td>Content width — px number (default 520) or any CSS width string (e.g. '70vw'). Caps at the viewport width via maxWidth.</td></tr><tr><td><code>titleActions</code></td><td><code>ReactNode</code></td><td>Optional controls rendered in the title bar, left of the close button.</td></tr><tr><td><code>resizable</code></td><td><code>boolean</code></td><td>Corner resize grip (default true). Set false for small fixed dialogs.</td></tr><tr><td><code>closeOnBackdrop</code></td><td><code>boolean</code></td><td>Whether a click beside the dialog closes it (default true). Set false for a form, so that a stray click does not lose what was entered.</td></tr></tbody></table></div></details>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>closeOnBackdrop</code>: 0.3.4+</li>
+</ul>
+</details>
 </section>
 
 <section class="component">
@@ -118,7 +124,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./forms-and-input.html"><span>Previous</span><strong>Forms and input</strong></a><a class="pager-link pager-next" href="./navigation-and-layout.html"><span>Next</span><strong>Navigation and layout</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.3 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.4 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

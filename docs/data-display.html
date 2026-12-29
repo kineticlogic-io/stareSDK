@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BXBM2RPk.js"></script>
+  <script type="module" crossorigin src="./assets/main-72uUhs1j.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BPqxEZXt.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.3</span>
+  <span class="guide-version">v0.3.4</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -122,11 +122,13 @@
 <div class="example" data-demo="tree"></div>
 <ul class="notes">
   <li>A node's <code>description</code> shows in a tooltip while its row is hovered or focused.</li>
+  <li><code>variant="contents"</code> is the contents list of a map or graph. A node's <code>icon</code>, <code>note</code>, <code>shown</code> (an eye) and <code>menu</code> (a kebab) work in either variant.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">8</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>TreeNode[]</code></td><td></td></tr><tr><td><code>selectable</code> <span class="required">required</span></td><td><code>'none' | 'single' | 'multi'</code></td><td></td></tr><tr><td><code>checkedIds</code> <span class="required">required</span></td><td><code>Set&lt;string&gt;</code></td><td></td></tr><tr><td><code>onCheckedChange</code> <span class="required">required</span></td><td><code>(id: string, checked: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>expandedIds</code> <span class="required">required</span></td><td><code>Set&lt;string&gt;</code></td><td></td></tr><tr><td><code>onExpandedChange</code> <span class="required">required</span></td><td><code>(id: string, expanded: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td>The currently active node id. Read only when <code>selectable === 'single'</code>; ignored for <code>'multi'</code>/<code>'none'</code>. Optional: multi-select callers leave it out.</td></tr><tr><td><code>onSelect</code></td><td><code>(id: string) =&gt; void</code></td><td>Called with a node's id when its row is clicked, or Enter/Space is pressed while it is focused. Read only when <code>selectable === 'single'</code> — never invoked for <code>'multi'</code>/<code>'none'</code>, and never invoked for a <code>disabled</code> node. Optional: multi-select callers leave it out.</td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">11</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>TreeNode[]</code></td><td></td></tr><tr><td><code>variant</code></td><td><code>'picker' | 'contents'</code></td><td><code>picker</code> (default) or <code>contents</code>, the contents list of a map or graph.</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>Names the tree.</td></tr><tr><td><code>onShownChange</code></td><td><code>(id: string, shown: boolean) =&gt; void</code></td><td>Called when a row's eye is pressed.</td></tr><tr><td><code>selectable</code> <span class="required">required</span></td><td><code>'none' | 'single' | 'multi'</code></td><td></td></tr><tr><td><code>checkedIds</code> <span class="required">required</span></td><td><code>Set&lt;string&gt;</code></td><td></td></tr><tr><td><code>onCheckedChange</code> <span class="required">required</span></td><td><code>(id: string, checked: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>expandedIds</code> <span class="required">required</span></td><td><code>Set&lt;string&gt;</code></td><td></td></tr><tr><td><code>onExpandedChange</code> <span class="required">required</span></td><td><code>(id: string, expanded: boolean) =&gt; void</code></td><td></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td>The currently active node id. Read only when <code>selectable === 'single'</code>; ignored for <code>'multi'</code>/<code>'none'</code>. Optional: multi-select callers leave it out.</td></tr><tr><td><code>onSelect</code></td><td><code>(id: string) =&gt; void</code></td><td>Called with a node's id when its row is clicked, or Enter/Space is pressed while it is focused. Read only when <code>selectable === 'single'</code> — never invoked for <code>'multi'</code>/<code>'none'</code>, and never invoked for a <code>disabled</code> node. Optional: multi-select callers leave it out.</td></tr></tbody></table></div></details>
 <details class="changelog"><summary>Changelog</summary>
 <ul>
   <li><code>description</code>: 0.2.17+</li>
+  <li><code>variant</code>, <code>icon</code>, <code>note</code>, <code>shown</code>, <code>menu</code>, <code>ariaLabel</code>: 0.3.4+</li>
 </ul>
 </details>
 </section>
@@ -176,7 +178,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./navigation-and-layout.html"><span>Previous</span><strong>Navigation and layout</strong></a><a class="pager-link pager-next" href="./status-and-feedback.html"><span>Next</span><strong>Status and feedback</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.3 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.4 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

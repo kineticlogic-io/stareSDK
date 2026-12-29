@@ -15,17 +15,23 @@
  * wrapper div (exactly the structure both `WikiSearchBar` and `ArticleEditor`'s `[[` picker
  * already use). A click on the anchor input itself is therefore never treated as "outside."
  *
+ * The list opens in the browser's top layer (the HTML `popover` attribute), so a dialog or a
+ * scrolling panel around the input never cuts it off, and above the input when there is more room
+ * there. Escape closes the list and leaves a `Modal` around it open.
+ *
  * `footer` is a generic trailing slot, always rendered (regardless of loading/error/empty/items
  * state) directly below the state body — the CONSUMER decides what (if anything) appears there
  * per state (e.g. a "Retry" action during `error`, a "Create new" CTA during a canEdit
  * zero-results case, a "See all results" row when items are present). This keeps
  * `TypeaheadPicker` itself free of any domain-specific copy or actions.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type React from 'react'
+import { placePopover } from './Popover.js'
 import { glass } from '../internal/styles.js'
 import { typeaheadOptionId } from './TypeaheadPicker.helpers.js'
-import { useHostDocument } from '../internal/hostDocument.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
+import { usePanelEscape } from '../internal/panelLayer.js'
 
 /** Default debounce, matching WikiSearchBar's original SEARCH_DEBOUNCE_MS exactly. */
 export const SEARCH_DEBOUNCE_MS = 300
@@ -54,17 +60,27 @@ export interface TypeaheadPickerProps<T> {
   anchor?: 'below-input' | 'below-container'
 }
 
+/** The tallest list, in px; the room around the input can lower it. */
+const MAX_HEIGHT = 480
+/** The room the list wants before it opens above the input: fixed, so it never jumps sides as typing narrows it. */
+const WANTED_HEIGHT = 240
+/** Between the input and the list, in px. */
+const GAP = 6
+
 const panelBaseStyle: React.CSSProperties = {
   ...glass,
   zIndex: 20,
-  maxHeight: 320,
+  color: 'inherit',
+  boxSizing: 'border-box',
+  maxHeight: MAX_HEIGHT,
   overflowY: 'auto',
   display: 'flex',
   flexDirection: 'column',
 }
 
+/** `below-input` is placed by `useTopLayer`; the browser's own popover box is reset. */
 const anchorStyle: Record<NonNullable<TypeaheadPickerProps<unknown>['anchor']>, React.CSSProperties> = {
-  'below-input': { position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0 },
+  'below-input': { position: 'fixed', margin: 0, padding: 0, right: 'auto' },
   'below-container': {
     position: 'absolute',
     left: 'var(--space-md)',
@@ -72,6 +88,42 @@ const anchorStyle: Record<NonNullable<TypeaheadPickerProps<unknown>['anchor']>, 
     minWidth: 220,
     maxWidth: 'calc(100% - var(--space-lg))',
   },
+}
+
+/** Shows the list in the top layer and keeps it on its input's wrapper as things scroll and resize. */
+function useTopLayer(active: boolean, panelRef: React.RefObject<HTMLDivElement | null>) {
+  const doc = useHostDocument()
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    const wrapper = panel?.parentElement
+    if (!active || !panel || !wrapper) return
+    const win = hostWindow(doc)
+    const place = () => {
+      const rect = wrapper.getBoundingClientRect()
+      const at = placePopover(rect, { width: win.innerWidth, height: win.innerHeight }, { align: 'start', gap: GAP, minWidth: rect.width, estimatedHeight: WANTED_HEIGHT })
+      Object.assign(panel.style, {
+        left: `${at.left}px`,
+        width: `${rect.width}px`,
+        top: at.top === undefined ? 'auto' : `${at.top}px`,
+        bottom: at.bottom === undefined ? 'auto' : `${at.bottom}px`,
+        maxHeight: `${Math.min(MAX_HEIGHT, at.maxHeight)}px`,
+      })
+    }
+    // Absent in a DOM without the Popover API, where the list is only `fixed`.
+    panel.showPopover?.()
+    place()
+    const onScroll = (e: Event) => { if (!panel.contains(e.target as Node)) place() }
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
+    resized?.observe(wrapper)
+    resized?.observe(panel)
+    doc.addEventListener('scroll', onScroll, true)
+    win.addEventListener('resize', place)
+    return () => {
+      resized?.disconnect()
+      doc.removeEventListener('scroll', onScroll, true)
+      win.removeEventListener('resize', place)
+    }
+  }, [active, panelRef, doc])
 }
 
 const hintStyleRegular: React.CSSProperties = {
@@ -119,22 +171,17 @@ export function TypeaheadPicker<T>({
   const panelRef = useRef<HTMLDivElement | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
 
-  // Outside-click / Escape dismiss — matches WikiSearchBar's and the [[ picker's original
-  // per-component effects exactly, now owned once here.
+  useTopLayer(open && anchor === 'below-input', panelRef)
+  usePanelEscape(open, onDismiss)
   useEffect(() => {
     if (!open) return
     const handlePointer = (e: MouseEvent) => {
       const boundary = panelRef.current?.parentElement
       if (boundary && !boundary.contains(e.target as Node)) onDismiss()
     }
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onDismiss()
-    }
     doc.addEventListener('mousedown', handlePointer)
-    doc.addEventListener('keydown', handleKey)
     return () => {
       doc.removeEventListener('mousedown', handlePointer)
-      doc.removeEventListener('keydown', handleKey)
     }
   }, [open, onDismiss, doc])
 
@@ -145,6 +192,7 @@ export function TypeaheadPicker<T>({
       ref={panelRef}
       role="listbox"
       aria-label={ariaLabel}
+      popover={anchor === 'below-input' ? 'manual' : undefined}
       // Keep the owning input/textarea focused on a row click (its onBlur would otherwise
       // close the picker before onClick fires) — matches the [[ picker's original guard.
       onMouseDown={e => e.preventDefault()}

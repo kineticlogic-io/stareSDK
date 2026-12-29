@@ -9,7 +9,10 @@
  *  - Sits above every in-page control at z-index 5000, below the
  *    ClassificationBanner (9999), which stays visible at all times.
  *  - Body scrolls vertically when content is taller than the viewport.
- *  - Esc key and backdrop click close; Esc closes an open menu or picker inside it first. Compositor-safe fade/lift (framer-motion).
+ *  - Esc key and backdrop click close; Esc closes an open menu or picker inside it first. A press
+ *    that starts inside the dialog and ends beside it (selecting text) does not close it, and
+ *    `closeOnBackdrop={false}` keeps a form open when the user clicks beside it.
+ *  - Compositor-safe fade/lift (framer-motion).
  *  - Resizable via the bottom-right corner grip (default on; opt out with
  *    resizable={false}). On first resize the dialog pins to its current
  *    viewport position so the dragged corner tracks the cursor 1:1.
@@ -39,6 +42,9 @@ export interface ModalProps {
   titleActions?: ReactNode
   /** Corner resize grip (default true). Set false for small fixed dialogs. */
   resizable?: boolean
+  /** Whether a click beside the dialog closes it (default true). Set false for a form, so that a
+   *  stray click does not lose what was entered. */
+  closeOnBackdrop?: boolean
 }
 
 const MIN_W = 320
@@ -121,10 +127,11 @@ function ModalHeader({ title, titleActions, onClose }: { title: string; titleAct
   )
 }
 
-export function Modal({ onClose, title, children, width = 520, titleActions, resizable = true }: ModalProps) {
+export function Modal({ onClose, title, children, width = 520, titleActions, resizable = true, closeOnBackdrop = true }: ModalProps) {
   const doc = useHostDocument()
   const modal = useModalEscape(onClose)
   const dialogRef = useRef<HTMLDivElement | null>(null)
+  const pressedInside = useRef(false)
   const { box, onGripPointerDown } = useCornerResize(dialogRef)
 
   return createPortal(
@@ -152,7 +159,8 @@ export function Modal({ onClose, title, children, width = 520, titleActions, res
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.15 }}
-        onClick={e => { if (e.target === e.currentTarget) onClose() }}
+        onMouseDown={e => { pressedInside.current = e.target !== e.currentTarget }}
+        onClick={e => { if (closeOnBackdrop && !pressedInside.current && e.target === e.currentTarget) onClose() }}
       >
         <motion.div
           ref={dialogRef}

@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
 import { createRoot } from 'react-dom/client'
-import { act } from 'react'
-import { describe, it, expect, afterEach, vi } from 'vitest'
-import { GraphView, type GraphViewLink, type GraphViewNode } from './GraphView.js'
-import { dashSegments, fitView, hierarchyLayout, networkLayout, nextSelection, resolveLinks, seedPositions } from './GraphView.helpers.js'
+import { act, createRef } from 'react'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { GraphView, type GraphViewHandle, type GraphViewLink, type GraphViewNode } from './GraphView.js'
+import { boundsOf, dashSegments, fitView, hierarchyLayout, networkLayout, nextSelection, nodeAt, resolveLinks, ringsLayout, roomForLabels, seedPositions, toScreen } from './GraphView.helpers.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-interface FakeLayer { id: string; props: { data: unknown } }
+interface FakeLayer { id: string; props: { data: unknown; getPosition?: (index: number) => [number, number]; getLineColor?: unknown } }
 interface DeckProps {
   canvas?: HTMLCanvasElement
   layers?: Array<FakeLayer | null>
-  onClick?: (info: { object?: number }, event: { srcEvent: Partial<MouseEvent> }) => void
+  initialViewState?: { target: number[]; zoom: number }
+  onClick?: (info: { index?: number; layer?: { id: string } }, event: { srcEvent: Partial<MouseEvent> }) => void
 }
 
 // jsdom has no WebGL: the canvas is replaced by a recorder of what the component hands deck.gl.
@@ -45,8 +46,15 @@ vi.mock('@deck.gl/layers', () => {
   return { IconLayer: layer, LineLayer: layer, ScatterplotLayer: layer, TextLayer: layer }
 })
 
+// jsdom lays nothing out: every element fills the view.
+const VIEW = { width: 800, height: 600 }
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, VIEW.width, VIEW.height))
+})
+
 const cleanups: Array<() => void> = []
 afterEach(() => {
+  vi.restoreAllMocks()
   cleanups.splice(0).forEach(f => f())
   decks.length = 0
   vi.useRealTimers()
@@ -83,8 +91,23 @@ function settle() {
   })
 }
 
-function layerData(id: string): unknown {
-  return decks[0].props.layers?.find(l => l?.id === id)?.props.data
+const layer = (id: string) => decks[0].props.layers?.find(l => l?.id === id)
+const layerData = (id: string): unknown => layer(id)?.props.data
+const placeOf = (index: number) => layer('circles')?.props.getPosition?.(index)
+
+const PLACES = new Map<string, [number, number]>([['a', [0, 0]], ['b', [100, 0]], ['c', [200, 0]]])
+const canvasOf = (host: HTMLElement) => host.querySelector('canvas')!
+/** Where a node is drawn, in the view's pixels. */
+const onScreen = (index: number) => toScreen(placeOf(index)!, decks[0].props.initialViewState as Parameters<typeof toScreen>[1], VIEW.width, VIEW.height) as [number, number]
+
+/** Presses at `from`, moves to `to` and releases. */
+function drag(host: HTMLElement, from: readonly [number, number], to: readonly [number, number], keys: MouseEventInit = {}) {
+  const at = ([clientX, clientY]: readonly [number, number]) => ({ bubbles: true, button: 0, clientX, clientY, ...keys })
+  act(() => {
+    canvasOf(host).dispatchEvent(new MouseEvent('pointerdown', at(from)))
+    if (from !== to) document.dispatchEvent(new MouseEvent('pointermove', at(to)))
+    document.dispatchEvent(new MouseEvent('pointerup', at(to)))
+  })
 }
 
 describe('graph helpers', () => {
@@ -117,6 +140,34 @@ describe('graph helpers', () => {
     const run = hierarchyLayout(3, [[0, 1], [1, 2]], 'LR')
     expect(run.positions[2]).toBeGreaterThan(run.positions[0])
     expect(run.positions[4]).toBeGreaterThan(run.positions[2])
+  })
+
+  it('puts each node on the ring of its distance from the centre, and unreachable ones on the last', () => {
+    const run = ringsLayout(5, [[0, 1], [1, 2], [2, 3]], 1)
+    const radius = (i: number) => Math.hypot(run.positions[i * 2], run.positions[i * 2 + 1])
+    expect(radius(1)).toBe(0)
+    expect(radius(0)).toBeCloseTo(radius(2))
+    expect(radius(3)).toBeGreaterThan(radius(2))
+    expect(radius(4)).toBeGreaterThan(radius(3))
+    expect(ringsLayout(0, [], null).positions).toHaveLength(0)
+  })
+
+  it('leaves held nodes where they are while the network settles around them', () => {
+    const run = networkLayout(new Float32Array([0, 0, 5, 5, 10, 0]), [[0, 1], [1, 2]], new Set([1]))
+    while (!run.step(50));
+    expect([run.positions[2], run.positions[3]]).toEqual([5, 5])
+    expect(boundsOf(run.positions).maxX).toBeGreaterThan(10)
+  })
+
+  it('finds the top node under a pixel', () => {
+    expect(nodeAt([10, 10], [[10, 10], [12, 10], [80, 10]], () => 20)).toBe(1)
+    expect(nodeAt([50, 50], [[10, 10]], () => 20)).toBeNull()
+  })
+
+  it('leaves out a label that would cover a node or another label, but never one always drawn', () => {
+    const box = (x: number, always = false) => ({ at: [x, 0] as const, size: 20, text: 'A long name', always })
+    expect([...roomForLabels([box(0), box(30), box(300)])].sort()).toEqual([0, 2])
+    expect([...roomForLabels([box(0), box(30, true), box(300)])].sort()).toEqual([1, 2])
   })
 
   it('cuts an ended link into dashes along its length', () => {
@@ -174,22 +225,96 @@ describe('GraphView', () => {
     expect(layerData('sublabels')).toEqual([0])
   })
 
-  it('rings the selected nodes', () => {
-    mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['b']} />)
+  it('rings the selected nodes in the selection colour', () => {
+    mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['b']} selectionColor="#ffd400" />)
     settle()
     expect(layerData('selection')).toEqual([1])
+    expect(layer('selection')?.props.getLineColor).toEqual([255, 212, 0])
   })
 
-  it('reports a click as the new selection', () => {
+  it('reports a click on a node as the new selection, and one on empty space or a link to its own handler', () => {
     const onSelect = vi.fn()
-    mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['a']} onSelect={onSelect} />)
+    const onLinkClick = vi.fn()
+    const { host } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['a']} onSelect={onSelect} onLinkClick={onLinkClick} positions={PLACES} />)
     settle()
-    decks[0].props.onClick?.({ object: 1 }, { srcEvent: {} })
+    drag(host, onScreen(1), onScreen(1))
     expect(onSelect).toHaveBeenLastCalledWith(['b'])
-    decks[0].props.onClick?.({ object: 2 }, { srcEvent: { shiftKey: true } })
+    drag(host, onScreen(2), onScreen(2), { shiftKey: true })
     expect(onSelect).toHaveBeenLastCalledWith(['a', 'c'])
     decks[0].props.onClick?.({}, { srcEvent: {} })
     expect(onSelect).toHaveBeenLastCalledWith([])
+    decks[0].props.onClick?.({ index: 1, layer: { id: 'links' } }, { srcEvent: {} })
+    expect(onLinkClick).toHaveBeenCalledWith('bc')
+    expect(onSelect).toHaveBeenCalledTimes(3)
+  })
+
+  it('moves a dragged node, or the whole selection by one of its nodes, and reports where they are', () => {
+    const onMove = vi.fn()
+    const view = (selectedIds: string[]) => <GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={selectedIds} onMove={onMove} positions={PLACES} />
+    const { host, rerender } = mount(view([]))
+    settle()
+    const [x, y] = onScreen(1)
+    drag(host, [x, y], [x + 40, y + 20])
+    const scale = 2 ** decks[0].props.initialViewState!.zoom
+    const at = (onMove.mock.lastCall![0] as Map<string, [number, number]>).get('b')!
+    expect(at[0]).toBeCloseTo(100 + 40 / scale, 2)
+    expect(at[1]).toBeCloseTo(20 / scale, 2)
+    rerender(view(['a', 'c']))
+    drag(host, onScreen(0), [onScreen(0)[0] + 10, onScreen(0)[1]])
+    expect([...(onMove.mock.lastCall![0] as Map<string, unknown>).keys()]).toEqual(['a', 'c'])
+  })
+
+  it('keeps given positions in every layout, and returns a node left out of them to its layout', () => {
+    const view = (positions: ReadonlyMap<string, [number, number]>) => <GraphView aria-label="Contacts" nodes={nodes} links={links} layout="hierarchy" positions={positions} />
+    const { rerender } = mount(view(new Map([['c', [500, 500]]])))
+    settle()
+    expect(placeOf(2)).toEqual([500, 500])
+    rerender(view(new Map()))
+    settle()
+    expect(placeOf(2)).not.toEqual([500, 500])
+  })
+
+  it('selects what a box holds with Shift and a drag, or with the box tool', () => {
+    const onSelect = vi.fn()
+    const view = (tool: 'pan' | 'box') => <GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['c']} onSelect={onSelect} tool={tool} positions={PLACES} />
+    const { host, rerender } = mount(view('pan'))
+    settle()
+    const [from, to] = [[onScreen(0)[0] - 30, 200], [onScreen(1)[0] + 30, 400]] as Array<[number, number]>
+    drag(host, from, to)
+    expect(onSelect).not.toHaveBeenCalled()
+    drag(host, from, to, { shiftKey: true })
+    expect(onSelect).toHaveBeenLastCalledWith(['c', 'a', 'b'])
+    rerender(view('box'))
+    drag(host, from, to)
+    expect(onSelect).toHaveBeenLastCalledWith(['a', 'b'])
+  })
+
+  it('opens the node menu on a right-click, and leaves one on empty space to the page', () => {
+    const onNodeMenu = vi.fn()
+    const { host } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} onNodeMenu={onNodeMenu} positions={PLACES} />)
+    settle()
+    const [x, y] = onScreen(1)
+    act(() => { canvasOf(host).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5, clientY: 5 })) })
+    expect(onNodeMenu).not.toHaveBeenCalled()
+    act(() => { canvasOf(host).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: x, clientY: y })) })
+    expect(onNodeMenu).toHaveBeenCalledWith('b', { x, y })
+  })
+
+  it('ends a directed link in an arrowhead', () => {
+    mount(<GraphView aria-label="Contacts" nodes={nodes} links={[{ ...links[0], directed: true }, links[1]]} />)
+    settle()
+    expect(layerData('arrowheads')).toEqual([0])
+  })
+
+  it('zooms and fits from its handle', () => {
+    const view = createRef<GraphViewHandle>()
+    mount(<GraphView ref={view} aria-label="Contacts" nodes={nodes} links={links} positions={PLACES} />)
+    settle()
+    const fitted = decks[0].props.initialViewState!.zoom
+    act(() => view.current!.zoomBy(2))
+    expect(decks[0].props.initialViewState!.zoom).toBeCloseTo(fitted + 1)
+    act(() => view.current!.fit(['b']))
+    expect(decks[0].props.initialViewState!.target).toEqual([100, 0, 0])
   })
 
   it('keeps one canvas across data changes and releases it on unmount', () => {

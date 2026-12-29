@@ -1,24 +1,27 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
 import { Deck, OrthographicView, type PickingInfo } from '@deck.gl/core'
-import { IconLayer, LineLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers'
-import { type ChromeTheme, themeFor } from '../styles/chromeTheme.js'
+import { themeFor } from '../styles/chromeTheme.js'
 import { useTheme } from '../theme/useTheme.js'
-import { hexToRgb } from '../internal/color.js'
+import { hostWindow, useHostDocument } from '../internal/hostDocument.js'
 import {
   HIERARCHY_MAX_NODES,
   LABEL_MAX_NODES,
-  dashSegments,
-  drawColor,
+  NODE_SIZE,
   fitView,
   hierarchyLayout,
-  linkPositions,
   networkLayout,
   nextSelection,
+  nodeAt,
   resolveLinks,
+  ringsLayout,
   seedPositions,
+  toScreen,
+  type Camera,
   type LayoutRun,
   type Point,
 } from './GraphView.helpers.js'
+import { graphPng, wholeFrame } from './GraphView.export.js'
+import { LINKS_LAYER, drawnLinks, graphLayers, type Scene } from './GraphView.layers.js'
 
 /**
  * GraphView — a graph of nodes and links: a network to analyse (who is connected to whom) or a
@@ -30,26 +33,37 @@ import {
  *
  * Nodes and links are data: a node's `color` and `icon` and a link's `color` are the caller's
  * data colours and symbols, the same in every theme. A node with no `color` takes its `tone`
- * from the theme. A link's `label` is drawn at its middle; an `ended` link is dashed and dimmed. A node with an `icon` is drawn from the
+ * from the theme. A link's `label` is drawn at its middle, a `directed` link ends in an arrowhead,
+ * and an `ended` link is dashed and dimmed. A node with an `icon` is drawn from the
  * caller's `icons` atlas (the sprite sheet a map uses for the same rows, so a symbol is the same
  * on the map and in the graph); a node without one is a filled circle. `dimmed` fades a node or
  * link without removing it, for rows outside a time range. The chrome (labels, default link
- * colour, the selection ring) follows the look and theme through `chromeTheme`.
+ * colour) follows the look and theme through `chromeTheme`; `selectionColor` is the caller's data
+ * colour for the selection, the one its map uses.
  *
  * `layout`: `network` (default) is force-directed and settles over a few seconds in short slices,
  * so a large graph never freezes the page; `hierarchy` arranges nodes in layers along each
- * link's direction (`direction`: top to bottom, or left to right) and is used up to `HIERARCHY_MAX_NODES` nodes, above which the graph is drawn
- * as a network. A node that stays in the graph keeps its place when others are added or removed.
- * The view fits the graph when the set of nodes changes and when its box changes size, not when
- * only their text or colour does.
+ * link's direction (`direction`: top to bottom, or left to right) and is used up to
+ * `HIERARCHY_MAX_NODES` nodes, above which the graph is drawn as a network; `rings` puts
+ * `centerId` in the middle and the rest on rings by how many links away they are. A node that
+ * stays in the graph keeps its place when others are added or removed. The view fits the graph
+ * when the set of nodes changes and when its box changes size, not when only their text or colour
+ * does.
  *
- * Every node and link is labelled up to `LABEL_MAX_NODES` nodes; above that only selected nodes
- * are.
+ * The user drags a node, or the whole selection by one of its nodes. A dragged node stays where it
+ * was put, in every layout: `onMove` reports where, and `positions` gives places back, such as
+ * ones saved with the graph. A node left out of `positions` goes back to its layout's place.
+ * Without `positions` the view keeps them itself until `layout` changes.
+ *
+ * Labels are drawn where there is room, more of them as the user zooms in, up to
+ * `LABEL_MAX_NODES` nodes; above that only selected nodes are labelled.
  *
  * Selection is controlled: `selectedIds` draws a ring, a click calls `onSelect` with the new
  * selection (the clicked node; with Shift, Ctrl or ⌘ held, the selection with that node toggled;
- * empty space clears it). The user pans by dragging and zooms with the wheel. It adds no controls
- * of its own.
+ * empty space clears it). Shift and a drag, or a drag while `tool` is `box`, selects what the box
+ * holds. A click on a link calls `onLinkClick`, a right-click on a node `onNodeMenu`. The user
+ * pans by dragging and zooms with the wheel. It adds no controls of its own: `ref` gives the
+ * caller's buttons `zoomBy`, `fit` and `toPng`.
  *
  * `placeholder` is shown in place of the graph while there are no nodes: the caller's
  * `EmptyState` for an empty graph, a loading state or an error.
@@ -79,6 +93,8 @@ export interface GraphViewLink {
   target: string
   /** Text at the link's middle. */
   label?: string
+  /** Ends in an arrowhead at `target`. */
+  directed?: boolean
   /** No longer current: drawn dashed and dimmed. */
   ended?: boolean
   /** A data colour as hex (`#rrggbb`); the theme's border colour when absent. */
@@ -92,170 +108,76 @@ export interface GraphViewIcons {
   mapping: Record<string, { x: number; y: number; width: number; height: number; mask?: boolean }>
 }
 
+/** One row of an exported picture's legend: a node's symbol or colour, or a link's line. */
+export interface GraphViewLegendItem {
+  label: string
+  /** A data colour as hex (`#rrggbb`). */
+  color: string
+  /** A key of `icons.mapping`; a dot when absent. */
+  icon?: string
+  /** A link's line instead of a node's symbol. */
+  line?: boolean
+}
+
+export type GraphViewLayout = 'network' | 'hierarchy' | 'rings'
+
+export interface GraphViewHandle {
+  /** Zooms about the middle of the view: 2 is twice as large. */
+  zoomBy: (factor: number) => void
+  /** Fits the view to these nodes, or to the whole graph. */
+  fit: (ids?: readonly string[]) => void
+  /** The whole graph (`all`) or what the view shows (`view`) as a PNG, as the user arranged it. */
+  toPng: (area: 'all' | 'view', legend?: readonly GraphViewLegendItem[]) => Promise<Blob>
+}
+
 export interface GraphViewProps {
   nodes: readonly GraphViewNode[]
   links: readonly GraphViewLink[]
   icons?: GraphViewIcons
-  layout?: 'network' | 'hierarchy'
+  layout?: GraphViewLayout
   /** The hierarchy's direction: top to bottom (default) or left to right. */
   direction?: 'TB' | 'LR'
+  /** The `rings` layout's middle; the node with the most links when absent. */
+  centerId?: string
+  /** Where nodes were put, by id: they stay there in every layout. */
+  positions?: ReadonlyMap<string, Point>
+  /** Called when a drag ends, with where each moved node is now. */
+  onMove?: (moved: Map<string, Point>) => void
+  /** What a drag on empty space does: `pan` (default) or draw a selection `box`. */
+  tool?: 'pan' | 'box'
   selectedIds?: readonly string[]
+  /** The selection's colour as hex; the theme's selection ring when absent. */
+  selectionColor?: string
   onSelect?: (ids: string[]) => void
+  onLinkClick?: (id: string) => void
+  /** A right-click on a node, with the pointer's place in the viewport for a `ContextMenu`. */
+  onNodeMenu?: (id: string, at: { x: number; y: number }) => void
   placeholder?: ReactNode
   'aria-label': string
   style?: CSSProperties
+  ref?: Ref<GraphViewHandle>
 }
 
-const NODE_SIZE = 22
 const SLICE_MS = 10
-const LABEL_SIZE = 12
-/** Glyphs are rasterised at twice the label size, so they map one to one on a high-density display. */
-const LABEL_FONT = { fontSize: LABEL_SIZE * 2, buffer: 2 }
+/** A press that moves less than this, in pixels, is a click. */
+const CLICK_PX = 4
 
-interface Scene {
-  nodes: readonly GraphViewNode[]
-  links: readonly GraphViewLink[]
-  pairs: Array<[number, number]>
-  icons?: GraphViewIcons
-  selected: ReadonlySet<string>
-  palette: ChromeTheme
-  /** The label font: the host element's `--font-sans`, resolved for the canvas. */
-  font: RefObject<string>
+type DeckRef = RefObject<Deck<OrthographicView> | null>
+type HostRef = RefObject<HTMLDivElement | null>
+
+/** What a press, click or right-click on the canvas does, read when it happens. */
+interface Actions {
+  scene: Scene
+  tool: 'pan' | 'box'
+  selectedIds: readonly string[]
+  onSelect?: GraphViewProps['onSelect']
+  onLinkClick?: GraphViewProps['onLinkClick']
+  onNodeMenu?: GraphViewProps['onNodeMenu']
+  onMove?: GraphViewProps['onMove']
 }
 
-function toneColor(palette: ChromeTheme, tone: GraphViewNode['tone']): string {
-  if (tone === 'accent') return palette.colorAccent
-  if (tone === 'muted') return palette.textMuted
-  if (tone === 'warning') return palette.statusWarning
-  if (tone === 'danger') return palette.colorDestructive
-  return palette.statusInfo
-}
-
-function nodeLayers(scene: Scene, positions: Float32Array, version: number) {
-  const { nodes, palette, selected } = scene
-  const at = (_: unknown, { index }: { index: number }): [number, number] => [positions[index * 2], positions[index * 2 + 1]]
-  const indices = nodes.map((_, i) => i)
-  const moved = { getPosition: version }
-  const ring = new ScatterplotLayer<number>({
-    id: 'selection',
-    data: indices.filter(i => selected.has(nodes[i].id)),
-    getPosition: i => [positions[i * 2], positions[i * 2 + 1]],
-    getRadius: i => (nodes[i].size ?? NODE_SIZE) / 2 + 5,
-    radiusUnits: 'pixels',
-    stroked: true,
-    filled: false,
-    getLineColor: hexToRgb(palette.appMap.selectionRing),
-    lineWidthUnits: 'pixels',
-    getLineWidth: 2,
-    updateTriggers: moved,
-  })
-  const circles = new ScatterplotLayer<number>({
-    id: 'circles',
-    data: indices.filter(i => !(scene.icons && nodes[i].icon)),
-    getPosition: i => [positions[i * 2], positions[i * 2 + 1]],
-    getRadius: i => (nodes[i].size ?? NODE_SIZE) / 2,
-    radiusUnits: 'pixels',
-    getFillColor: i => drawColor(nodes[i].color, toneColor(palette, nodes[i].tone), nodes[i].dimmed),
-    pickable: true,
-    updateTriggers: moved,
-  })
-  const symbols = scene.icons
-    ? new IconLayer<number>({
-        id: 'icons',
-        data: indices.filter(i => nodes[i].icon),
-        iconAtlas: scene.icons.atlas as string,
-        iconMapping: scene.icons.mapping,
-        getIcon: i => nodes[i].icon ?? '',
-        getPosition: i => [positions[i * 2], positions[i * 2 + 1]],
-        getSize: i => nodes[i].size ?? NODE_SIZE,
-        sizeUnits: 'pixels',
-        getColor: i => drawColor(nodes[i].color, toneColor(palette, nodes[i].tone), nodes[i].dimmed),
-        pickable: true,
-        updateTriggers: moved,
-      })
-    : null
-  const labelled = indices.filter(i => nodes[i].label && (nodes.length <= LABEL_MAX_NODES || selected.has(nodes[i].id)))
-  const labels = new TextLayer<number>({
-    id: 'labels',
-    data: labelled,
-    getText: i => nodes[i].label ?? '',
-    getPosition: i => at(null, { index: i }),
-    getPixelOffset: i => [0, (nodes[i].size ?? NODE_SIZE) / 2 + 10],
-    getSize: LABEL_SIZE,
-    getColor: i => drawColor(undefined, palette.colorTextPrimary, nodes[i].dimmed),
-    fontFamily: scene.font.current,
-    fontSettings: LABEL_FONT,
-    updateTriggers: moved,
-  })
-  const sublabels = new TextLayer<number>({
-    id: 'sublabels',
-    data: labelled.filter(i => nodes[i].sublabel),
-    getText: i => nodes[i].sublabel ?? '',
-    getPosition: i => at(null, { index: i }),
-    getPixelOffset: i => [0, (nodes[i].size ?? NODE_SIZE) / 2 + 10 + LABEL_SIZE + 2],
-    getSize: LABEL_SIZE - 1,
-    getColor: i => drawColor(undefined, palette.colorTextSecondary, nodes[i].dimmed),
-    fontFamily: scene.font.current,
-    fontSettings: LABEL_FONT,
-    updateTriggers: moved,
-  })
-  return [ring, circles, symbols, labels, sublabels]
-}
-
-function linkLayers(scene: Scene, positions: Float32Array) {
-  const ends = linkPositions(positions, scene.pairs)
-  const index = new Map(scene.nodes.map((n, i) => [n.id, i]))
-  const drawn = scene.links.filter(l => index.has(l.source) && index.has(l.target))
-  const colors = new Uint8Array(drawn.length * 4)
-  drawn.forEach((link, i) => colors.set(link.ended ? [0, 0, 0, 0] : drawColor(link.color, scene.palette.textMuted, link.dimmed), i * 4))
-  const ended = drawn.flatMap((link, i) => (link.ended ? [i] : []))
-  const dashes = dashSegments(ends, ended)
-  const dashed = new LineLayer({
-    id: 'ended-links',
-    data: {
-      length: dashes.length / 4,
-      attributes: {
-        getSourcePosition: { value: dashes, size: 2, stride: 16, offset: 0 },
-        getTargetPosition: { value: dashes, size: 2, stride: 16, offset: 8 },
-      },
-    },
-    getColor: drawColor(undefined, scene.palette.textMuted, true),
-    widthUnits: 'pixels',
-    getWidth: 1.5,
-  })
-  const named = scene.nodes.length <= LABEL_MAX_NODES ? drawn.flatMap((link, i) => (link.label ? [i] : [])) : []
-  const names = new TextLayer<number>({
-    id: 'link-labels',
-    data: named,
-    getText: i => drawn[i].label ?? '',
-    getPosition: i => [(ends[i * 4] + ends[i * 4 + 2]) / 2, (ends[i * 4 + 1] + ends[i * 4 + 3]) / 2],
-    getSize: LABEL_SIZE - 1,
-    getColor: i => drawColor(undefined, scene.palette.colorTextSecondary, drawn[i].dimmed || drawn[i].ended),
-    background: true,
-    getBackgroundColor: hexToRgb(scene.palette.colorBgPrimary),
-    backgroundPadding: [3, 1],
-    fontFamily: scene.font.current,
-    fontSettings: LABEL_FONT,
-    updateTriggers: { getPosition: performance.now() },
-  })
-  const solid = new LineLayer({
-    id: 'links',
-    data: {
-      length: drawn.length,
-      attributes: {
-        getSourcePosition: { value: ends, size: 2, stride: 16, offset: 0 },
-        getTargetPosition: { value: ends, size: 2, stride: 16, offset: 8 },
-        getColor: { value: colors, size: 4, normalized: true },
-      },
-    },
-    widthUnits: 'pixels',
-    getWidth: 1.5,
-  })
-  return [solid, dashed, names]
-}
-
-/** The deck.gl canvas of one mount: created once, removed on unmount. */
-function useDeck(host: RefObject<HTMLDivElement | null>, onPick: RefObject<(id: string | null, additive: boolean) => void>, nodes: RefObject<readonly GraphViewNode[]>) {
+/** The deck.gl canvas of one mount: created once, removed on unmount. `cameraRef` follows the user's pan and zoom. */
+function useDeck(host: HostRef, actions: RefObject<Actions>, cameraRef: RefObject<Camera>, onZoom: RefObject<() => void>): DeckRef {
   const deck = useRef<Deck<OrthographicView> | null>(null)
   useEffect(() => {
     if (!host.current) return
@@ -266,14 +188,23 @@ function useDeck(host: RefObject<HTMLDivElement | null>, onPick: RefObject<(id: 
     const created = new Deck<OrthographicView>({
       canvas,
       views: new OrthographicView({}),
-      initialViewState: { target: [0, 0, 0], zoom: 0 },
+      initialViewState: cameraRef.current,
       controller: true,
-      onClick: (info: PickingInfo<number>, event) => {
-        const source = event.srcEvent
-        const picked = info.object === undefined || info.object === null ? null : (nodes.current[info.object]?.id ?? null)
-        onPick.current(picked, source.shiftKey || source.ctrlKey || source.metaKey)
+      pickingRadius: 4,
+      onViewStateChange: ({ viewState }) => {
+        const zoomed = viewState.zoom !== cameraRef.current.zoom
+        cameraRef.current = { target: viewState.target as Camera['target'], zoom: viewState.zoom as number }
+        if (zoomed) onZoom.current()
       },
-      getCursor: ({ isHovering, isDragging }) => (isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab'),
+      // A press on a node never gets here: `useGraphPointer` takes it.
+      onClick: (info: PickingInfo, event) => {
+        const { scene, selectedIds, onSelect, onLinkClick } = actions.current
+        const source = event.srcEvent
+        const link = info.layer?.id === LINKS_LAYER ? drawnLinks(scene)[info.index] : undefined
+        if (link && onLinkClick) onLinkClick(link.id)
+        else onSelect?.(nextSelection(selectedIds, null, source.shiftKey || source.ctrlKey || source.metaKey))
+      },
+      getCursor: ({ isHovering, isDragging }) => (actions.current.tool === 'box' ? 'crosshair' : isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab'),
     })
     deck.current = created
     return () => {
@@ -281,106 +212,336 @@ function useDeck(host: RefObject<HTMLDivElement | null>, onPick: RefObject<(id: 
       canvas.remove()
       deck.current = null
     }
-  }, [host, nodes, onPick])
+  }, [host, actions, cameraRef, onZoom])
   return deck
 }
 
-interface LayoutArgs {
-  host: RefObject<HTMLDivElement | null>
-  deck: RefObject<Deck<OrthographicView> | null>
+/** Whether two sets of places are the same. */
+function samePlaces(a: ReadonlyMap<string, Point>, b: ReadonlyMap<string, Point>): boolean {
+  return a.size === b.size && [...a].every(([id, at]) => {
+    const other = b.get(id)
+    return other !== undefined && Math.abs(other[0] - at[0]) < 0.01 && Math.abs(other[1] - at[1]) < 0.01
+  })
+}
+
+interface LayoutArgs extends Pick<GraphViewProps, 'positions' | 'centerId'> {
+  host: HostRef
+  deck: DeckRef
+  cameraRef: RefObject<Camera>
   scene: Scene
-  layout: 'network' | 'hierarchy'
+  layout: GraphViewLayout
   direction: 'TB' | 'LR'
 }
 
-/** Fits the view to a settled layout inside the host's box. */
-function fitHost(host: RefObject<HTMLDivElement | null>, deck: RefObject<Deck<OrthographicView> | null>, positions: Float32Array | null) {
+/** The places of these nodes, or of every node; null before the first layout. */
+function placesOf(nodes: Scene['nodes'], run: LayoutRun | null, ids?: readonly string[]): Float32Array | null {
+  const at = run?.positions ?? null
+  if (!at || !ids) return at
+  const only = new Set(ids)
+  return Float32Array.from(nodes.flatMap((n, i) => (only.has(n.id) ? [at[i * 2], at[i * 2 + 1]] : [])))
+}
+
+/** Points the view at `places` inside the host's box. */
+function fitHost(host: HostRef, deck: DeckRef, cameraRef: RefObject<Camera>, places: Float32Array | null) {
   const box = host.current?.getBoundingClientRect()
-  if (box && positions) deck.current?.setProps({ initialViewState: fitView(positions, box.width, box.height) })
+  if (!box || !places) return
+  cameraRef.current = fitView(places, box.width, box.height)
+  deck.current?.setProps({ initialViewState: { ...cameraRef.current } })
+}
+
+function startLayout({ layout, direction, centerId }: Pick<LayoutArgs, 'layout' | 'direction' | 'centerId'>, { nodes, pairs }: Scene, known: ReadonlyMap<string, Point>, held: ReadonlyMap<string, Point>): LayoutRun {
+  const placeHeld = (positions: Float32Array) => nodes.forEach((n, i) => { const at = held.get(n.id); if (at) positions.set(at, i * 2) })
+  if (layout === 'network' || (layout === 'hierarchy' && nodes.length > HIERARCHY_MAX_NODES)) {
+    const seed = seedPositions(nodes, pairs, new Map([...known, ...held]))
+    return networkLayout(seed, pairs, new Set(nodes.flatMap((n, i) => (held.has(n.id) ? [i] : []))))
+  }
+  const centre = nodes.findIndex(n => n.id === centerId)
+  const run = layout === 'rings' ? ringsLayout(nodes.length, pairs, centre < 0 ? null : centre) : hierarchyLayout(nodes.length, pairs, direction)
+  placeHeld(run.positions)
+  return run
 }
 
 /** Lays the graph out, draws each slice, and fits the view once the set of nodes has settled. */
-function useGraphLayout({ host, deck, scene, layout, direction }: LayoutArgs) {
-  const known = useRef(new Map<string, Point>())
+function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, centerId, positions }: LayoutArgs) {
+  const known = useRef<ReadonlyMap<string, Point>>(new Map())
+  /** Where the user, or `positions`, put nodes. */
+  const held = useRef(new Map<string, Point>())
   const run = useRef<LayoutRun | null>(null)
+  const settled = useRef(false)
+  const frame = useRef(0)
   const sceneRef = useRef(scene)
   const nodeKey = useMemo(() => scene.nodes.map(n => n.id).join('\u0000'), [scene.nodes])
   const linkKey = useMemo(() => scene.pairs.map(p => p.join(':')).join(','), [scene.pairs])
 
+  const draw = useCallback(() => {
+    if (run.current) deck.current?.setProps({ layers: graphLayers(sceneRef.current, run.current.positions, cameraRef.current.zoom) })
+  }, [deck, cameraRef])
+
+  /** Fits the view to these nodes, or to all of them. */
+  const fit = useCallback((ids?: readonly string[]) => {
+    fitHost(host, deck, cameraRef, placesOf(sceneRef.current.nodes, run.current, ids))
+    draw()
+  }, [host, deck, cameraRef, draw])
+
+  /** Ends the layout where it is. */
+  const settle = useCallback(() => {
+    cancelAnimationFrame(frame.current)
+    const at = run.current?.positions
+    if (at) known.current = new Map(sceneRef.current.nodes.map((n, i) => [n.id, [at[i * 2], at[i * 2 + 1]]]))
+    settled.current = true
+  }, [])
+
   useEffect(() => {
     sceneRef.current = scene
-    const current = run.current
-    if (current) deck.current?.setProps({ layers: [...linkLayers(scene, current.positions), ...nodeLayers(scene, current.positions, performance.now())] })
-  }, [scene, deck])
-
-  const laidOut = useRef<Float32Array | null>(null)
+    draw()
+  }, [scene, draw])
 
   // The view fits again when its box changes size (a panel opened beside it, a window resized).
   useEffect(() => {
     if (!host.current || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => fitHost(host, deck, laidOut.current))
+    const observer = new ResizeObserver(() => { if (settled.current) fit() })
     observer.observe(host.current)
     return () => observer.disconnect()
-  }, [host, deck])
+  }, [host, fit])
 
-  useEffect(() => {
-    const { nodes, pairs } = sceneRef.current
-    laidOut.current = null
-    const layered = layout === 'hierarchy' && nodes.length <= HIERARCHY_MAX_NODES
-    const started = layered ? hierarchyLayout(nodes.length, pairs, direction) : networkLayout(seedPositions(nodes, pairs, known.current), pairs)
+  /** Lays the graph out again from where its nodes are. */
+  const start = useCallback(() => {
+    cancelAnimationFrame(frame.current)
+    const started = startLayout({ layout, direction, centerId }, sceneRef.current, known.current, held.current)
     run.current = started
-    let frame = 0
-    const draw = () => {
-      const settled = started.step(SLICE_MS)
-      const now = sceneRef.current
-      deck.current?.setProps({ layers: [...linkLayers(now, started.positions), ...nodeLayers(now, started.positions, performance.now())] })
-      if (!settled) {
-        frame = requestAnimationFrame(draw)
+    settled.current = false
+    const slice = () => {
+      const done = started.step(SLICE_MS)
+      draw()
+      if (!done) {
+        frame.current = requestAnimationFrame(slice)
         return
       }
-      known.current = new Map(nodes.map((n, i) => [n.id, [started.positions[i * 2], started.positions[i * 2 + 1]]]))
-      laidOut.current = started.positions
-      fitHost(host, deck, started.positions)
+      settle()
+      fit()
     }
-    frame = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(frame)
-  }, [nodeKey, linkKey, layout, direction, deck, host])
+    frame.current = requestAnimationFrame(slice)
+  }, [layout, direction, centerId, draw, fit, settle])
+
+  // Without `positions`, a new layout lets go of the nodes the user put somewhere.
+  const controlled = positions !== undefined
+  useEffect(() => {
+    if (!controlled) return () => { held.current = new Map() }
+  }, [controlled, layout, direction])
+
+  useEffect(() => {
+    start()
+    return () => cancelAnimationFrame(frame.current)
+  }, [nodeKey, linkKey, start])
+
+  // Places the caller gives back unchanged after a drag lay nothing out again.
+  useEffect(() => {
+    if (!positions || samePlaces(positions, held.current)) return
+    held.current = new Map(positions)
+    start()
+  }, [positions, start])
+
+  return { run, held, draw, fit, settle }
+}
+
+interface Box {
+  from: Point
+  to: Point
+}
+
+type Layout = ReturnType<typeof useGraphLayout>
+
+/** Where each node is drawn, in pixels from the host's corner. */
+function screenPlaces(positions: Float32Array, camera: Camera, host: HTMLElement): Point[] {
+  const { width, height } = host.getBoundingClientRect()
+  return Array.from({ length: positions.length / 2 }, (_, i) => toScreen([positions[i * 2], positions[i * 2 + 1]], camera, width, height))
+}
+
+/** Follows the pointer from a press to its release: `onDrag` once it has moved, then `onEnd` with whether it had. */
+function followPointer(doc: Document, start: PointerEvent, onDrag: (dx: number, dy: number) => void, onEnd: (dragged: boolean) => void) {
+  let dragged = false
+  const stop = new AbortController()
+  const { signal } = stop
+  const move = (e: PointerEvent) => {
+    const [dx, dy] = [e.clientX - start.clientX, e.clientY - start.clientY]
+    if (!dragged && Math.hypot(dx, dy) < CLICK_PX) return
+    dragged = true
+    onDrag(dx, dy)
+  }
+  const end = () => {
+    stop.abort()
+    onEnd(dragged)
+  }
+  doc.addEventListener('pointermove', move, { signal })
+  doc.addEventListener('pointerup', end, { signal })
+  doc.addEventListener('pointercancel', end, { signal })
+}
+
+/** Dragging nodes, box selection, node clicks and right-clicks. A press it does not take pans the view. */
+function useGraphPointer(host: HostRef, cameraRef: RefObject<Camera>, actions: RefObject<Actions>, { run, held, draw, settle }: Layout): Box | null {
+  const doc = useHostDocument()
+  const [box, setBox] = useState<Box | null>(null)
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    const local = (e: MouseEvent): Point => {
+      const rect = el.getBoundingClientRect()
+      return [e.clientX - rect.left, e.clientY - rect.top]
+    }
+    const pick = (e: MouseEvent): number | null => {
+      const { nodes } = actions.current.scene
+      return run.current && nodeAt(local(e), screenPlaces(run.current.positions, cameraRef.current, el), i => nodes[i].size ?? NODE_SIZE)
+    }
+
+    const pressNode = (e: PointerEvent, index: number) => {
+      const { scene, selectedIds } = actions.current
+      const id = scene.nodes[index].id
+      const moving = new Set(selectedIds.includes(id) ? selectedIds : [id])
+      const from = scene.nodes.flatMap((n, i) => (moving.has(n.id) ? [{ id: n.id, i, at: [run.current!.positions[i * 2], run.current!.positions[i * 2 + 1]] as const }] : []))
+      const moved = new Map<string, Point>()
+      followPointer(doc, e, (dx, dy) => {
+        if (moved.size === 0) settle()
+        const scale = 2 ** cameraRef.current.zoom
+        for (const { id: node, i, at } of from) {
+          const to: Point = [at[0] + dx / scale, at[1] + dy / scale]
+          run.current?.positions.set(to, i * 2)
+          moved.set(node, to)
+        }
+        draw()
+      }, dragged => {
+        if (!dragged) {
+          actions.current.onSelect?.(nextSelection(actions.current.selectedIds, id, e.shiftKey || e.ctrlKey || e.metaKey))
+          return
+        }
+        settle()
+        moved.forEach((at, node) => held.current.set(node, at))
+        actions.current.onMove?.(moved)
+      })
+    }
+
+    const pressBox = (e: PointerEvent) => {
+      const from = local(e)
+      let to = from
+      const additive = e.shiftKey || e.ctrlKey || e.metaKey
+      followPointer(doc, e, (dx, dy) => {
+        to = [from[0] + dx, from[1] + dy]
+        setBox({ from, to })
+      }, dragged => {
+        setBox(null)
+        const { scene, selectedIds, onSelect } = actions.current
+        if (!dragged || !run.current) {
+          onSelect?.(nextSelection(selectedIds, null, additive))
+          return
+        }
+        const [x0, x1, y0, y1] = [Math.min(from[0], to[0]), Math.max(from[0], to[0]), Math.min(from[1], to[1]), Math.max(from[1], to[1])]
+        const inside = screenPlaces(run.current.positions, cameraRef.current, el).flatMap(([x, y], i) => (x >= x0 && x <= x1 && y >= y0 && y <= y1 ? [scene.nodes[i].id] : []))
+        onSelect?.(additive ? [...new Set([...selectedIds, ...inside])] : inside)
+      })
+    }
+
+    // In the capture phase, so a press on a node or for a box never reaches deck.gl's own pan.
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 || !run.current) return
+      const index = pick(e)
+      if (index === null && actions.current.tool !== 'box' && !e.shiftKey) return
+      e.stopPropagation()
+      if (index === null) pressBox(e)
+      else pressNode(e, index)
+    }
+    const onContextMenu = (e: MouseEvent) => {
+      const index = pick(e)
+      const { scene, onNodeMenu } = actions.current
+      if (index === null || !onNodeMenu) return
+      e.preventDefault()
+      onNodeMenu(scene.nodes[index].id, { x: e.clientX, y: e.clientY })
+    }
+    el.addEventListener('pointerdown', onPointerDown, true)
+    el.addEventListener('contextmenu', onContextMenu)
+    return () => {
+      el.removeEventListener('pointerdown', onPointerDown, true)
+      el.removeEventListener('contextmenu', onContextMenu)
+    }
+  }, [host, doc, cameraRef, actions, run, held, draw, settle])
+  return box
+}
+
+/** The caller's zoom, fit and export. */
+function useHandle(ref: Ref<GraphViewHandle> | undefined, { host, deck, cameraRef, scene }: Pick<LayoutArgs, 'host' | 'deck' | 'cameraRef' | 'scene'>, { run, draw, fit }: Layout) {
+  useImperativeHandle(ref, () => ({
+    fit,
+    zoomBy: factor => {
+      cameraRef.current = { ...cameraRef.current, zoom: cameraRef.current.zoom + Math.log2(factor) }
+      deck.current?.setProps({ initialViewState: { ...cameraRef.current } })
+      draw()
+    },
+    toPng: (area, legend = []) => {
+      const at = run.current?.positions ?? new Float32Array()
+      const box = host.current?.getBoundingClientRect()
+      const frame = area === 'view' && box ? { camera: cameraRef.current, width: Math.round(box.width), height: Math.round(box.height) } : wholeFrame(at)
+      return graphPng(scene, at, frame, legend)
+    },
+  }), [host, deck, cameraRef, scene, run, draw, fit])
 }
 
 /**
  * The label font for the canvas: the family the host element resolves `--font-sans` to, read
  * once per look and theme (a canvas cannot read a CSS custom property).
  */
-function useLabelFont(host: RefObject<HTMLDivElement | null>, lookKey: string): RefObject<string> {
+function useLabelFont(host: HostRef, lookKey: string): RefObject<string> {
   const font = useRef('sans-serif')
+  const win = hostWindow(useHostDocument())
   useEffect(() => {
-    if (host.current) font.current = getComputedStyle(host.current).fontFamily || 'sans-serif'
-  }, [host, lookKey])
+    if (host.current) font.current = win.getComputedStyle(host.current).fontFamily || 'sans-serif'
+  }, [host, win, lookKey])
   return font
 }
 
-export function GraphView({ nodes, links, icons, layout = 'network', direction = 'TB', selectedIds, onSelect, placeholder, 'aria-label': ariaLabel, style }: GraphViewProps) {
-  const host = useRef<HTMLDivElement | null>(null)
+/** The scene deck.gl draws, from the props and the look. */
+function useScene(host: HostRef, { nodes, links, icons, selectedIds, selectionColor }: Pick<GraphViewProps, 'nodes' | 'links' | 'icons' | 'selectedIds' | 'selectionColor'>): Scene {
   const { theme, look } = useTheme()
   const palette = themeFor(theme, look)
+  const font = useLabelFont(host, `${theme}/${look}`)
   const pairs = useMemo(() => resolveLinks(nodes, links), [nodes, links])
   const selected = useMemo(() => new Set(selectedIds ?? []), [selectedIds])
-  const font = useLabelFont(host, `${theme}/${look}`)
-  const scene = useMemo<Scene>(() => ({ nodes, links, pairs, icons, selected, palette, font }), [nodes, links, pairs, icons, selected, palette, font])
+  return useMemo(
+    () => ({ nodes, links, pairs, icons, selected, selectionColor: selectionColor ?? palette.appMap.selectionRing, palette, font }),
+    [nodes, links, pairs, icons, selected, selectionColor, palette, font],
+  )
+}
 
-  const nodesRef = useRef(nodes)
-  const onPick = useRef<(id: string | null, additive: boolean) => void>(() => {})
-  useEffect(() => {
-    nodesRef.current = nodes
-    onPick.current = (id, additive) => onSelect?.(nextSelection(selectedIds ?? [], id, additive))
-  }, [nodes, onSelect, selectedIds])
+const boxStyle = ({ from, to }: Box): CSSProperties => ({
+  position: 'absolute',
+  left: Math.min(from[0], to[0]),
+  top: Math.min(from[1], to[1]),
+  width: Math.abs(to[0] - from[0]),
+  height: Math.abs(to[1] - from[1]),
+  border: '1px dashed var(--color-text-primary)',
+  boxSizing: 'border-box',
+  pointerEvents: 'none',
+})
 
-  const deck = useDeck(host, onPick, nodesRef)
-  useGraphLayout({ host, deck, scene, layout, direction })
+export function GraphView(props: GraphViewProps) {
+  const { nodes, layout = 'network', direction = 'TB', tool = 'pan', centerId, positions, selectedIds = [], onSelect, onLinkClick, onNodeMenu, onMove, placeholder, 'aria-label': ariaLabel, style, ref } = props
+  const host = useRef<HTMLDivElement | null>(null)
+  const cameraRef = useRef<Camera>({ target: [0, 0, 0], zoom: 0 })
+  const scene = useScene(host, props)
+
+  const actions = useRef<Actions>({ scene, tool, selectedIds })
+  useEffect(() => { actions.current = { scene, tool, selectedIds, onSelect, onLinkClick, onNodeMenu, onMove } })
+
+  const onZoom = useRef(() => {})
+  const deck = useDeck(host, actions, cameraRef, onZoom)
+  const laid = useGraphLayout({ host, deck, cameraRef, scene, layout, direction, centerId, positions })
+  const { draw } = laid
+  // Zooming changes which labels have room; past the label limit none do.
+  useEffect(() => { onZoom.current = nodes.length <= LABEL_MAX_NODES ? draw : () => {} }, [draw, nodes.length])
+  const box = useGraphPointer(host, cameraRef, actions, laid)
+  useHandle(ref, { host, deck, cameraRef, scene }, laid)
 
   return (
     <div role="application" aria-label={ariaLabel} className="ui-graph-view" style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0, overflow: 'hidden', background: 'var(--color-bg-primary)', ...style }}>
-      <div ref={host} style={{ position: 'absolute', inset: 0, fontFamily: 'var(--font-sans)' }} />
+      <div ref={host} style={{ position: 'absolute', inset: 0, fontFamily: 'var(--font-sans)', touchAction: 'none' }} />
+      {box && <div style={boxStyle(box)} />}
       {nodes.length === 0 && placeholder !== undefined && (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{placeholder}</div>
       )}
