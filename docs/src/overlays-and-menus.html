@@ -13,8 +13,14 @@
 <div class="example" data-demo="modal"></div>
 <ul class="notes">
   <li><code>AdminModal</code> is the same dialog for admin-only forms.</li>
-  <li>Esc and the backdrop close it.</li>
+  <li>Esc and a click on the backdrop close it; a drag that starts inside the dialog does not.</li>
+  <li>Set <code>closeOnBackdrop={false}</code> for a form, so a stray click never loses what was entered.</li>
 </ul>
+<details class="changelog"><summary>Changelog</summary>
+<ul>
+  <li><code>closeOnBackdrop</code>: 0.3.4+</li>
+</ul>
+</details>
 </section>
 
 <section class="component" data-component="ClassifyModal">

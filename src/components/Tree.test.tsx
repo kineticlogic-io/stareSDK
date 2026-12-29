@@ -402,6 +402,32 @@ function rowOf(container: HTMLElement, title: string): HTMLElement {
 
 const tooltip = () => document.querySelector('[role="tooltip"]')
 
+describe('Tree row parts', () => {
+  it('shows a symbol and a note, and reports the eye and the kebab without selecting the row', () => {
+    const onSelect = vi.fn()
+    const onShownChange = vi.fn()
+    const zoom = vi.fn()
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    const nodes = [{ id: 'v', title: 'Vessel', icon: <svg data-testid="symbol" />, note: '12', shown: true, menu: [{ label: 'Zoom to', onSelect: zoom }] }]
+    act(() => root.render(<Tree variant="contents" ariaLabel="Contents" nodes={nodes} selectable="single" onSelect={onSelect} checkedIds={new Set()} onCheckedChange={() => {}} expandedIds={new Set()} onExpandedChange={() => {}} onShownChange={onShownChange} />))
+    expect(container.querySelector('[aria-label="Contents"] [data-testid="symbol"]')).not.toBeNull()
+    expect(container.textContent).toContain('12')
+    const press = (label: string) => act(() => { document.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click() })
+    press('Hide Vessel')
+    expect(onShownChange).toHaveBeenCalledWith('v', false)
+    press('Vessel options')
+    act(() => { document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    press('Vessel options')
+    act(() => { [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(b => b.textContent === 'Zoom to')!.click() })
+    expect(zoom).toHaveBeenCalledOnce()
+    expect(onSelect).not.toHaveBeenCalled()
+    act(() => root.unmount())
+    container.remove()
+  })
+})
+
 describe('Tree descriptions', () => {
   it('shows the description while the row is hovered, and hides it on leave', () => {
     const c = render('none')

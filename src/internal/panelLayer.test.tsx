@@ -7,6 +7,7 @@ import { ColorPicker } from '../components/ColorPicker.js'
 import { Flyout } from '../components/Flyout.js'
 import { Modal } from '../components/Modal.js'
 import { Popover } from '../components/Popover.js'
+import { Select } from '../components/Select.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -57,6 +58,20 @@ it.each([
   const escape = () => act(() => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
   escape()
   expect(panelWith(text)).toBeUndefined()
+  expect(onClose).not.toHaveBeenCalled()
+  escape()
+  expect(onClose).toHaveBeenCalledOnce()
+})
+
+it('Escape in a searchable Select closes its list and leaves the dialog open', () => {
+  const onClose = vi.fn()
+  render(<Modal title="Edit" onClose={onClose}><Select searchable ariaLabel="Layer" options={[{ value: 'a', label: 'Alpha' }]} value={null} onChange={() => {}} /></Modal>)
+  const input = document.querySelector<HTMLInputElement>('[aria-label="Layer"]')!
+  act(() => input.focus())
+  expect(document.querySelector('[role="listbox"]')).not.toBeNull()
+  const escape = () => act(() => { input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+  escape()
+  expect(document.querySelector('[role="listbox"]')).toBeNull()
   expect(onClose).not.toHaveBeenCalled()
   escape()
   expect(onClose).toHaveBeenCalledOnce()

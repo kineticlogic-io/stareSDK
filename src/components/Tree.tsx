@@ -1,6 +1,8 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useId, useState } from 'react'
-import { TbChevronRight, TbSquare, TbSquareCheckFilled, TbSquareMinusFilled } from 'react-icons/tb'
+import { TbChevronRight, TbEye, TbEyeOff, TbSquare, TbSquareCheckFilled, TbSquareMinusFilled } from 'react-icons/tb'
+import { Button } from './Button.js'
+import { KebabMenu, type KebabMenuItem } from './KebabMenu.js'
 import { Tooltip } from './Tooltip.js'
 
 /**
@@ -31,6 +33,11 @@ import { Tooltip } from './Tooltip.js'
  * `aria-selected` + the `--highlight-bg` active lift). It adds no click handler and no
  * cascade math to the `selectable='multi'` and `selectable='none'` render paths.
  *
+ * `variant='contents'` is the contents list of a map or a graph: UI-font rows, those with children
+ * in semibold. In either variant a node may carry a symbol (`icon`), quiet text at the row's right
+ * (`note`), an eye (`shown`, reported through `onShownChange`) and a kebab (`menu`); a press on the
+ * eye or the kebab never selects the row.
+ *
  * Descriptions: a node's optional `description` shows in a {@link Tooltip}
  * while its row is hovered (following the pointer) or keyboard-focused (below the row), and the
  * row points at it with `aria-describedby`. A node with a description drops the native `title`
@@ -51,12 +58,26 @@ export interface TreeNode {
   bbox?: [number, number, number, number]
   /** Shown in a tooltip while the row is hovered or focused. */
   description?: string
+  /** A symbol before the title. */
+  icon?: ReactNode
+  /** Quiet text at the row's right, such as a count. */
+  note?: string
+  /** Whether what the row stands for is drawn. Set it to give the row an eye. */
+  shown?: boolean
+  /** The row's kebab. */
+  menu?: KebabMenuItem[]
 }
 
 export type TreeSelectable = 'none' | 'single' | 'multi'
 
 export interface TreeProps {
   nodes: TreeNode[]
+  /** `picker` (default) or `contents`, the contents list of a map or graph. */
+  variant?: 'picker' | 'contents'
+  /** Names the tree. */
+  ariaLabel?: string
+  /** Called when a row's eye is pressed. */
+  onShownChange?: (id: string, shown: boolean) => void
   selectable: TreeSelectable
   checkedIds: Set<string>
   onCheckedChange: (id: string, checked: boolean) => void
@@ -168,6 +189,24 @@ const titleStyle: CSSProperties = {
   color: 'var(--color-text-primary)',
 }
 
+/** The title in a `contents` tree. */
+const contentsTitleStyle: CSSProperties = { fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 500 }
+
+const iconStyle: CSSProperties = {
+  display: 'inline-flex',
+  justifyContent: 'center',
+  width: 18,
+  flexShrink: 0,
+  color: 'var(--color-text-secondary)',
+}
+
+const noteStyle: CSSProperties = {
+  fontFamily: 'var(--font-sans)',
+  fontSize: 11,
+  color: 'var(--color-text-secondary)',
+  whiteSpace: 'nowrap',
+}
+
 const disabledReasonStyle: CSSProperties = {
   fontFamily: 'var(--font-mono)',
   fontSize: 10,
@@ -204,13 +243,29 @@ function checkState(node: TreeNode, checkedIds: Set<string>): CheckState {
 interface TreeRowProps {
   node: TreeNode
   depth: number
-  selectable: TreeSelectable
-  checkedIds: Set<string>
-  onCheckedChange: (id: string, checked: boolean) => void
-  expandedIds: Set<string>
-  onExpandedChange: (id: string, expanded: boolean) => void
-  selectedId?: string | null
-  onSelect?: (id: string) => void
+  tree: Omit<TreeProps, 'nodes' | 'ariaLabel'>
+}
+
+/** The row's note, eye and kebab. */
+function RowActions({ node, onShownChange }: { node: TreeNode; onShownChange: TreeProps['onShownChange'] }) {
+  const { note, shown, menu, title } = node
+  return (
+    <>
+      {note && <span style={noteStyle}>{note}</span>}
+      {shown !== undefined && (
+        <span onClick={e => e.stopPropagation()}>
+          <Button size="xs" variant="ghost" icon={shown ? <TbEye /> : <TbEyeOff />} aria-label={`${shown ? 'Hide' : 'Show'} ${title}`} title={shown ? 'Hide' : 'Show'} onClick={() => onShownChange?.(node.id, !shown)} />
+        </span>
+      )}
+      {menu && <KebabMenu label={`${title} options`} menuLabel={`${title} menu`} align="end" items={menu} />}
+    </>
+  )
+}
+
+/** The title's look: by check state in a picker, by whether the row holds others in a contents list. */
+function titleLook(node: TreeNode, contents: boolean, checked: boolean, active: boolean): CSSProperties {
+  if (contents) return { ...titleStyle, ...contentsTitleStyle, ...(node.children?.length ? { fontWeight: 600 } : {}), ...(node.shown === false ? { color: 'var(--color-text-secondary)' } : {}) }
+  return { ...titleStyle, fontWeight: TITLE_WEIGHT[checked ? 'checked' : 'unchecked'], ...(active ? { color: 'var(--color-accent)' } : {}) }
 }
 
 /** A row's description tooltip: follows the pointer, or sits under the row when it takes focus. */
@@ -275,17 +330,8 @@ function RowCheckbox({ node, state, onToggle }: { node: TreeNode; state: CheckSt
   )
 }
 
-function TreeRow({
-  node,
-  depth,
-  selectable,
-  checkedIds,
-  onCheckedChange,
-  expandedIds,
-  onExpandedChange,
-  selectedId,
-  onSelect,
-}: TreeRowProps) {
+function TreeRow({ node, depth, tree }: TreeRowProps) {
+  const { variant, selectable, checkedIds, onCheckedChange, expandedIds, onExpandedChange, selectedId, onSelect, onShownChange } = tree
   const [hovered, setHovered] = useState(false)
   const description = node.description || undefined
   const { tip, tipId, setTip, tipHandlers } = useDescriptionTip(description)
@@ -316,7 +362,8 @@ function TreeRow({
   }
 
   function handleRowKeyDown(e: React.KeyboardEvent) {
-    if (!isSelectableSingleRow) return
+    // A key pressed on the row's eye or in its kebab is theirs.
+    if (e.target !== e.currentTarget) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       onSelect?.(node.id)
@@ -346,35 +393,19 @@ function TreeRow({
 
         {selectable === 'multi' && <RowCheckbox node={node} state={state} onToggle={handleToggleCheck} />}
 
+        {node.icon && <span style={iconStyle}>{node.icon}</span>}
         <div style={titleColumnStyle}>
-          <span
-            style={{
-              ...titleStyle,
-              fontWeight: TITLE_WEIGHT[state === 'checked' ? 'checked' : 'unchecked'],
-              ...(isActive ? { color: 'var(--color-accent)' } : {}),
-            }}
-            title={description ? undefined : node.title}
-          >
+          <span style={titleLook(node, variant === 'contents', state === 'checked', isActive)} title={description ? undefined : node.title}>
             {node.title}
           </span>
           {hasReason && <span style={disabledReasonStyle}>{node.disabledReason}</span>}
         </div>
+        <RowActions node={node} onShownChange={onShownChange} />
       </div>
       {description && tip && <Tooltip id={tipId} x={tip.x} y={tip.y} content={description} />}
 
       {hasChildren && expanded && node.children!.map(child => (
-        <TreeRow
-          key={child.id}
-          node={child}
-          depth={depth + 1}
-          selectable={selectable}
-          checkedIds={checkedIds}
-          onCheckedChange={onCheckedChange}
-          expandedIds={expandedIds}
-          onExpandedChange={onExpandedChange}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
+        <TreeRow key={child.id} node={child} depth={depth + 1} tree={tree} />
       ))}
     </div>
   )
@@ -384,32 +415,10 @@ function TreeRow({
 // Tree
 // ---------------------------------------------------------------------------
 
-export function Tree({
-  nodes,
-  selectable,
-  checkedIds,
-  onCheckedChange,
-  expandedIds,
-  onExpandedChange,
-  selectedId,
-  onSelect,
-}: TreeProps) {
+export function Tree({ nodes, ariaLabel, ...tree }: TreeProps) {
   return (
-    <div>
-      {nodes.map(node => (
-        <TreeRow
-          key={node.id}
-          node={node}
-          depth={0}
-          selectable={selectable}
-          checkedIds={checkedIds}
-          onCheckedChange={onCheckedChange}
-          expandedIds={expandedIds}
-          onExpandedChange={onExpandedChange}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
-      ))}
+    <div aria-label={ariaLabel} role={ariaLabel ? 'group' : undefined}>
+      {nodes.map(node => <TreeRow key={node.id} node={node} depth={0} tree={tree} />)}
     </div>
   )
 }

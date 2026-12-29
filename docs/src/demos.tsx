@@ -1,7 +1,7 @@
 // The guide's live examples, keyed by the `data-demo` slot they render into. Each one uses the real
 // component from `src/` with sample data. The optional views (map, graph, chart, code editor) load
 // lazily so their peer dependencies only download when the reader reaches them.
-import { lazy, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactElement } from 'react'
+import { lazy, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import {
   TbAlertTriangle, TbBell, TbBolt, TbChartLine, TbDatabase, TbDownload, TbFilter, TbFocus2, TbHome,
   TbGridDots, TbInfoCircle, TbLayersSubtract, TbMap2, TbMapPinFilled, TbPencil, TbPhoto, TbPlus, TbPointer, TbPolygon, TbRadar2,
@@ -1069,7 +1069,10 @@ function DrawerBody({ title, onClose }: { title: string; onClose: () => void }) 
   )
 }
 
+const REGIONS = ['Adriatic Sea', 'Baltic Sea', 'Bay of Biscay', 'Black Sea', 'English Channel', 'Gulf of Aden', 'Gulf of Guinea', 'North Sea', 'Persian Gulf', 'Red Sea', 'South China Sea', 'Strait of Malacca'].map(label => ({ value: label, label }))
+
 function ModalDemo() {
+  const [region, setRegion] = useState<string | null>(null)
   const [open, setOpen] = useState<'modal' | 'admin' | null>(null)
   const { toast } = useToast()
   return (
@@ -1077,9 +1080,10 @@ function ModalDemo() {
       <Button size="sm" onClick={() => setOpen('modal')}>Open modal</Button>
       <Button size="sm" variant="secondary" onClick={() => setOpen('admin')}>Open admin modal</Button>
       {open === 'modal' && (
-        <Modal title="Rename source" onClose={() => setOpen(null)} width={420}>
+        <Modal title="Rename source" onClose={() => setOpen(null)} width={420} closeOnBackdrop={false}>
           <div className="stack" style={{ padding: 'var(--space-md)' }}>
             <div className="field"><Label htmlFor="modal-name">Name</Label><Input id="modal-name" defaultValue="AIS — Channel" autoFocus /></div>
+            <div className="field"><Label>Region</Label><Select searchable ariaLabel="Region" value={region} onChange={setRegion} options={REGIONS} placeholder="Pick a region" /></div>
             <div className="row" style={{ justifyContent: 'flex-end' }}>
               <Button size="sm" variant="secondary" onClick={() => setOpen(null)}>Cancel</Button>
               <Button size="sm" onClick={() => { setOpen(null); toast({ variant: 'success', message: 'Source renamed.' }) }}>Save</Button>
@@ -1483,6 +1487,23 @@ const TREE: TreeNode[] = [
   { id: 'ref', title: 'Reference', children: [{ id: 'ref-ports', title: 'Ports', description: 'World port index.' }, { id: 'ref-airfields', title: 'Airfields' }] },
 ]
 
+function ContentsTreeDemo() {
+  const [hidden, setHidden] = useState(new Set(['ports']))
+  const [open, setOpen] = useState(new Set(['entities', 'links']))
+  const [selected, setSelected] = useState<string | null>(null)
+  const { toast } = useToast()
+  const flip = (set: Set<string>, id: string, on: boolean) => { const n = new Set(set); if (on) n.add(id); else n.delete(id); return n }
+  const row = (id: string, title: string, icon: ReactNode, note: string): TreeNode => ({ id, title, icon, note, shown: !hidden.has(id), menu: [{ label: 'Rename', icon: <TbPencil />, onSelect: () => toast({ message: `Rename ${title}` }) }] })
+  return (
+    <Tree variant="contents" ariaLabel="Graph contents" selectable="single" selectedId={selected} onSelect={setSelected} checkedIds={new Set()} onCheckedChange={() => {}}
+      expandedIds={open} onExpandedChange={(id, on) => setOpen(s => flip(s, id, on))} onShownChange={(id, on) => setHidden(s => flip(s, id, !on))}
+      nodes={[
+        { id: 'entities', title: 'Entities', note: '54', children: [row('vessels', 'Vessel', <TbShip />, '42'), row('ports', 'Port', <TbAnchor />, '12')] },
+        { id: 'links', title: 'Links', note: '88', children: [row('calls', 'Calls at', <TbLink />, '88')] },
+      ]} />
+  )
+}
+
 function TreeDemo() {
   const [checked, setChecked] = useState(new Set(['ops-tracks', 'base-osm']))
   const [expanded, setExpanded] = useState(new Set(['base', 'ops']))
@@ -1499,6 +1520,10 @@ function TreeDemo() {
         <h4 style={{ marginTop: 0 }}>selectable="single"</h4>
         <Tree nodes={TREE} selectable="single" checkedIds={new Set()} onCheckedChange={() => {}} selectedId={selected} onSelect={setSelected}
           expandedIds={expanded} onExpandedChange={(id, open) => setExpanded(s => toggle(s, id, open))} />
+      </div>
+      <div>
+        <h4 style={{ marginTop: 0 }}>variant="contents"</h4>
+        <ContentsTreeDemo />
       </div>
     </div>
   )

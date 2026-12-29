@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BXBM2RPk.js"></script>
+  <script type="module" crossorigin src="./assets/main-CK8f3Xky.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BPqxEZXt.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.3</span>
+  <span class="guide-version">v0.3.4</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -174,13 +174,16 @@
   <li>Import from <code>@kineticlogic/staresdk/graph-view</code>.</li>
   <li>A node's <code>color</code> and <code>icon</code> and a link's <code>color</code> are your data colours and symbols, the same in every theme; <code>icons</code> is the sprite sheet your map uses, so a row looks the same in both.</li>
   <li>Redrawn on deck.gl in 0.3.0: nodes are symbols with their label beneath, <code>edges</code> became <code>links</code>, <code>selectedId</code>/<code>onNodeClick</code> became <code>selectedIds</code>/<code>onSelect</code>, and moving dashes are <code>FlowCanvas</code>'s.</li>
-  <li>A node with no <code>color</code> takes its <code>tone</code> from the theme; a link's <code>label</code> sits at its middle and an <code>ended</code> link is dashed.</li>
-  <li><code>layout</code> is <code>network</code> (force-directed, settling in short slices) or <code>hierarchy</code> (layers along each link's direction, top to bottom or left to right with <code>direction</code>, up to 2,000 nodes). A node that stays keeps its place when others come and go.</li>
-  <li>Selection is controlled: a click selects, Shift, Ctrl or ⌘ toggles, empty space clears. <code>dimmed</code> fades a node or link without removing it.</li>
-  <li>Every node is labelled up to 1,500 nodes; above that only selected ones are.</li>
+  <li>A node with no <code>color</code> takes its <code>tone</code> from the theme; a link's <code>label</code> sits at its middle and a <code>directed</code> link ends in an arrowhead and an <code>ended</code> link is dashed.</li>
+  <li><code>layout</code> is <code>network</code> (force-directed, settling in short slices) <code>hierarchy</code> (layers along each link's direction, top to bottom or left to right with <code>direction</code>, up to 2,000 nodes) or <code>rings</code> (by how many links away from <code>centerId</code>). A node that stays keeps its place when others come and go.</li>
+  <li>The user drags a node, or the whole selection by one of its nodes, and it stays there in every layout. <code>onMove</code> reports where, and <code>positions</code> gives saved places back.</li>
+  <li>Selection is controlled: a click selects, Shift, Ctrl or ⌘ toggles, Shift and a drag (or <code>tool="box"</code>) selects a box, empty space clears. <code>selectionColor</code> is your data colour for it. <code>dimmed</code> fades a node or link without removing it.</li>
+  <li>Labels are drawn where there is room, up to 1,500 nodes; above that only selected ones are.</li>
+  <li><code>ref</code> gives your own buttons <code>zoomBy</code>, <code>fit</code> and <code>toPng</code> (the whole graph or the view, with an optional legend).</li>
+  <li>Dragging, <code>rings</code>, box selection, arrowheads, <code>onLinkClick</code>, <code>onNodeMenu</code>, <code>selectionColor</code> and the <code>ref</code>: 0.3.4+</li>
   <li><code>placeholder</code> is shown while there are no nodes: your empty, loading or error state.</li>
 </ul>
-<details class="props"><summary>Props <span class="count">10</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>readonly GraphViewNode[]</code></td><td></td></tr><tr><td><code>links</code> <span class="required">required</span></td><td><code>readonly GraphViewLink[]</code></td><td></td></tr><tr><td><code>icons</code></td><td><code>GraphViewIcons</code></td><td></td></tr><tr><td><code>layout</code></td><td><code>'network' | 'hierarchy'</code></td><td></td></tr><tr><td><code>direction</code></td><td><code>'TB' | 'LR'</code></td><td>The hierarchy's direction: top to bottom (default) or left to right.</td></tr><tr><td><code>selectedIds</code></td><td><code>readonly string[]</code></td><td></td></tr><tr><td><code>onSelect</code></td><td><code>(ids: string[]) =&gt; void</code></td><td></td></tr><tr><td><code>placeholder</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+<details class="props"><summary>Props <span class="count">18</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nodes</code> <span class="required">required</span></td><td><code>readonly GraphViewNode[]</code></td><td></td></tr><tr><td><code>links</code> <span class="required">required</span></td><td><code>readonly GraphViewLink[]</code></td><td></td></tr><tr><td><code>icons</code></td><td><code>GraphViewIcons</code></td><td></td></tr><tr><td><code>layout</code></td><td><code>'network' | 'hierarchy' | 'rings'</code></td><td></td></tr><tr><td><code>direction</code></td><td><code>'TB' | 'LR'</code></td><td>The hierarchy's direction: top to bottom (default) or left to right.</td></tr><tr><td><code>centerId</code></td><td><code>string</code></td><td>The <code>rings</code> layout's middle; the node with the most links when absent.</td></tr><tr><td><code>positions</code></td><td><code>ReadonlyMap&lt;string, Point&gt;</code></td><td>Where nodes were put, by id: they stay there in every layout.</td></tr><tr><td><code>onMove</code></td><td><code>(moved: Map&lt;string, Point&gt;) =&gt; void</code></td><td>Called when a drag ends, with where each moved node is now.</td></tr><tr><td><code>tool</code></td><td><code>'pan' | 'box'</code></td><td>What a drag on empty space does: <code>pan</code> (default) or draw a selection <code>box</code>.</td></tr><tr><td><code>selectedIds</code></td><td><code>readonly string[]</code></td><td></td></tr><tr><td><code>selectionColor</code></td><td><code>string</code></td><td>The selection's colour as hex; the theme's selection ring when absent.</td></tr><tr><td><code>onSelect</code></td><td><code>(ids: string[]) =&gt; void</code></td><td></td></tr><tr><td><code>onLinkClick</code></td><td><code>(id: string) =&gt; void</code></td><td></td></tr><tr><td><code>onNodeMenu</code></td><td><code>(id: string, at: { x: number; y: number }) =&gt; void</code></td><td>A right-click on a node, with the pointer's place in the viewport for a <code>ContextMenu</code>.</td></tr><tr><td><code>placeholder</code></td><td><code>ReactNode</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr><tr><td><code>ref</code></td><td><code>Ref&lt;GraphViewHandle&gt;</code></td><td></td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -228,7 +231,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./status-and-feedback.html"><span>Previous</span><strong>Status and feedback</strong></a><a class="pager-link pager-next" href="./reference.html"><span>Next</span><strong>Reference</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.3 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.4 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

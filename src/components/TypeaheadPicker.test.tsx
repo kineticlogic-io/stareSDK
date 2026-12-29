@@ -115,6 +115,24 @@ function options(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll('[role="option"]'))
 }
 
+describe('TypeaheadPicker in a scrolling panel', () => {
+  it('closes when its input scrolls out of the panel, and stays while it is in view', () => {
+    const { container, props, unmount } = render()
+    const rect = vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 300, 200))
+    const wrapper = container.firstElementChild!
+    const scrollTo = (top: number) => {
+      vi.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, 300, 30))
+      act(() => { container.dispatchEvent(new Event('scroll')) })
+    }
+    scrollTo(120)
+    expect(props.onDismiss).not.toHaveBeenCalled()
+    scrollTo(40)
+    expect(props.onDismiss).toHaveBeenCalledOnce()
+    rect.mockRestore()
+    unmount()
+  })
+})
+
 describe('TypeaheadPicker + useTypeaheadKeyboard', () => {
   afterEach(() => {
     vi.clearAllMocks()

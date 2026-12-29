@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BXBM2RPk.js"></script>
+  <script type="module" crossorigin src="./assets/main-CK8f3Xky.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BPqxEZXt.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.3</span>
+  <span class="guide-version">v0.3.4</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -247,6 +247,7 @@
 <ul class="notes">
   <li>The dropdown shell for search-and-pick from many: glass panel, highlight, loading, error and empty states.</li>
   <li>It owns no fetching.</li>
+  <li>The list opens over whatever holds the input, so a dialog or scrolling panel never cuts it off, and above the input when there is more room there (0.3.4+).</li>
   <li>Render the input as its sibling inside a <code>position: relative</code> wrapper.</li>
 </ul>
 <details class="props"><summary>Props <span class="count">14</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>open</code> <span class="required">required</span></td><td><code>boolean</code></td><td></td></tr><tr><td><code>items</code> <span class="required">required</span></td><td><code>T[]</code></td><td></td></tr><tr><td><code>getKey</code> <span class="required">required</span></td><td><code>(item: T) =&gt; string</code></td><td></td></tr><tr><td><code>renderRow</code> <span class="required">required</span></td><td><code>(item: T, state: TypeaheadRowState) =&gt; React.ReactNode</code></td><td></td></tr><tr><td><code>onSelect</code> <span class="required">required</span></td><td><code>(item: T) =&gt; void</code></td><td></td></tr><tr><td><code>onDismiss</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>highlightIndex</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>onHighlightChange</code> <span class="required">required</span></td><td><code>(index: number) =&gt; void</code></td><td></td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td></td></tr><tr><td><code>error</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>emptyCopy</code></td><td><code>string</code></td><td></td></tr><tr><td><code>footer</code></td><td><code>React.ReactNode</code></td><td></td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td></td></tr><tr><td><code>anchor</code></td><td><code>'below-input' | 'below-container'</code></td><td></td></tr></tbody></table></div></details>
@@ -276,7 +277,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./actions-and-controls.html"><span>Previous</span><strong>Actions and controls</strong></a><a class="pager-link pager-next" href="./overlays-and-menus.html"><span>Next</span><strong>Overlays and menus</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.3 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.4 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>
