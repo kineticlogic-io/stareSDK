@@ -264,6 +264,47 @@ describe('GraphView', () => {
     expect([...(onMove.mock.lastCall![0] as Map<string, unknown>).keys()]).toEqual(['a', 'c'])
   })
 
+  it('follows the dragged node by id when the data changes under the drag', () => {
+    const onMove = vi.fn()
+    const view = (shown: GraphViewNode[]) => <GraphView aria-label="Contacts" nodes={shown} links={links} onMove={onMove} positions={PLACES} />
+    const { host, rerender } = mount(view(nodes))
+    settle()
+    const [x, y] = onScreen(2)
+    const send = (type: string, target: EventTarget, dx: number) => act(() => { target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX: x + dx, clientY: y })) })
+    send('pointerdown', canvasOf(host), 0)
+    send('pointermove', document, 10)
+    rerender(view([nodes[0], nodes[2]]))
+    send('pointermove', document, 40)
+    send('pointerup', document, 40)
+    settle()
+    expect([...(onMove.mock.lastCall![0] as Map<string, unknown>).keys()]).toEqual(['c'])
+    expect(placeOf(0)).toEqual([0, 0])
+  })
+
+  it('finishes a layout that a drag interrupted', () => {
+    const { host } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} />)
+    // Pressed before the first slice, so the nodes are still where they start.
+    const seeds = seedPositions(nodes, resolveLinks(nodes, links), new Map())
+    const [x, y] = toScreen([seeds[0], seeds[1]], { target: [0, 0, 0], zoom: 0 }, VIEW.width, VIEW.height)
+    drag(host, [x, y], [x + 50, y])
+    settle()
+    expect(placeOf(2)).not.toEqual([seeds[4], seeds[5]])
+    expect(decks[0].props.initialViewState!.target).not.toEqual([0, 0, 0])
+  })
+
+  it('lays nothing out again for a new centerId unless the layout is rings', () => {
+    const view = (layout: 'network' | 'rings', centerId: string) => <GraphView aria-label="Contacts" nodes={nodes} links={links} layout={layout} centerId={centerId} />
+    const { rerender } = mount(view('network', 'a'))
+    settle()
+    const fitted = decks[0].props.initialViewState
+    rerender(view('network', 'c'))
+    settle()
+    expect(decks[0].props.initialViewState).toBe(fitted)
+    rerender(view('rings', 'c'))
+    settle()
+    expect(Math.hypot(...placeOf(2)!)).toBe(0)
+  })
+
   it('keeps given positions in every layout, and returns a node left out of them to its layout', () => {
     const view = (positions: ReadonlyMap<string, [number, number]>) => <GraphView aria-label="Contacts" nodes={nodes} links={links} layout="hierarchy" positions={positions} />
     const { rerender } = mount(view(new Map([['c', [500, 500]]])))
@@ -313,8 +354,15 @@ describe('GraphView', () => {
     const fitted = decks[0].props.initialViewState!.zoom
     act(() => view.current!.zoomBy(2))
     expect(decks[0].props.initialViewState!.zoom).toBeCloseTo(fitted + 1)
+    act(() => view.current!.fit([]))
+    expect(decks[0].props.initialViewState!.zoom).toBeCloseTo(fitted + 1)
     act(() => view.current!.fit(['b']))
     expect(decks[0].props.initialViewState!.target).toEqual([100, 0, 0])
+    const last = decks[0].props.initialViewState
+    vi.advanceTimersByTime(10)
+    act(() => view.current!.fit(['b']))
+    // deck.gl drops a view state equal to the last, so the same fit must differ to undo a pan.
+    expect(decks[0].props.initialViewState).not.toEqual(last)
   })
 
   it('keeps one canvas across data changes and releases it on unmount', () => {

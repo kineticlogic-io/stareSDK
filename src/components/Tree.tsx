@@ -253,11 +253,11 @@ function RowActions({ node, onShownChange }: { node: TreeNode; onShownChange: Tr
     <>
       {note && <span style={noteStyle}>{note}</span>}
       {shown !== undefined && (
-        <span onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+        <span onClick={e => e.stopPropagation()}>
           <Button size="xs" variant="ghost" icon={shown ? <TbEye /> : <TbEyeOff />} aria-label={`${shown ? 'Hide' : 'Show'} ${title}`} title={shown ? 'Hide' : 'Show'} onClick={() => onShownChange?.(node.id, !shown)} />
         </span>
       )}
-      {menu && <span onKeyDown={e => e.stopPropagation()}><KebabMenu label={`${title} options`} menuLabel={`${title} menu`} align="end" items={menu} /></span>}
+      {menu && <KebabMenu label={`${title} options`} menuLabel={`${title} menu`} align="end" items={menu} />}
     </>
   )
 }
@@ -362,6 +362,8 @@ function TreeRow({ node, depth, tree }: TreeRowProps) {
   }
 
   function handleRowKeyDown(e: React.KeyboardEvent) {
+    // A key pressed on the row's eye or in its kebab is theirs.
+    if (e.target !== e.currentTarget) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       onSelect?.(node.id)

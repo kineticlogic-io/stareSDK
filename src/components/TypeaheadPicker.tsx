@@ -27,6 +27,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type React from 'react'
+import { BANNER_HEIGHT_PX } from './ClassificationBanner.js'
 import { placePopover } from './Popover.js'
 import { glass } from '../internal/styles.js'
 import { typeaheadOptionId } from './TypeaheadPicker.helpers.js'
@@ -90,9 +91,20 @@ const anchorStyle: Record<NonNullable<TypeaheadPickerProps<unknown>['anchor']>, 
   },
 }
 
-/** Shows the list in the top layer and keeps it on its input's wrapper as things scroll and resize. */
-function useTopLayer(active: boolean, panelRef: React.RefObject<HTMLDivElement | null>) {
+/** Whether `rect` has scrolled out of the box of `scrolled`, or out of the window when the page itself scrolled. */
+function scrolledAway(rect: DOMRect, scrolled: Node, win: Window): boolean {
+  const box = scrolled.nodeType === Node.ELEMENT_NODE ? (scrolled as Element).getBoundingClientRect() : { top: BANNER_HEIGHT_PX, bottom: win.innerHeight - BANNER_HEIGHT_PX }
+  return rect.bottom < box.top || rect.top > box.bottom
+}
+
+/**
+ * Shows the list in the top layer and keeps it on its input's wrapper as things scroll and resize.
+ * Nothing clips the top layer, so a list whose input scrolls out of sight closes.
+ */
+function useTopLayer(active: boolean, panelRef: React.RefObject<HTMLDivElement | null>, onDismiss: () => void) {
   const doc = useHostDocument()
+  const dismissRef = useRef(onDismiss)
+  useEffect(() => { dismissRef.current = onDismiss }, [onDismiss])
   useLayoutEffect(() => {
     const panel = panelRef.current
     const wrapper = panel?.parentElement
@@ -112,7 +124,12 @@ function useTopLayer(active: boolean, panelRef: React.RefObject<HTMLDivElement |
     // Absent in a DOM without the Popover API, where the list is only `fixed`.
     panel.showPopover?.()
     place()
-    const onScroll = (e: Event) => { if (!panel.contains(e.target as Node)) place() }
+    const onScroll = (e: Event) => {
+      const scrolled = e.target as Node
+      if (!scrolled.contains(wrapper)) return
+      if (scrolledAway(wrapper.getBoundingClientRect(), scrolled, win)) dismissRef.current()
+      else place()
+    }
     const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
     resized?.observe(wrapper)
     resized?.observe(panel)
@@ -171,7 +188,7 @@ export function TypeaheadPicker<T>({
   const panelRef = useRef<HTMLDivElement | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
 
-  useTopLayer(open && anchor === 'below-input', panelRef)
+  useTopLayer(open && anchor === 'below-input', panelRef, onDismiss)
   usePanelEscape(open, onDismiss)
   useEffect(() => {
     if (!open) return

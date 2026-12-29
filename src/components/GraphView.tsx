@@ -241,12 +241,18 @@ function placesOf(nodes: Scene['nodes'], run: LayoutRun | null, ids?: readonly s
   return Float32Array.from(nodes.flatMap((n, i) => (only.has(n.id) ? [at[i * 2], at[i * 2 + 1]] : [])))
 }
 
-/** Points the view at `places` inside the host's box. */
+/** Moves the view to `cameraRef`. deck.gl ignores a view state equal to the last one it was given, even after the user has panned away from it, so each carries its own time. */
+function pointView(deck: DeckRef, cameraRef: RefObject<Camera>) {
+  const initialViewState = { ...cameraRef.current, movedAt: performance.now() }
+  deck.current?.setProps({ initialViewState })
+}
+
+/** Points the view at `places` inside the host's box; with no places it stays where it is. */
 function fitHost(host: HostRef, deck: DeckRef, cameraRef: RefObject<Camera>, places: Float32Array | null) {
   const box = host.current?.getBoundingClientRect()
-  if (!box || !places) return
+  if (!box || !places?.length) return
   cameraRef.current = fitView(places, box.width, box.height)
-  deck.current?.setProps({ initialViewState: { ...cameraRef.current } })
+  pointView(deck, cameraRef)
 }
 
 function startLayout({ layout, direction, centerId }: Pick<LayoutArgs, 'layout' | 'direction' | 'centerId'>, { nodes, pairs }: Scene, known: ReadonlyMap<string, Point>, held: ReadonlyMap<string, Point>): LayoutRun {
@@ -341,7 +347,7 @@ function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, cente
     start()
   }, [positions, start])
 
-  return { run, held, draw, fit, settle }
+  return { run, held, settled, draw, fit, settle, start }
 }
 
 interface Box {
@@ -363,12 +369,14 @@ function followPointer(doc: Document, start: PointerEvent, onDrag: (dx: number, 
   const stop = new AbortController()
   const { signal } = stop
   const move = (e: PointerEvent) => {
+    if (e.pointerId !== start.pointerId) return
     const [dx, dy] = [e.clientX - start.clientX, e.clientY - start.clientY]
     if (!dragged && Math.hypot(dx, dy) < CLICK_PX) return
     dragged = true
     onDrag(dx, dy)
   }
-  const end = () => {
+  const end = (e: PointerEvent) => {
+    if (e.pointerId !== start.pointerId) return
     stop.abort()
     onEnd(dragged)
   }
@@ -378,7 +386,7 @@ function followPointer(doc: Document, start: PointerEvent, onDrag: (dx: number, 
 }
 
 /** Dragging nodes, box selection, node clicks and right-clicks. A press it does not take pans the view. */
-function useGraphPointer(host: HostRef, cameraRef: RefObject<Camera>, actions: RefObject<Actions>, { run, held, draw, settle }: Layout): Box | null {
+function useGraphPointer(host: HostRef, cameraRef: RefObject<Camera>, actions: RefObject<Actions>, { run, held, settled, draw, settle, start }: Layout): Box | null {
   const doc = useHostDocument()
   const [box, setBox] = useState<Box | null>(null)
   useEffect(() => {
@@ -397,16 +405,24 @@ function useGraphPointer(host: HostRef, cameraRef: RefObject<Camera>, actions: R
       const { scene, selectedIds } = actions.current
       const id = scene.nodes[index].id
       const moving = new Set(selectedIds.includes(id) ? selectedIds : [id])
-      const from = scene.nodes.flatMap((n, i) => (moving.has(n.id) ? [{ id: n.id, i, at: [run.current!.positions[i * 2], run.current!.positions[i * 2 + 1]] as const }] : []))
+      const from = new Map(scene.nodes.flatMap((n, i) => (moving.has(n.id) ? [[n.id, [run.current!.positions[i * 2], run.current!.positions[i * 2 + 1]] as Point] as const] : [])))
       const moved = new Map<string, Point>()
+      let interrupted = false
       followPointer(doc, e, (dx, dy) => {
-        if (moved.size === 0) settle()
+        // A layout still running, or started by new data during the drag, waits for the release.
+        if (!settled.current) {
+          settle()
+          interrupted = true
+        }
         const scale = 2 ** cameraRef.current.zoom
-        for (const { id: node, i, at } of from) {
+        actions.current.scene.nodes.forEach((n, i) => {
+          const at = from.get(n.id)
+          if (!at) return
           const to: Point = [at[0] + dx / scale, at[1] + dy / scale]
           run.current?.positions.set(to, i * 2)
-          moved.set(node, to)
-        }
+          moved.set(n.id, to)
+          held.current.set(n.id, to)
+        })
         draw()
       }, dragged => {
         if (!dragged) {
@@ -414,8 +430,8 @@ function useGraphPointer(host: HostRef, cameraRef: RefObject<Camera>, actions: R
           return
         }
         settle()
-        moved.forEach((at, node) => held.current.set(node, at))
         actions.current.onMove?.(moved)
+        if (interrupted) start()
       })
     }
 
@@ -461,7 +477,7 @@ function useGraphPointer(host: HostRef, cameraRef: RefObject<Camera>, actions: R
       el.removeEventListener('pointerdown', onPointerDown, true)
       el.removeEventListener('contextmenu', onContextMenu)
     }
-  }, [host, doc, cameraRef, actions, run, held, draw, settle])
+  }, [host, doc, cameraRef, actions, run, held, settled, draw, settle, start])
   return box
 }
 
@@ -471,7 +487,7 @@ function useHandle(ref: Ref<GraphViewHandle> | undefined, { host, deck, cameraRe
     fit,
     zoomBy: factor => {
       cameraRef.current = { ...cameraRef.current, zoom: cameraRef.current.zoom + Math.log2(factor) }
-      deck.current?.setProps({ initialViewState: { ...cameraRef.current } })
+      pointView(deck, cameraRef)
       draw()
     },
     toPng: (area, legend = []) => {
@@ -531,7 +547,8 @@ export function GraphView(props: GraphViewProps) {
 
   const onZoom = useRef(() => {})
   const deck = useDeck(host, actions, cameraRef, onZoom)
-  const laid = useGraphLayout({ host, deck, cameraRef, scene, layout, direction, centerId, positions })
+  // Only the layout that reads one of these is laid out again when it changes.
+  const laid = useGraphLayout({ host, deck, cameraRef, scene, layout, direction: layout === 'hierarchy' ? direction : 'TB', centerId: layout === 'rings' ? centerId : undefined, positions })
   const { draw } = laid
   // Zooming changes which labels have room; past the label limit none do.
   useEffect(() => { onZoom.current = nodes.length <= LABEL_MAX_NODES ? draw : () => {} }, [draw, nodes.length])
