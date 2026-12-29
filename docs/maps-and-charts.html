@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-ClF0Y_Cc.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-D1JZhioh.css">
+  <script type="module" crossorigin src="./assets/main-BXBM2RPk.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BPqxEZXt.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.2</span>
+  <span class="guide-version">v0.3.3</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a><a class="toc-link toc-link--sub" href="#mapsymboleditor">MapSymbolEditor</a><a class="toc-link toc-link--sub" href="#mapsymbolpreview">MapSymbolPreview</a><a class="toc-link toc-link--sub" href="#mapsymbolfavorites">MapSymbolFavorites</a><a class="toc-link toc-link--sub" href="#mapsymboliconpicker">MapSymbolIconPicker</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html">Navigation and layout</a><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html" aria-current="page">Maps and charts</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#mapview">MapView</a><a class="toc-link toc-link--sub" href="#mapreferencepoint">MapReferencePoint</a><a class="toc-link toc-link--sub" href="#notebookoutput">NotebookOutput</a><a class="toc-link toc-link--sub" href="#timeserieschart">TimeSeriesChart</a><a class="toc-link toc-link--sub" href="#profilechart">ProfileChart</a><a class="toc-link toc-link--sub" href="#timeline">Timeline</a><a class="toc-link toc-link--sub" href="#playbacktimeline">PlaybackTimeline</a><a class="toc-link toc-link--sub" href="#recordtable">RecordTable</a><a class="toc-link toc-link--sub" href="#tray">Tray</a><a class="toc-link toc-link--sub" href="#graphview">GraphView</a><a class="toc-link toc-link--sub" href="#flowcanvas">FlowCanvas</a><a class="toc-link toc-link--sub" href="#mapsymboleditor">MapSymbolEditor</a><a class="toc-link toc-link--sub" href="#mapsymbolpreview">MapSymbolPreview</a><a class="toc-link toc-link--sub" href="#mapsymbolfavorites">MapSymbolFavorites</a><a class="toc-link toc-link--sub" href="#mapsymboliconpicker">MapSymbolIconPicker</a></div><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -55,6 +55,19 @@
   <li>Set MapLibre's worker URL once in your app: <code>setWorkerUrl(maplibreWorkerUrl)</code> with <code>import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&amp;url'</code>.</li>
 </ul>
 <details class="props"><summary>Props <span class="count">13</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>points</code> <span class="required">required</span></td><td><code>MapPoint[]</code></td><td></td></tr><tr><td><code>lines</code></td><td><code>MapLine[]</code></td><td>Polylines drawn under the points.</td></tr><tr><td><code>areas</code></td><td><code>MapArea[]</code></td><td>Polygons drawn under the lines.</td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onSelect</code></td><td><code>(id: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>outlines</code></td><td><code>GeoJSON.FeatureCollection | string</code></td><td>Country outlines: a GeoJSON FeatureCollection or a URL to one.</td></tr><tr><td><code>tiles</code></td><td><code>MapTiles</code></td><td>A raster basemap drawn instead of the outlines.</td></tr><tr><td><code>basemap</code></td><td><code>StyleSpecification</code></td><td>The app's own basemap style, in place of the built-in one; read once at mount.</td></tr><tr><td><code>fitKey</code></td><td><code>string | number</code></td><td>Change to re-fit the view to the points.</td></tr><tr><td><code>fitTo</code></td><td><code>MapFitTo</code></td><td>Fit the view to given coordinates whenever its <code>key</code> changes.</td></tr><tr><td><code>height</code></td><td><code>number | string</code></td><td></td></tr><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>style</code></td><td><code>CSSProperties</code></td><td></td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="mapreferencepoint" class="guide-heading">MapReferencePoint <span class="since">since 0.3.3</span><a class="guide-anchor" href="#mapreferencepoint" aria-label="Link to this section">#</a></h2>
+<p class="summary">Shows where a map has just gone: a ring that pulses three times and, for a place that is not a feature, a marker that stays until dismissed.</p>
+<div class="example" data-demo="mapreferencepoint"></div>
+<ul class="notes">
+  <li>Render it in the zero-size element your map engine keeps at the point, such as a MapLibre <code>Marker</code>'s.</li>
+  <li>A <code>key</code> per point starts a new ring.</li>
+  <li><code>color</code> and <code>marker</code> are map colours and symbols, the same in both themes.</li>
+  <li>With reduced motion the ring holds still instead of pulsing.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">4</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>color</code> <span class="required">required</span></td><td><code>string</code></td><td>The ring's colour: a map colour, so it is the same in every theme.</td></tr><tr><td><code>marker</code></td><td><code>ReactNode</code></td><td>The map symbol standing on the point by its bottom centre; without one only the ring shows.</td></tr><tr><td><code>onDismiss</code></td><td><code>() =&gt; void</code></td><td>Takes the marker away; its × shows with it.</td></tr><tr><td><code>onFlashEnd</code></td><td><code>() =&gt; void</code></td><td>The ring has finished pulsing and is gone.</td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -215,7 +228,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./status-and-feedback.html"><span>Previous</span><strong>Status and feedback</strong></a><a class="pager-link pager-next" href="./reference.html"><span>Next</span><strong>Reference</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.2 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.3 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

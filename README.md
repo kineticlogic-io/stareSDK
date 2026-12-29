@@ -300,6 +300,9 @@ and token rules:
   `mapSymbolLayerTransform` let a map renderer draw exactly what the editor shows.
 - `MapSymbolIconPicker` (0.2.75) — a small button that shows one icon of the catalog and opens the
   catalog to change it or to choose none, for a list that gives each value its own icon.
+- `MapReferencePoint` (0.3.3) — where a map has just gone: a ring that pulses three times in `color`
+  and, given a `marker` symbol, that symbol standing on the point until its × calls `onDismiss`.
+  Put it in the zero-size element the map engine keeps at the point (a MapLibre `Marker`'s).
 - `FontPicker` (0.2.73) — a font list that shows each name in its own font; `onOpen` (0.2.75) lets the app load the fonts
   only when the list opens.
 
