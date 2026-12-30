@@ -26,6 +26,18 @@ function render(props: Partial<ModalProps> = {}) {
   return { onClose, backdrop, dialog: document.querySelector('.ui-modal')!, press }
 }
 
+describe('Modal Escape', () => {
+  it('closes on Escape, unless something in it already used the key', () => {
+    const { onClose, dialog } = render()
+    const escape = () => act(() => { dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
+    dialog.addEventListener('keydown', e => e.preventDefault(), { once: true })
+    escape()
+    expect(onClose).not.toHaveBeenCalled()
+    escape()
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+})
+
 describe('Modal backdrop', () => {
   it('closes on a click beside the dialog, but not on a drag that began inside it', () => {
     const { onClose, backdrop, dialog, press } = render()

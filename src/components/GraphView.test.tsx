@@ -12,6 +12,8 @@ interface DeckProps {
   canvas?: HTMLCanvasElement
   layers?: Array<FakeLayer | null>
   initialViewState?: { target: number[]; zoom: number }
+  onAfterRender?: () => void
+  onDeviceInitialized?: (device: unknown) => void
   onClick?: (info: { index?: number; layer?: { id: string } }, event: { srcEvent: Partial<MouseEvent> }) => void
 }
 
@@ -363,6 +365,34 @@ describe('GraphView', () => {
     act(() => view.current!.fit(['b']))
     // deck.gl drops a view state equal to the last, so the same fit must differ to undo a pan.
     expect(decks[0].props.initialViewState).not.toEqual(last)
+  })
+
+  it('gives a legend function the nodes in the picture, draws its symbols and lets go of the picture\'s canvas', async () => {
+    const pen = { fillRect: vi.fn(), drawImage: vi.fn(), scale: vi.fn(), measureText: () => ({ width: 40 }), beginPath: vi.fn(), roundRect: vi.fn(), fill: vi.fn(), stroke: vi.fn(), arc: vi.fn(), fillText: vi.fn() }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as never)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(done => done(new Blob(['png'])))
+    const decode = vi.fn(() => Promise.resolve())
+    vi.stubGlobal('Image', class { decode = decode })
+    const view = createRef<GraphViewHandle>()
+    const icons = { atlas: 'atlas.png', mapping: { ship: { x: 0, y: 0, width: 32, height: 32 } } }
+    mount(<GraphView ref={view} aria-label="Contacts" nodes={nodes} links={links} positions={PLACES} icons={icons} />)
+    settle()
+    act(() => { view.current!.fit(['a']); view.current!.zoomBy(64) })
+    const legend = vi.fn((shown: ReadonlySet<string>) => [...shown].map(label => ({ label, color: '#ff0000', icon: 'ship' })))
+    const made = view.current!.toPng('view', legend)
+    const [, picture] = decks
+    const destroy = vi.fn()
+    picture.props.onDeviceInitialized!({ getDefaultCanvasContext: () => ({ destroy }) })
+    picture.props.canvas!.width = VIEW.width
+    for (const l of picture.props.layers!) if (l) Object.assign(l, { isLoaded: true })
+    picture.props.onAfterRender!()
+    await made
+    expect([...legend.mock.calls[0][0]]).toEqual(['a'])
+    expect(decode).toHaveBeenCalledOnce()
+    expect(pen.fillText).toHaveBeenCalledWith('a', expect.any(Number), expect.any(Number))
+    expect(pen.arc).not.toHaveBeenCalled()
+    expect(destroy).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
   })
 
   it('keeps one canvas across data changes and releases it on unmount', () => {

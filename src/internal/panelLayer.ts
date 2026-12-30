@@ -49,8 +49,9 @@ export function usePanelEscape(open: boolean, onClose: () => void): void {
   }, [open, doc, modal])
 }
 
-/** Registers an open modal and closes it on Escape while it is the topmost. Returns the value for
- *  `ModalContext`. */
+/** Registers an open modal and closes it on Escape while it is the topmost, unless something in it
+ *  already used the key (`preventDefault`), as a keyboard reorder does to cancel. Returns the value
+ *  for `ModalContext`. */
 export function useModalEscape(onClose: () => void): object {
   const doc = useHostDocument()
   const [modal] = useState(() => ({}))
@@ -66,7 +67,7 @@ export function useModalEscape(onClose: () => void): object {
   useEffect(() => {
     const win = hostWindow(doc)
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && topmostModal(doc) === modal) onClose()
+      if (e.key === 'Escape' && !e.defaultPrevented && topmostModal(doc) === modal) onClose()
     }
     win.addEventListener('keydown', onKeyDown)
     return () => win.removeEventListener('keydown', onKeyDown)

@@ -132,7 +132,7 @@
   <li>The user drags a node, or the whole selection by one of its nodes, and it stays there in every layout. <code>onMove</code> reports where, and <code>positions</code> gives saved places back.</li>
   <li>Selection is controlled: a click selects, Shift, Ctrl or ⌘ toggles, Shift and a drag (or <code>tool="box"</code>) selects a box, empty space clears. <code>selectionColor</code> is your data colour for it. <code>dimmed</code> fades a node or link without removing it.</li>
   <li>Labels are drawn where there is room, up to 1,500 nodes; above that only selected ones are.</li>
-  <li><code>ref</code> gives your own buttons <code>zoomBy</code>, <code>fit</code> and <code>toPng</code> (the whole graph or the view, with an optional legend).</li>
+  <li><code>ref</code> gives your own buttons <code>zoomBy</code>, <code>fit</code> and <code>toPng</code> (the whole graph or the view, with an optional legend, given as items or as a function of the node ids in the picture).</li>
   <li>Dragging, <code>rings</code>, box selection, arrowheads, <code>onLinkClick</code>, <code>onNodeMenu</code>, <code>selectionColor</code> and the <code>ref</code>: 0.3.4+</li>
   <li><code>placeholder</code> is shown while there are no nodes: your empty, loading or error state.</li>
 </ul>
