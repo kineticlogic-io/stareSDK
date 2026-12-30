@@ -27,6 +27,29 @@ export interface Scene {
   font: RefObject<string>
 }
 
+/**
+ * What the last drawing was made of, by name. deck.gl sends an array to the graphics card again when
+ * it is a different array, so a drawing passes the last one again while its numbers are the same.
+ */
+export type Drawn = Map<string, ArrayLike<number>>
+
+function keep<T extends ArrayLike<number>>(last: Drawn, name: string, next: T): T {
+  const kept = last.get(name) as T | undefined
+  if (kept?.length === next.length && Array.prototype.every.call(next, (n, i) => n === kept[i])) return kept
+  last.set(name, next)
+  return next
+}
+
+/** One drawing: a scene and where its nodes and link ends are. */
+interface Drawing {
+  scene: Scene
+  positions: Float32Array
+  /** Each link's `[x0, y0, x1, y1]`. */
+  ends: Float32Array
+  links: GraphViewLink[]
+  last: Drawn
+}
+
 export function toneColor(palette: ChromeTheme, tone: GraphViewNode['tone']): string {
   if (tone === 'accent') return palette.colorAccent
   if (tone === 'muted') return palette.textMuted
@@ -52,13 +75,17 @@ function labelledAt({ nodes, selected }: Scene, positions: Float32Array, zoom: n
   return named.filter(i => shown.has(i))
 }
 
-function nodeMarks(scene: Scene, getPosition: (index: number) => [number, number], updateTriggers: object) {
+const nodePlace = (positions: Float32Array) => (i: number): [number, number] => [positions[i * 2], positions[i * 2 + 1]]
+
+function nodeMarks({ scene, positions, last }: Drawing) {
   const { nodes, palette, selected } = scene
   const indices = nodes.map((_, i) => i)
+  const rows = (id: string, drawn: (i: number) => boolean) => ({ id, data: keep(last, id, indices.filter(drawn)) })
+  const getPosition = nodePlace(positions)
   const getColor = (i: number) => drawColor(nodes[i].color, toneColor(palette, nodes[i].tone), nodes[i].dimmed)
+  const colorsRead = { nodes, palette }
   const ring = new ScatterplotLayer<number>({
-    id: 'selection',
-    data: indices.filter(i => selected.has(nodes[i].id)),
+    ...rows('selection', i => selected.has(nodes[i].id)),
     getPosition,
     getRadius: i => sizeOf(nodes[i]) / 2 + 5,
     radiusUnits: 'pixels',
@@ -67,22 +94,20 @@ function nodeMarks(scene: Scene, getPosition: (index: number) => [number, number
     getLineColor: hexToRgb(scene.selectionColor),
     lineWidthUnits: 'pixels',
     getLineWidth: 2,
-    updateTriggers,
+    updateTriggers: { getPosition: positions, getRadius: nodes },
   })
   const circles = new ScatterplotLayer<number>({
-    id: 'circles',
-    data: indices.filter(i => !(scene.icons && nodes[i].icon)),
+    ...rows('circles', i => !(scene.icons && nodes[i].icon)),
     getPosition,
     getRadius: i => sizeOf(nodes[i]) / 2,
     radiusUnits: 'pixels',
     getFillColor: getColor,
     pickable: true,
-    updateTriggers,
+    updateTriggers: { getPosition: positions, getRadius: nodes, getFillColor: colorsRead },
   })
   const symbols = scene.icons
     ? new IconLayer<number>({
-        id: 'icons',
-        data: indices.filter(i => nodes[i].icon),
+        ...rows('icons', i => Boolean(nodes[i].icon)),
         iconAtlas: scene.icons.atlas as string,
         iconMapping: scene.icons.mapping,
         getIcon: i => nodes[i].icon ?? '',
@@ -91,31 +116,34 @@ function nodeMarks(scene: Scene, getPosition: (index: number) => [number, number
         sizeUnits: 'pixels',
         getColor,
         pickable: true,
-        updateTriggers,
+        updateTriggers: { getPosition: positions, getIcon: nodes, getSize: nodes, getColor: colorsRead },
       })
     : null
   return [ring, circles, symbols]
 }
 
-function nodeLabels(scene: Scene, labelled: number[], getPosition: (index: number) => [number, number], updateTriggers: object) {
+function nodeLabels({ scene, positions, last }: Drawing, zoom: number) {
   const { nodes, palette } = scene
+  const labelled = labelledAt(scene, positions, zoom)
   // The label's own ground keeps a link behind it from striking through the text.
   const ground = { background: true, getBackgroundColor: hexToRgba(palette.colorBgPrimary, 190), backgroundPadding: [2, 0] as [number, number] }
-  const common = { ...ground, getPosition, fontFamily: scene.font.current, fontSettings: LABEL_FONT, updateTriggers }
+  const common = { ...ground, getPosition: nodePlace(positions), fontFamily: scene.font.current, fontSettings: LABEL_FONT }
+  const text = (id: string, rows: number[], getText: (i: number) => string) => ({
+    id,
+    data: keep(last, id, rows),
+    getText,
+    updateTriggers: { getPosition: positions, getText: rows.map(getText).join('\u0000'), getPixelOffset: nodes, getColor: { nodes, palette } },
+  })
   const labels = new TextLayer<number>({
     ...common,
-    id: 'labels',
-    data: labelled,
-    getText: i => nodes[i].label ?? '',
+    ...text('labels', labelled, i => nodes[i].label ?? ''),
     getPixelOffset: i => [0, sizeOf(nodes[i]) / 2 + 12],
     getSize: LABEL_SIZE,
     getColor: i => drawColor(undefined, palette.colorTextPrimary, nodes[i].dimmed),
   })
   const sublabels = new TextLayer<number>({
     ...common,
-    id: 'sublabels',
-    data: labelled.filter(i => nodes[i].sublabel),
-    getText: i => nodes[i].sublabel ?? '',
+    ...text('sublabels', labelled.filter(i => nodes[i].sublabel), i => nodes[i].sublabel ?? ''),
     getPixelOffset: i => [0, sizeOf(nodes[i]) / 2 + 12 + LABEL_SIZE + 2],
     getSize: LABEL_SIZE - 1,
     getColor: i => drawColor(undefined, palette.colorTextSecondary, nodes[i].dimmed),
@@ -155,7 +183,7 @@ function arrowAtlas(): HTMLCanvasElement {
 }
 
 /** An arrowhead where each directed link meets its target's edge. */
-function arrowheads(scene: Scene, drawn: GraphViewLink[], ends: Float32Array, updateTriggers: object) {
+function arrowheads({ scene, ends, links: drawn, last }: Drawing) {
   const directed = drawn.flatMap((l, i) => (l.directed && l.source !== l.target ? [i] : []))
   if (directed.length === 0) return null
   const along = (i: number): Point => {
@@ -165,7 +193,7 @@ function arrowheads(scene: Scene, drawn: GraphViewLink[], ends: Float32Array, up
   }
   return new IconLayer<number>({
     id: 'arrowheads',
-    data: directed,
+    data: keep(last, 'arrowheads', directed),
     iconAtlas: arrowAtlas() as unknown as string,
     iconMapping: { arrow: { x: 0, y: 0, width: ARROW_PX, height: ARROW_PX, anchorX: ARROW_PX, anchorY: ARROW_PX / 2, mask: true } },
     getIcon: () => 'arrow',
@@ -182,16 +210,18 @@ function arrowheads(scene: Scene, drawn: GraphViewLink[], ends: Float32Array, up
     getSize: ARROW_SIZE,
     sizeUnits: 'pixels',
     getColor: i => linkColor(scene, { ...drawn[i], ended: false, dimmed: drawn[i].dimmed || drawn[i].ended }),
-    updateTriggers,
+    updateTriggers: { getPosition: ends, getAngle: ends, getPixelOffset: { ends, nodes: scene.nodes }, getColor: scene },
   })
 }
 
-function linkNames(scene: Scene, drawn: GraphViewLink[], ends: Float32Array, updateTriggers: object) {
+function linkNames({ scene, ends, links: drawn, last }: Drawing) {
   const { palette } = scene
+  const named = scene.nodes.length <= LABEL_MAX_NODES ? drawn.flatMap((link, i) => (link.label ? [i] : [])) : []
+  const getText = (i: number) => drawn[i].label ?? ''
   return new TextLayer<number>({
     id: 'link-labels',
-    data: scene.nodes.length <= LABEL_MAX_NODES ? drawn.flatMap((link, i) => (link.label ? [i] : [])) : [],
-    getText: i => drawn[i].label ?? '',
+    data: keep(last, 'link-labels', named),
+    getText,
     getPosition: i => [(ends[i * 4] + ends[i * 4 + 2]) / 2, (ends[i * 4 + 1] + ends[i * 4 + 3]) / 2],
     getSize: LABEL_SIZE - 1,
     getColor: i => drawColor(undefined, palette.colorTextSecondary, drawn[i].dimmed || drawn[i].ended),
@@ -200,45 +230,47 @@ function linkNames(scene: Scene, drawn: GraphViewLink[], ends: Float32Array, upd
     backgroundPadding: [3, 1],
     fontFamily: scene.font.current,
     fontSettings: LABEL_FONT,
-    updateTriggers,
+    updateTriggers: { getPosition: ends, getText: named.map(getText).join('\u0000'), getColor: scene },
   })
 }
 
-function linkLayers(scene: Scene, positions: Float32Array, updateTriggers: object) {
-  const ends = linkPositions(positions, scene.pairs)
-  const drawn = drawnLinks(scene)
-  const colors = new Uint8Array(drawn.length * 4)
-  drawn.forEach((link, i) => colors.set(linkColor(scene, link), i * 4))
-  const dashes = dashSegments(ends, drawn.flatMap((link, i) => (link.ended ? [i] : [])))
-  const line = (id: string, segments: Float32Array) => ({
+const segmentAttributes = new WeakMap<Float32Array, object>()
+/** Line segments as deck.gl attributes, the same object for the same segments. */
+function attributesOf(segments: Float32Array): object {
+  const known = segmentAttributes.get(segments)
+  if (known) return known
+  const made = {
+    getSourcePosition: { value: segments, size: 2, stride: 16, offset: 0 },
+    getTargetPosition: { value: segments, size: 2, stride: 16, offset: 8 },
+  }
+  segmentAttributes.set(segments, made)
+  return made
+}
+
+function linkLayers(drawing: Drawing) {
+  const { scene, ends, links, last } = drawing
+  const colors = new Uint8Array(links.length * 4)
+  links.forEach((link, i) => colors.set(linkColor(scene, link), i * 4))
+  const dashes = keep(last, 'dashes', dashSegments(ends, links.flatMap((link, i) => (link.ended ? [i] : []))))
+  const line = (id: string, segments: Float32Array, attributes: object = {}) => ({
     id,
     widthUnits: 'pixels' as const,
     getWidth: LINE_WIDTH,
-    data: {
-      length: segments.length / 4,
-      attributes: {
-        getSourcePosition: { value: segments, size: 2, stride: 16, offset: 0 },
-        getTargetPosition: { value: segments, size: 2, stride: 16, offset: 8 },
-      },
-    },
+    data: { length: segments.length / 4, attributes: { ...attributesOf(segments), ...attributes } },
   })
-  const solid = line(LINKS_LAYER, ends)
   return [
-    new LineLayer({ ...solid, pickable: true, data: { ...solid.data, attributes: { ...solid.data.attributes, getColor: { value: colors, size: 4, normalized: true } } } }),
+    new LineLayer({ ...line(LINKS_LAYER, ends, { getColor: { value: colors, size: 4, normalized: true } }), pickable: true }),
     new LineLayer({ ...line('ended-links', dashes), getColor: drawColor(undefined, scene.palette.textMuted, true) }),
-    arrowheads(scene, drawn, ends, updateTriggers),
-    linkNames(scene, drawn, ends, updateTriggers),
+    arrowheads(drawing),
+    linkNames(drawing),
   ]
 }
 
-/** The scene with its nodes at `positions`, its labels thinned for `zoom`. */
-export function graphLayers(scene: Scene, positions: Float32Array, zoom: number) {
-  const now = performance.now()
-  const updateTriggers = { getPosition: now, getPixelOffset: now, getAngle: now }
-  const getPosition = (i: number): [number, number] => [positions[i * 2], positions[i * 2 + 1]]
-  return [
-    ...linkLayers(scene, positions, updateTriggers),
-    ...nodeMarks(scene, getPosition, updateTriggers),
-    ...nodeLabels(scene, labelledAt(scene, positions, zoom), getPosition, updateTriggers),
-  ]
+/** The scene with its nodes at `positions`, its labels thinned for `zoom`. `last` is the canvas's own, and is brought up to date. */
+export function graphLayers(scene: Scene, positions: Float32Array, zoom: number, last: Drawn) {
+  // A running layout moves the nodes in place, so a drawing has its own copy.
+  const placed = keep(last, 'positions', positions.slice())
+  const ends = keep(last, 'ends', linkPositions(placed, scene.pairs))
+  const drawing: Drawing = { scene, positions: placed, ends, links: drawnLinks(scene), last }
+  return [...linkLayers(drawing), ...nodeMarks(drawing), ...nodeLabels(drawing, zoom)]
 }
