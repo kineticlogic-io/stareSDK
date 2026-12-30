@@ -56,7 +56,7 @@ async function rendered(scene: Scene, positions: Float32Array, { camera, width, 
   let device: GraphDevice | undefined
   try {
     await new Promise<void>((done, failed) => {
-      const layers = graphLayers(scene, positions, camera.zoom)
+      const layers = graphLayers(scene, positions, camera.zoom, new Map())
       deck = new Deck<OrthographicView>({
         canvas,
         width,

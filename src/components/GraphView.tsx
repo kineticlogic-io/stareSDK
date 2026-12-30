@@ -21,7 +21,7 @@ import {
   type Point,
 } from './GraphView.helpers.js'
 import { graphPng, releaseCanvas, shownIn, wholeFrame, type GraphDevice } from './GraphView.export.js'
-import { LINKS_LAYER, drawnLinks, graphLayers, type Scene } from './GraphView.layers.js'
+import { LINKS_LAYER, drawnLinks, graphLayers, type Drawn, type Scene } from './GraphView.layers.js'
 
 /**
  * GraphView — a graph of nodes and links: a network to analyse (who is connected to whom) or a
@@ -273,6 +273,25 @@ function startLayout({ layout, direction, centerId }: Pick<LayoutArgs, 'layout' 
   return run
 }
 
+/** Whether the user holds the pointer down anywhere on the page. */
+function usePressed(): RefObject<boolean> {
+  const doc = useHostDocument()
+  const pressed = useRef(false)
+  useEffect(() => {
+    const listening = new AbortController()
+    const options = { signal: listening.signal, capture: true }
+    // A move with no button down follows a release the page was not told of.
+    const follow = (e: PointerEvent) => { if (e.buttons === 0) pressed.current = false }
+    const release = () => { pressed.current = false }
+    doc.addEventListener('pointerdown', () => { pressed.current = true }, options)
+    doc.addEventListener('pointermove', follow, options)
+    doc.addEventListener('pointerup', release, options)
+    doc.addEventListener('pointercancel', release, options)
+    return () => { listening.abort(); release() }
+  }, [doc])
+  return pressed
+}
+
 /** Lays the graph out, draws each slice, and fits the view once the set of nodes has settled. */
 function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, centerId, positions }: LayoutArgs) {
   const known = useRef<ReadonlyMap<string, Point>>(new Map())
@@ -282,11 +301,13 @@ function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, cente
   const settled = useRef(false)
   const frame = useRef(0)
   const sceneRef = useRef(scene)
+  const drawn = useRef<Drawn>(new Map())
+  const pressed = usePressed()
   const nodeKey = useMemo(() => scene.nodes.map(n => n.id).join('\u0000'), [scene.nodes])
   const linkKey = useMemo(() => scene.pairs.map(p => p.join(':')).join(','), [scene.pairs])
 
   const draw = useCallback(() => {
-    if (run.current) deck.current?.setProps({ layers: graphLayers(sceneRef.current, run.current.positions, cameraRef.current.zoom) })
+    if (run.current) deck.current?.setProps({ layers: graphLayers(sceneRef.current, run.current.positions, cameraRef.current.zoom, drawn.current) })
   }, [deck, cameraRef])
 
   /** Fits the view to these nodes, or to all of them. */
@@ -305,8 +326,9 @@ function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, cente
 
   useEffect(() => {
     sceneRef.current = scene
-    draw()
-  }, [scene, draw])
+    // A running layout draws the scene with its next slice.
+    if (settled.current || pressed.current) draw()
+  }, [scene, draw, pressed])
 
   // The view fits again when its box changes size (a panel opened beside it, a window resized).
   useEffect(() => {
@@ -323,6 +345,11 @@ function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, cente
     run.current = started
     settled.current = false
     const slice = () => {
+      // The layout waits while the user drags something, here or elsewhere on the page.
+      if (pressed.current) {
+        frame.current = requestAnimationFrame(slice)
+        return
+      }
       const done = started.step(SLICE_MS)
       draw()
       if (!done) {
@@ -333,7 +360,7 @@ function useGraphLayout({ host, deck, cameraRef, scene, layout, direction, cente
       fit()
     }
     frame.current = requestAnimationFrame(slice)
-  }, [layout, direction, centerId, draw, fit, settle])
+  }, [layout, direction, centerId, draw, fit, settle, pressed])
 
   // Without `positions`, a new layout lets go of the nodes the user put somewhere.
   const controlled = positions !== undefined

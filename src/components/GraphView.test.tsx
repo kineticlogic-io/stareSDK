@@ -7,7 +7,7 @@ import { boundsOf, dashSegments, fitView, hierarchyLayout, networkLayout, nextSe
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-interface FakeLayer { id: string; props: { data: unknown; getPosition?: (index: number) => [number, number]; getLineColor?: unknown } }
+interface FakeLayer { id: string; props: { data: unknown; getPosition?: (index: number) => [number, number]; getLineColor?: unknown; updateTriggers?: Record<string, unknown> } }
 interface DeckProps {
   canvas?: HTMLCanvasElement
   layers?: Array<FakeLayer | null>
@@ -227,6 +227,39 @@ describe('GraphView', () => {
     expect(layerData('sublabels')).toEqual([0])
   })
 
+  it('sends new colours alone when the data only changes colour', () => {
+    const named: GraphViewLink[] = [{ ...links[0], label: 'met', directed: true }, { ...links[1], ended: true }]
+    const { rerender } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={named} positions={PLACES} />)
+    settle()
+    const rows = ['circles', 'labels', 'link-labels', 'arrowheads']
+    const sent = () => ({
+      rows: rows.map(layerData),
+      places: rows.map(id => layer(id)?.props.updateTriggers?.getPosition),
+      text: ['labels', 'link-labels'].map(id => layer(id)?.props.updateTriggers?.getText),
+      ends: ['links', 'ended-links'].map(id => (layerData(id) as { attributes: Record<string, unknown> }).attributes.getSourcePosition),
+    })
+    const before = sent()
+    const colors = layer('circles')?.props.updateTriggers?.getFillColor
+    rerender(<GraphView aria-label="Contacts" nodes={nodes.map(n => ({ ...n, dimmed: true }))} links={named.map(l => ({ ...l, dimmed: true }))} positions={PLACES} />)
+    const after = sent()
+    for (const part of ['rows', 'places', 'text', 'ends'] as const) after[part].forEach((value, i) => expect(value).toBe(before[part][i]))
+    expect(layer('circles')?.props.updateTriggers?.getFillColor).not.toEqual(colors)
+  })
+
+  it('sends a moved node\'s place, and a renamed node\'s label, again', () => {
+    const { rerender } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} positions={PLACES} />)
+    settle()
+    const triggers = () => layer('labels')?.props.updateTriggers
+    const before = triggers()
+    rerender(<GraphView aria-label="Contacts" nodes={[{ ...nodes[0], label: 'Able' }, nodes[1], nodes[2]]} links={links} positions={PLACES} />)
+    expect(triggers()?.getText).not.toBe(before?.getText)
+    expect(triggers()?.getPosition).toBe(before?.getPosition)
+    rerender(<GraphView aria-label="Contacts" nodes={nodes} links={links} positions={new Map([...PLACES, ['a', [0, 50]]])} />)
+    settle()
+    expect(triggers()?.getPosition).not.toBe(before?.getPosition)
+    expect(placeOf(0)).toEqual([0, 50])
+  })
+
   it('rings the selected nodes in the selection colour', () => {
     mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} selectedIds={['b']} selectionColor="#ffd400" />)
     settle()
@@ -292,6 +325,20 @@ describe('GraphView', () => {
     settle()
     expect(placeOf(2)).not.toEqual([seeds[4], seeds[5]])
     expect(decks[0].props.initialViewState!.target).not.toEqual([0, 0, 0])
+  })
+
+  it('waits with the layout while the pointer is held anywhere on the page, but shows new data', () => {
+    const { rerender } = mount(<GraphView aria-label="Contacts" nodes={nodes} links={links} />)
+    const press = (type: string) => act(() => { document.body.dispatchEvent(new MouseEvent(type, { bubbles: true })) })
+    press('pointerdown')
+    settle()
+    expect(layer('circles')).toBeUndefined()
+    rerender(<GraphView aria-label="Contacts" nodes={[{ ...nodes[0], label: 'Able' }, nodes[1], nodes[2]]} links={links} />)
+    expect(layer('labels')?.props.updateTriggers?.getText).toContain('Able')
+    const at = placeOf(0)
+    press('pointerup')
+    settle()
+    expect(placeOf(0)).not.toEqual(at)
   })
 
   it('lays nothing out again for a new centerId unless the layout is rings', () => {
