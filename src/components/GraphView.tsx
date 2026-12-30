@@ -20,7 +20,7 @@ import {
   type LayoutRun,
   type Point,
 } from './GraphView.helpers.js'
-import { graphPng, wholeFrame } from './GraphView.export.js'
+import { graphPng, releaseCanvas, shownIn, wholeFrame, type GraphDevice } from './GraphView.export.js'
 import { LINKS_LAYER, drawnLinks, graphLayers, type Scene } from './GraphView.layers.js'
 
 /**
@@ -126,8 +126,11 @@ export interface GraphViewHandle {
   zoomBy: (factor: number) => void
   /** Fits the view to these nodes, or to the whole graph. */
   fit: (ids?: readonly string[]) => void
-  /** The whole graph (`all`) or what the view shows (`view`) as a PNG, as the user arranged it. */
-  toPng: (area: 'all' | 'view', legend?: readonly GraphViewLegendItem[]) => Promise<Blob>
+  /**
+   * The whole graph (`all`) or what the view shows (`view`) as a PNG, as the user arranged it. A
+   * `legend` function is given the ids of the nodes in the picture.
+   */
+  toPng: (area: 'all' | 'view', legend?: readonly GraphViewLegendItem[] | ((shownIds: ReadonlySet<string>) => readonly GraphViewLegendItem[])) => Promise<Blob>
 }
 
 export interface GraphViewProps {
@@ -185,8 +188,10 @@ function useDeck(host: HostRef, actions: RefObject<Actions>, cameraRef: RefObjec
     const canvas = host.current.ownerDocument.createElement('canvas')
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%' })
     host.current.appendChild(canvas)
+    let device: GraphDevice | undefined
     const created = new Deck<OrthographicView>({
       canvas,
+      onDeviceInitialized: made => { device = made },
       views: new OrthographicView({}),
       initialViewState: cameraRef.current,
       controller: true,
@@ -209,6 +214,7 @@ function useDeck(host: HostRef, actions: RefObject<Actions>, cameraRef: RefObjec
     deck.current = created
     return () => {
       created.finalize()
+      releaseCanvas(device)
       canvas.remove()
       deck.current = null
     }
@@ -491,10 +497,11 @@ function useHandle(ref: Ref<GraphViewHandle> | undefined, { host, deck, cameraRe
       draw()
     },
     toPng: (area, legend = []) => {
-      const at = run.current?.positions ?? new Float32Array()
+      // A copy, so a layout that is still settling moves nothing while the picture is drawn.
+      const at = run.current?.positions.slice() ?? new Float32Array()
       const box = host.current?.getBoundingClientRect()
       const frame = area === 'view' && box ? { camera: cameraRef.current, width: Math.round(box.width), height: Math.round(box.height) } : wholeFrame(at)
-      return graphPng(scene, at, frame, legend)
+      return graphPng(scene, at, frame, typeof legend === 'function' ? legend(shownIn(scene, at, frame)) : legend)
     },
   }), [host, deck, cameraRef, scene, run, draw, fit])
 }
