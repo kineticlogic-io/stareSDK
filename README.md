@@ -7,10 +7,9 @@
 React components for operations consoles, map tools and other data-heavy apps. stareSDK gives you the
 tables, panels, timelines, maps and charts those apps need, in one consistent dark and light design.
 
-![A console built with stareSDK: a playback timeline above a live chart](media/console.png)
+[![The component guide, showing a searchable list of map layers](media/component-guide.png)](https://kineticlogic-io.github.io/stareSDK/)
 
 **[Component guide](https://kineticlogic-io.github.io/stareSDK/)** ·
-**[Live demo](https://kineticlogic-io.github.io/stareSDK/vaporwave/?look=standard)** ·
 **[Changelog](CHANGELOG.md)**
 
 ## Why stareSDK

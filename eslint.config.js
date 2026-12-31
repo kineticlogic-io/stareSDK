@@ -26,7 +26,7 @@ const EMPTY_CATCH = {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', 'docs/assets', 'docs/vaporwave']),
+  globalIgnores(['dist', 'docs/assets']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],
