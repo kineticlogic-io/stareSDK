@@ -478,7 +478,7 @@ describe('Map palette parity', () => {
     })
   })
 
-  it('a look’s water matches its offlineBasemap.ocean (OpenStare’s pre-paint backdrop)', () => {
+  it('a look’s water matches its offlineBasemap.ocean (the pre-paint backdrop)', () => {
     for (const t of [VAPORWAVE_DARK, VAPORWAVE_LIGHT, VICE_DARK, VICE_LIGHT]) expect(t.appMap.water).toBe(t.offlineBasemap.ocean)
   })
 })
@@ -500,7 +500,7 @@ describe('Title screen', () => {
     expect(VICE_LIGHT.landingBasemap).toMatchObject({ bg: '#FFF4EA', bgCenter: '#FFFBF6', land: '#FCDDE6', portNode: 'rgba(0,104,122,0.10)' })
   })
 
-  it('standard’s tracks are OpenStare’s c2MapData.ts burnt orange, byte for byte, in both themes', () => {
+  it('standard’s tracks are the same burnt orange in both themes', () => {
     for (const t of [DARK_THEME, LIGHT_THEME]) {
       expect(t.landingTracks).toEqual({
         ship: { head: [204, 104, 36], tail: [160, 80, 22] },

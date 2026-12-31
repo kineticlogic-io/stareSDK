@@ -17,7 +17,7 @@ import { getCspNonce } from '../csp/cspNonce.js'
  * peer dependency, so apps that never edit code do not pay for it and the main barrel stays
  * dependency-light.
  *
- * Styling is entirely design tokens (CLAUDE.md "Look"): CodeMirror emits real CSS, so `var()`
+ * Styling is entirely design tokens: CodeMirror emits real CSS, so `var()`
  * works in its theme and the editor follows light/dark mode with no JS theme switch. Text is
  * `--font-mono` at 12px, gutters are muted and narrow, and the default height clamps between
  * `minHeight` and `maxHeight` (then scrolls) so an editor never balloons a panel.

@@ -13,7 +13,7 @@ import { createPropsReader, type PropRow, type PropsReader } from './props.ts'
 const SEARCH_MODULE = 'virtual:guide-search'
 const SOURCES_MODULE = 'virtual:demo-sources'
 const SOURCE_NAMES_MODULE = 'virtual:demo-source-names'
-const DEFAULT_DESCRIPTION = 'The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications, the design system behind OpenStare and OpenTrack.'
+const DEFAULT_DESCRIPTION = 'The component guide for @kineticlogic/staresdk: React components, theming and design tokens for mission and geospatial applications.'
 
 /** One section of a page, as the search index and the side menu list it. */
 export interface GuideSection {

@@ -14,9 +14,9 @@ import { log } from '../lib/log.js'
  * MapLibre the bundled worker URL once before the first map mounts (Vite: `import url from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'`
  * then `setWorkerUrl(url)`). The SDK cannot do this itself: it is bundler-agnostic.
  *
- * Looks like OpenStare's offline basemap (the airgapped default): the water, land and country
+ * Works offline, with no tile server: the water, land and country
  * borders come from `chromeTheme`'s `appMap` for the active look and theme — a JS render path
- * cannot read CSS custom properties, so per CLAUDE.md it uses the JS theme objects, never
+ * cannot read CSS custom properties, so it uses the JS theme objects, never
  * `getComputedStyle`. Under `vaporwave` and `vice` the borders and the selection ring glow
  * (`mapGlow`: full neon in dark, a soft halo in light), the hover label takes the look's glass
  * and glow, and the map opts out of vice's scanlines and flicker (it keeps the grain); under
@@ -24,7 +24,7 @@ import { log } from '../lib/log.js'
  * GeoJSON FeatureCollection or its URL), so the SDK does not bundle Natural Earth; with none
  * given, the map is plain water.
  *
- * Points are feature/data colours and therefore theme-invariant (CLAUDE.md): each point may
+ * Points are feature/data colours and therefore theme-invariant: each point may
  * carry its own `color` (e.g. an affiliation colour); the default is `statusInfo`. The selected
  * point gets a ring in the look's `appMap.selectionRing`. Points render as a GPU circle layer, so
  * thousands are cheap. Clicking a point calls `onSelect(id)`; clicking empty map calls

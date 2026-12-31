@@ -11,8 +11,8 @@ import { Tooltip } from './Tooltip.js'
  * the card), and the card points at it with `aria-describedby`.
  *
  * Renders a real link, so Ctrl/⌘-click opens a new tab; pass `onNavigate` to route a plain click
- * through the app's router. Which apps a user may see is the host app's concern (OpenStare's
- * `CardDock`), not this component's.
+ * through the app's router. Which apps a user may see is the host app's concern,
+ * not this component's.
  */
 export interface AppCardProps {
   label: string

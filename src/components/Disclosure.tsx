@@ -11,8 +11,8 @@ import { TbChevronRight } from 'react-icons/tb'
  * Uncontrolled `open` state (default closed) — the only consumer (`FeatureAttributePopup`'s
  * array-valued attribute rows) needs no controlled mode. The header is a native
  * `<button type="button">` so Enter/Space activation is free (native button semantics, no keydown
- * handler needed). The chevron rotates via `transform` only — compositor-safe animation (CLAUDE.md
- * hard rule) — closed at `rotate(0deg)`, open at `rotate(90deg)`, with a `transform`-only
+ * handler needed). The chevron rotates via `transform` only — compositor-safe animation
+ * — closed at `rotate(0deg)`, open at `rotate(90deg)`, with a `transform`-only
  * transition. Tokens only (the eslint color-literal gate): `--color-text-secondary` (matches the
  * popup's existing row-label color), `--color-accent` (focus ring, `.ui-disclosure__toggle:focus-visible`
  * in global.css next to `.ui-toggle`'s own rule — an inline style can't express `:focus-visible`).

@@ -31,7 +31,7 @@ export interface ClassificationMarking {
   sharing?: string[]
 }
 
-/** What the user may choose from — for OpenStare, their own grants only. */
+/** What the user may choose from, such as their own grants only. */
 export interface ClassifyOptions {
   levels: { id: string; name: string }[]
   categories: { id: string; name: string; values: { id: string; name: string }[] }[]

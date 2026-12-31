@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { RAW_COLOR_LITERAL_SELECTORS } from './eslint/colorLiteralGate.js'
 
-// The Kinetic Logic base config (engineering-standards/template/config/typescript) plus stareSDK's
+// The base TypeScript and React config plus stareSDK's
 // raw-colour-literal gate. Flat config merges by rule name, and a later block replaces an earlier
 // one's options for the files it covers. A genuine exception is a per-site
 // `eslint-disable-next-line <rule> -- <reason>`; the one file-level exemption is the palette

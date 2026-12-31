@@ -1,12 +1,10 @@
-// Shared ESLint gate definitions for OpenStare's design system — imported by both
-// `stareSDK/eslint.config.js` and `openstare/eslint.config.js` so the two packages enforce one rule.
+// Shared ESLint gate definitions, used by stareSDK itself and exported for apps built on it.
 
 // The blocking raw-color-literal gate.
 //
 // A design-token system (chromeTheme.ts / global.css) only holds if nothing new can bypass it.
-// Convention alone does not hold, so this rule makes a new raw hex or rgb()/rgba() literal fail `eslint src` in both
-// `openstare` and `stareSDK` (the design tokens live in stareSDK, so the gate does too), which
-// `npm run check` and CI both already run as a blocking step.
+// Convention alone does not hold, so this rule makes a new raw hex or rgb()/rgba() literal fail the lint, which
+// `npm run check` and CI run as a blocking step.
 //
 // Four selectors, because a single selector under-catches. Split into
 // non-overlapping cases so one literal is never reported twice under two different selectors:

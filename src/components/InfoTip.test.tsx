@@ -80,7 +80,7 @@ describe('InfoTip', () => {
     const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
     const linkTip = (onClick = vi.fn()) =>
       mount(
-        <InfoTip label="OpenStare" interactive>
+        <InfoTip label="Example" interactive>
           About.{' '}
           <a href="/docs" onClick={(e) => { e.preventDefault(); onClick() }}>
             API Docs
@@ -93,7 +93,7 @@ describe('InfoTip', () => {
       expect(icon.getAttribute('aria-expanded')).toBe('false')
       act(() => { icon.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })) })
       const d = dialog()
-      expect(d?.getAttribute('aria-label')).toBe('OpenStare')
+      expect(d?.getAttribute('aria-label')).toBe('Example')
       expect(d?.style.pointerEvents).toBe('auto')
       expect(icon.getAttribute('aria-expanded')).toBe('true')
       expect(document.querySelector('[role="tooltip"]')).toBeNull()

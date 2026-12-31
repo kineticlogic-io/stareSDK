@@ -54,13 +54,12 @@ commitTheme('light')  // paint and remember the choice (localStorage 'theme')</c
 <h2>Design contract</h2>
 
     <p><a href="https://github.com/kineticlogic-io/stareSDK/blob/main/DESIGN-CONTRACT.md"><code>DESIGN-CONTRACT.md</code></a>
-      says how an app built on stareSDK is laid out and which component to use for what. It is a contract, not a style
-      suggestion. Read it before building a page. In short:</p>
+      says how an app built on stareSDK is laid out and which component to use for what. Read it before building a page. In short:</p>
     <h2>Rules that are never broken</h2>
     <ol>
       <li><strong>Tokens only.</strong> Every colour, font, radius, shadow and spacing value comes from a <code>var(--…)</code> token (or <code>chromeTheme.ts</code> on render paths that cannot read CSS).</li>
       <li><strong>Use the component that exists.</strong> One component per pattern. Don't hand-roll modals, badges, sliders, tab bars or panels.</li>
-      <li><strong>No unrequested controls.</strong> Never add a button, menu item, toggle or advisory copy nobody asked for.</li>
+      <li><strong>No unrequested controls.</strong> Add a control only when users need it.</li>
       <li><strong>Icons are Tabler.</strong> Every icon comes from <code>react-icons/tb</code>.</li>
       <li><strong>No placeholder states.</strong> Every view handles loading, empty and error explicitly, with real copy.</li>
       <li><strong>Compositor-safe motion only.</strong> Animate <code>transform</code>, <code>opacity</code> and <code>filter</code>.</li>

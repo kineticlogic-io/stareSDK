@@ -172,7 +172,7 @@ export function ClassificationSwatches() {
 }
 
 const TYPE: { role: string; spec: string; style: CSSProperties; sample: string }[] = [
-  { role: 'Wordmark', spec: '--font-header · 18 / 600', style: { fontFamily: 'var(--font-header)', fontSize: 18, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }, sample: 'OpenStare' },
+  { role: 'Wordmark', spec: '--font-header · 18 / 600', style: { fontFamily: 'var(--font-header)', fontSize: 18, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }, sample: 'stareSDK' },
   { role: 'Page title', spec: '14 / 600 · 0.08em · accent', style: { fontSize: 14, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-accent)' }, sample: 'Track database' },
   { role: 'Panel title, active tab', spec: '12 / 600 · 0.08em · accent', style: { fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-accent)' }, sample: 'Sources' },
   { role: 'Inactive tab', spec: '12 / 400 · 0.08em · secondary', style: { fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }, sample: 'Schema' },

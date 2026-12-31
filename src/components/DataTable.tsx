@@ -6,10 +6,10 @@ import { cellText } from '../internal/cellText.js'
 /**
  * DataTable — shared, compact data table.
  *
- * Table chrome follows the neutral-table HARD RULE (CLAUDE.md "Tables — neutral, not branded"):
+ * Table chrome follows the neutral-table rule (DESIGN-CONTRACT.md §5):
  * the header row is distinguished by weight, uppercase + `letter-spacing: 0.08em` and a bottom
- * border in `--color-text-secondary` — never a coloured fill or coloured text. The reference
- * implementation is `components/admin/UserManagementTab.tsx`. A selected row is an opaque neutral
+ * border in `--color-text-secondary` — never a coloured fill or coloured text.
+ * A selected row is an opaque neutral
  * lift (`--highlight-bg`); the brand green appears only on the keyboard focus ring.
  *
  * Dense by default: 28px rows, 12px text,

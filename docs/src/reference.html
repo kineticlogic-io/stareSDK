@@ -7,10 +7,10 @@
 <h1>Reference</h1>
 
     <h2>Hardcoded-hex exceptions</h2>
-    <p>Two places in the package keep raw hex literals instead of <code>var()</code> references, mirroring the same two
-      exceptions in OpenStare: <code>badgeTokens.ts</code>'s <code>BADGE_BG</code> (parsed for WCAG contrast) and
-      <code>chromeTheme.ts</code>'s <code>severityRamp</code>. Map feature, track, tactical and data-viz colours inside
-      OpenStare's layer rendering are deliberately theme-invariant and outside this package's scope.</p>
+    <p>Two places in the package keep raw hex literals instead of <code>var()</code> references:
+      <code>badgeTokens.ts</code>'s <code>BADGE_BG</code> (parsed for WCAG contrast) and
+      <code>chromeTheme.ts</code>'s <code>severityRamp</code>. Map feature, track, tactical and data-viz colours
+      belong to your app and stay the same in every theme.</p>
 
     <h2>Peer dependencies</h2>
     <p>stareSDK declares its runtime dependencies as <code>peerDependencies</code>, so your app controls the installed
@@ -30,8 +30,8 @@ export default [{ files: ['src/**/*.{ts,tsx}'], rules: { 'no-restricted-syntax':
 npm run check     # typecheck, lint (including the colour-literal gate) and tests
 npm run build     # dist/
 npm run docs      # this guide, into docs/</code></pre>
-    <p>To release, bump <code>version</code> in <code>package.json</code> and publish a GitHub release tagged
-      <code>v&lt;version&gt;</code>. The <code>publish</code> workflow then publishes the package to npm with provenance.</p>
+    <p>To release, bump <code>version</code> in <code>package.json</code> in a pull request. Merging to <code>main</code>
+      publishes it to npm with provenance and creates the <code>v&lt;version&gt;</code> GitHub release.</p>
 
     <h2>License</h2>
     <p><a href="https://github.com/kineticlogic-io/stareSDK/blob/main/LICENSE">MIT</a>. © 2026 kineticlogic.io. For consulting
