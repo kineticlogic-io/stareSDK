@@ -1,10 +1,10 @@
 {
   "name": "@kineticlogic/staresdk",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "React UI components, theming and design tokens for mission and geospatial applications: the design system behind OpenStare and OpenTrack.",
   "license": "MIT",
   "author": "kineticlogic.io <admin@kineticlogic.io>",
-  "homepage": "https://github.com/kineticlogic-io/stareSDK#readme",
+  "homepage": "https://kineticlogic-io.github.io/stareSDK/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kineticlogic-io/stareSDK.git"
