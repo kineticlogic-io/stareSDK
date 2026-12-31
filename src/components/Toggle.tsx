@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react'
  * Geometry: 48x26 track, 13px radius, 18px knob, top 3, left 4 fixed resting offset, 0/20px
  * transform travel. The knob moves with `transform: translateX`, never `left`.
  *
- * Compositor-safe animation only (CLAUDE.md hard rule): the knob's `transform` and the
+ * Compositor-safe animation only: the knob's `transform` and the
  * track's `background` are the only animated properties. `left` never appears in a
  * transition.
  *

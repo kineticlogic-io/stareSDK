@@ -1,9 +1,7 @@
 # stareSDK design contract
 
-How to build an app with `staresdk` that looks, feels and behaves like OpenStare. This is a
-contract, not a style suggestion: an app built on stareSDK follows it the way OpenStare follows
-its own `CLAUDE.md` Product Bar. Where this document and OpenStare's `CLAUDE.md` disagree,
-`CLAUDE.md` wins; raise the difference so this file can be corrected.
+How to lay out an app with stareSDK so that it is consistent, accessible and quick to read. The
+components work without these rules; apps that follow them look and behave alike.
 
 ## 1. Rules that are never broken
 
@@ -11,11 +9,10 @@ its own `CLAUDE.md` Product Bar. Where this document and OpenStare's `CLAUDE.md`
    token in `styles.css` (or `chromeTheme.ts` on render paths that cannot read CSS). No hex,
    `rgb()`, `rgba()` or font literals in app styling.
 2. **Use the component that exists.** Before writing a control, look for it here. If it is not
-   here, stop and ask the operator; do not hand-roll one-off equivalents (bespoke modals, custom
-   badges, raw `<input type="range">`, home-made tab bars or panels). One component per pattern.
-3. **No unrequested controls.** Never add a button, menu item, toggle or advisory copy the
-   operator did not ask for. Removing an unrequested control is always in scope; adding one never
-   is.
+   here, open an issue before hand-rolling an equivalent (bespoke modals, custom badges, raw
+   `<input type="range">`, home-made tab bars or panels). One component per pattern.
+3. **No unrequested controls.** Add a button, menu item, toggle or advisory text only when users need
+   it. Every extra control costs attention.
 4. **Icons are Tabler.** Every icon comes from `react-icons/tb`. No other icon set, no emoji or
    Unicode glyphs as affordances.
 5. **No placeholder states.** Every view handles loading, empty and error explicitly, with real
@@ -50,7 +47,7 @@ Every page is a full-height column, top to bottom:
 <DockProvider>
   <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column',
                 background: 'var(--look-page-bg, var(--color-bg-primary))', fontFamily: 'var(--font-sans)' }}>
-    <PageHeader title="OpenTrack" appName="OpenTrack" actions={…} />
+    <PageHeader title="Sources" appName="Your app" actions={…} />
     <Tabs variant="bar" aria-label="Workspaces" tabs={…} value={view} onChange={setView} />
     <main style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-lg)',
                    marginRight: 'var(--assistant-width, 0px)' }}>
@@ -69,7 +66,7 @@ Every page is a full-height column, top to bottom:
 - **Content is stacked `CollapsiblePanel`s**, full width, `--space-md` apart, inside
   `--space-lg` page padding. Do not build card grids or split the page into columns to fill space.
 - **Workspace row (the one split).** A page built around one selected item seen against its
-  context (OpenTrack's Track Database: a map of tracks beside the selected track's card) may open
+  context (a map of tracks beside the selected track's card) may open
   with a row of two `CollapsiblePanel`s, context on the left and the selected item on the right,
   above the full-width panels. The row is equal height, `--space-md` apart, and wraps to one
   column when either panel would be narrower than about 420px. Everything else on the page stays
@@ -181,7 +178,7 @@ Icon-only buttons are `variant="ghost"`, `size="xs"`, and always carry `aria-lab
   `--space-md`; between related controls `--space-sm` (8px).
 - Radii: panels `--radius-lg` (8px), inputs and buttons `--radius-sm`/`--radius-md`.
 - Default component sizes are the compact ones (`Button size="sm"`, `Badge size="sm"`,
-  `DataTable` default density). Grow only on explicit operator direction.
+  `DataTable` default density). Grow them only when the content needs it.
 
 ## 7. State and feedback
 

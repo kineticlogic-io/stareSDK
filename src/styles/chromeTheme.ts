@@ -130,10 +130,8 @@ export interface ChromeTheme {
   landingTrackBlendMode: GlobalCompositeOperation
 
   /**
-   * The title screen's ambient tracks and pulses: OpenStare's `c2MapData.ts` `CONFIG.ship`,
-   * `plane`, `ping` and `beacon` colours. They are ambient animation, not symbology, so a look
-   * repaints them in its neon; `standard` keeps OpenStare's burnt orange in both themes, byte for
-   * byte. Tracks are drawn from `tail`; `head` is the look's colour and `tail` the same hue, dimmer.
+   * A title screen's ambient tracks and pulses: ship, plane, ping and beacon colours. They are ambient animation, not symbology, so a look
+   * repaints them in its neon; `standard` is burnt orange in both themes. Tracks are drawn from `tail`; `head` is the look's colour and `tail` the same hue, dimmer.
    */
   landingTracks: {
     ship: { head: Rgb; tail: Rgb }
@@ -158,8 +156,7 @@ export interface ChromeTheme {
   mapGlow: MapGlow
 
   /**
-   * The app maps' colours. OpenStare builds its basemap from these under `vaporwave` and
-   * `vice` (dark only; it keeps its own basemap under `standard`), and `MapView` draws its
+   * The app maps' colours. An app can build its own basemap from these, and `MapView` draws its
    * built-in basemap from them in every look and theme: `standard`'s values are MapView's
    * own offline colours. Data colours (points,
    * lines, areas, tracks) never come from here: they stay the caller's.
@@ -194,7 +191,7 @@ export interface ChromeTheme {
   }
 
   /** BADGE_BG's per-theme map — stays raw hex in both themes because `contrastText()`
-   * needs `parseInt`-able hex, not a `var()` string (standing CLAUDE.md exception). */
+   * needs `parseInt`-able hex, not a `var()` string. */
   badgeBg: Record<'grey' | 'brand' | 'blue' | 'success' | 'warning' | 'danger', string>
 
   /**
@@ -266,7 +263,7 @@ export const DARK_THEME: ChromeTheme = {
   // Byte-identical to the shipped `'lighter'` additive glow — dark mode is a provable no-op.
   landingTrackBlendMode: 'lighter',
 
-  // OpenStare's c2MapData.ts CONFIG colours, byte for byte: standard keeps its burnt orange.
+  // Burnt orange, the same in both themes.
   landingTracks: {
     ship: { head: [204, 104, 36], tail: [160, 80, 22] },
     plane: { head: [212, 112, 42], tail: [188, 94, 26] },
@@ -590,7 +587,7 @@ export const VAPORWAVE_LIGHT: ChromeTheme = {
   landingRadarSweep: null,
   mapGlow: 'halo',
 
-  // MapView only (OpenStare's app maps read the dark variants): dark's colour families on the
+  // MapView only (dark-only app maps read the dark variants): dark's colour families on the
   // pastel sky, water matching offlineBasemap.ocean.
   appMap: {
     water: '#E9F6FF',
@@ -778,7 +775,7 @@ export const VICE_LIGHT: ChromeTheme = {
   landingRadarSweep: { color: 'rgba(0,104,122,0.06)', periodS: 8, wedgeDeg: 30 },
   mapGlow: 'halo',
 
-  // MapView only (OpenStare's app maps read the dark variants): dark's colour families by day,
+  // MapView only (dark-only app maps read the dark variants): dark's colour families by day,
   // water matching offlineBasemap.ocean.
   appMap: {
     water: '#DDF7F3',

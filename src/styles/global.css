@@ -89,9 +89,8 @@
   --banner-height: 0px;
   /* Page header height — single source of truth for header-aware layout.
      52px: 9px breathing room above and below a
-     34px header control. This value is MIRRORED by `HEADER_OFFSET` in
-     openstare/src/components/hud/useDraggable.ts — that mirroring is the only place it must
-     be kept in sync by hand; every other consumer is a calc() offset that follows this token
+     34px header control. An app that needs the height in JS has to
+     mirror this value by hand; every other consumer is a calc() offset that follows this token
      automatically. */
   --page-header-height: 52px;
 
@@ -146,8 +145,7 @@
    EXACTLY to 19 tokens plus --color-link-hover (a raw hex literal, not
    a var, so it does not re-theme for free). Deliberately NOT repeated here —
    theme-invariant, left to inherit from :root:
-     --intel-cyan / --intel-purple / --intel-lime / --intel-heat (data-viz only,
-       CLAUDE.md-scoped), all --radius-*, all --font-*, all --space-*,
+     --intel-cyan / --intel-purple / --intel-lime / --intel-heat (data-viz only), all --radius-*, all --font-*, all --space-*,
        --banner-height, --page-header-height, and --color-link (it is
        `var(--status-info)`, so it re-themes automatically the instant
        --status-info gets an override above/below).
@@ -1331,7 +1329,7 @@ body {
    sibling tree rows' JS `hovered` state, on purpose: the affordance is a real `<button>` that must
    stay independently Tab-reachable, and a JS-`hovered`-gated opacity would hide it from keyboard
    focus entirely — `:focus-within` is what keeps it reachable without a mouse. Opacity-only, no
-   `display`/`visibility` toggle: compositor-safe per CLAUDE.md, and never removes the button from
+   `display`/`visibility` toggle: compositor-safe, and never removes the button from
    the accessibility tree or tab order. */
 .vantage-affordance-row {
   position: relative;

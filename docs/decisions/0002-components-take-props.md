@@ -6,7 +6,7 @@
 
 ## Context
 
-stareSDK serves several apps (OpenStare, OpenTrack and others), each with its own router, state
+stareSDK serves several apps, each with its own router, state
 and API client. A component that reaches into one of those works in one app only, and moving it
 into the SDK would drag that app's wiring with it.
 

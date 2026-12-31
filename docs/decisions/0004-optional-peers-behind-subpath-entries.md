@@ -29,4 +29,4 @@ bundle all of them.
 ## Consequences
 
 Adding a component with a heavy dependency means adding a subpath entry, its `exports` and build
-outputs, and a row in the README's entry-point table.
+outputs, and a row in the entry-point table of `docs/COMPONENTS.md`.

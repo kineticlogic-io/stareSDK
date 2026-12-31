@@ -18,7 +18,7 @@ export const GEOJSON_MIME = 'application/geo+json'
 export const TABLE_MIME = 'application/vnd.dataresource+json'
 
 /**
- * Bundles whose HTML only loads a script-driven renderer OpenStare's content policy refuses
+ * Bundles whose HTML only loads a script-driven renderer that a strict content policy refuses
  * (Plotly, Jupyter widgets, Bokeh): their HTML would sanitize to nothing, so they show their
  * plain text instead.
  */

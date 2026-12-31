@@ -1,7 +1,6 @@
 // stareSDK barrel — re-exports every included component/hook/type plus theme and design tokens.
-// Keep this file a flat list of `export *` lines only: no re-aliasing, no re-shaping. OpenStare's
-// shared UI library lives here; the app-coupled components take props and the app keeps the
-// data wiring.
+// Keep this file a flat list of `export *` lines only: no re-aliasing, no re-shaping.
+// App-coupled components take props, and the app keeps the data wiring.
 
 // Components
 export * from './components/AdminModal.js'
