@@ -5,6 +5,7 @@ Notable changes. Every version, with its pull requests, is on the
 
 ## 0.3
 
+- **0.3.9** `SelectionBar`: what is selected in a map or a graph, and what can be done with it.
 - **0.3.8** A shorter README, with component notes, theming and CSP in `docs/`.
 - **0.3.7** The npm homepage is the component guide.
 - **0.3.6** An open graph no longer slows dragging elsewhere on the page.

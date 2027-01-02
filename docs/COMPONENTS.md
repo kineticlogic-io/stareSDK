@@ -24,6 +24,8 @@ which shows every component live with its props table.
 - `ToolbarButton`, `ToolbarChip`, `Toolbar`: the one button for page headers and toolbar rows
   (size `header` 34px glass, or `row` 24px ghost; `pressed`, `menu`, `iconOnly`), an open tool's
   chip with a close button, and the 32px row under the header that holds them.
+- `SelectionBar`: what is selected in a map or a graph and what can be done with it, over the
+  bottom of the view: a count that can list its `groups` to keep one, the actions, and clear.
 - `KebabMenu`: a ⋮ actions menu: a ghost icon button and an anchored `Popover` menu whose items
   the caller renders. Clicks never reach the surrounding row; open state is its own or the
   caller's.
