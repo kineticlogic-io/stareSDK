@@ -19,14 +19,14 @@
   })()
 </script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-B0Z9INg1.js"></script>
-  <script type="module" crossorigin src="./assets/main-BQtlVh_O.js"></script>
+  <script type="module" crossorigin src="./assets/main-DeNIP-KR.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BPqxEZXt.css">
 </head>
 <body>
 <header class="guide-header">
   <span class="guide-slot" id="header-menu"></span>
   <a class="guide-brand" href="./index.html">stare<span>SDK</span></a>
-  <span class="guide-version">v0.3.8</span>
+  <span class="guide-version">v0.3.9</span>
   <span class="guide-search" id="header-search"></span>
   <nav class="guide-nav" aria-label="Project">
     <a href="https://github.com/kineticlogic-io/stareSDK">GitHub</a>
@@ -37,7 +37,7 @@
 
 <div class="guide-layout">
   <aside class="guide-rail" id="guide-rail" aria-label="Guide">
-    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#toolbar">Toolbar</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#resizablesidepanel">ResizableSidePanel</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./foundations.html">Foundations</a><div class="toc-group">Components</div><a class="toc-link" href="./actions-and-controls.html">Actions and controls</a><a class="toc-link" href="./forms-and-input.html">Forms and input</a><a class="toc-link" href="./overlays-and-menus.html">Overlays and menus</a><a class="toc-link" href="./navigation-and-layout.html" aria-current="page">Navigation and layout</a><div class="toc-sub"><a class="toc-link toc-link--sub" href="#pageheader">PageHeader</a><a class="toc-link toc-link--sub" href="#toolbar">Toolbar</a><a class="toc-link toc-link--sub" href="#selectionbar">SelectionBar</a><a class="toc-link toc-link--sub" href="#breadcrumbs">Breadcrumbs</a><a class="toc-link toc-link--sub" href="#tabs">Tabs</a><a class="toc-link toc-link--sub" href="#sidenav">SideNav</a><a class="toc-link toc-link--sub" href="#windowlayout">WindowLayout</a><a class="toc-link toc-link--sub" href="#collapsiblepanel">CollapsiblePanel</a><a class="toc-link toc-link--sub" href="#disclosure">Disclosure</a><a class="toc-link toc-link--sub" href="#resizablesidepanel">ResizableSidePanel</a><a class="toc-link toc-link--sub" href="#agentactivity">AgentActivity</a><a class="toc-link toc-link--sub" href="#stepper">Stepper</a><a class="toc-link toc-link--sub" href="#appcard">AppCard</a></div><a class="toc-link" href="./data-display.html">Data display</a><a class="toc-link" href="./status-and-feedback.html">Status and feedback</a><a class="toc-link" href="./maps-and-charts.html">Maps and charts</a><a class="toc-link" href="./reference.html">Reference</a></nav>
   </aside>
 
   <main class="guide">
@@ -66,6 +66,18 @@
   <li><code>ToolbarChip</code> shows an open tool with a close button.</li>
 </ul>
 <details class="props"><summary>Props <span class="count">3</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>aria-label</code> <span class="required">required</span></td><td><code>string</code></td><td></td></tr><tr><td><code>start</code> <span class="required">required</span></td><td><code>ReactNode</code></td><td>Leading controls: the panes and tools.</td></tr><tr><td><code>end</code></td><td><code>ReactNode</code></td><td>Trailing controls: actions on the whole view.</td></tr></tbody></table></div></details>
+</section>
+
+<section class="component">
+<h2 id="selectionbar" class="guide-heading">SelectionBar <span class="since">since 0.3.9</span><a class="guide-anchor" href="#selectionbar" aria-label="Link to this section">#</a></h2>
+<p class="summary">What is selected in a map or a graph and what can be done with it, over the bottom of the view.</p>
+<div class="example" data-demo="selectionbar"></div>
+<ul class="notes">
+  <li>Put it in a positioned box the size of the view, and render it only while something is selected.</li>
+  <li>With two or more <code>groups</code> the count opens a list of them, to keep only one.</li>
+  <li>Below <code>iconsOnlyBelow</code> pixels the actions show icons only.</li>
+</ul>
+<details class="props"><summary>Props <span class="count">6</span></summary><div class="table-wrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>count</code> <span class="required">required</span></td><td><code>number</code></td><td></td></tr><tr><td><code>actions</code> <span class="required">required</span></td><td><code>readonly SelectionBarAction[]</code></td><td></td></tr><tr><td><code>onClear</code> <span class="required">required</span></td><td><code>() =&gt; void</code></td><td></td></tr><tr><td><code>groups</code></td><td><code>readonly SelectionBarGroup[]</code></td><td>What the count is made of. With two or more, the count opens a list of them.</td></tr><tr><td><code>onKeepGroup</code></td><td><code>(id: string) =&gt; void</code></td><td>Keeps one group and drops the rest.</td></tr><tr><td><code>iconsOnlyBelow</code></td><td><code>number</code></td><td>Below this width of the view, in pixels, the actions show icons only.</td></tr></tbody></table></div></details>
 </section>
 
 <section class="component">
@@ -187,7 +199,7 @@
 </section>
 
 <nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./overlays-and-menus.html"><span>Previous</span><strong>Overlays and menus</strong></a><a class="pager-link pager-next" href="./data-display.html"><span>Next</span><strong>Data display</strong></a></nav>
-    <footer class="guide-footer">stareSDK v0.3.8 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
+    <footer class="guide-footer">stareSDK v0.3.9 · Design System for mission applications · built from <code>docs/src/</code> with <code>npm run docs</code></footer>
   </main>
 </div>
 </body>

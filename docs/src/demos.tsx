@@ -14,7 +14,7 @@ import {
   ChatColorPicker, ChatLog, Checkbox, ClassifyModal, ClockBadges, CollapsiblePanel, ColorPicker, ContextMenu, ContextMenuItem, DataTable,
   Disclosure, DraggablePopup, EmptyState, Facets, FieldSelect, FileDropZone, Flyout, FontPicker, HomeButton, InfoTip,
   Input, ItemCard, ItemClassificationBar, Label, MapReferencePoint, MapSymbolEditor, MapSymbolFavorites, MapSymbolIconPicker, MapSymbolPreview, MDText, Modal, MultiSelect, OpacitySlider, PageHeader, PersonCard, PersonChip,
-  Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, ResizableSidePanel, SaveButton, SearchInput, SegmentedControl, Select, SideNav, Slider,
+  Pagination, Popover, PopoverMenuButton, ProfileChart, RadioGroup, RampPicker, ResizableSidePanel, SaveButton, SearchInput, SegmentedControl, SelectionBar, Select, SideNav, Slider,
   SortableList, Stepper, TabPanel, Tabs, TagInput, Textarea, Timeline, PlaybackTimeline, advanceSelection, Toggle, Toolbar, ToolbarButton, ToolbarChip, Tooltip, Tray, Tree, TypeaheadPicker, UnitSelect, RecordTable,
   VirtualList, RangeSlider, ZoomRangeSlider, distanceToMeters, durationToSeconds, sortRows, newMapSymbolIcon, newMapSymbolShape, sameMapSymbol, speedToMetersPerSecond, useTheme, useToast, useTypeaheadKeyboard,
   type BadgeColor, type ChatLogColor, type ChatLogEntry, type ClassificationMarking, type ClassifyOptions, type DataTableColumn,
@@ -893,6 +893,31 @@ function ToolbarDemo() {
         </>
       }
     />
+  )
+}
+
+function SelectionBarDemo() {
+  const all = [{ id: 'vessels', label: 'Vessels', count: 12 }, { id: 'ports', label: 'Ports', count: 3 }]
+  const [groups, setGroups] = useState(all)
+  const count = groups.reduce((n, g) => n + g.count, 0)
+  return (
+    <div style={{ position: 'relative', height: 120 }}>
+      {count === 0
+        ? <Button size="sm" variant="secondary" onClick={() => setGroups(all)}>Select 15 features</Button>
+        : (
+          <SelectionBar
+            count={count}
+            groups={groups}
+            onKeepGroup={id => setGroups(groups.filter(g => g.id === id))}
+            onClear={() => setGroups([])}
+            actions={[
+              { id: 'zoom', label: 'Zoom to', icon: <TbFocus2 />, run: () => {} },
+              { id: 'table', label: 'Show in table', icon: <TbTable />, run: () => {} },
+              { id: 'export', label: 'Export', icon: <TbDownload />, run: () => {} },
+            ]}
+          />
+        )}
+    </div>
   )
 }
 
@@ -2005,6 +2030,7 @@ export const DEMOS: Record<string, ComponentType> = {
   itemclassificationbar: ItemClassificationBarDemo,
   classificationbanner: ClassificationBannerDemo,
   pageheader: PageHeaderDemo,
+  selectionbar: SelectionBarDemo,
   toolbar: ToolbarDemo,
   breadcrumbs: BreadcrumbsDemo,
   tabs: TabsDemo,

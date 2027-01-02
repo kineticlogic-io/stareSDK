@@ -1,6 +1,6 @@
 {
   "name": "@kineticlogic/staresdk",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "React UI components, theming and design tokens for mission and geospatial applications.",
   "license": "MIT",
   "author": "kineticlogic.io <admin@kineticlogic.io>",

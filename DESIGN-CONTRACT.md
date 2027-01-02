@@ -83,6 +83,7 @@ Every page is a full-height column, top to bottom:
 | Need | Use | Not |
 |------|-----|-----|
 | Page title bar | `PageHeader` | a custom header div |
+| What can be done with a selection in a map or a graph | `SelectionBar` | A hand-built bar; actions shown while nothing is selected |
 | A header control, or a workspace's panes and tools under the header | `ToolbarButton` (`size="header"` in `PageHeader` actions, `size="row"` in a `Toolbar`); `ToolbarChip` for an open tool | `Button` or a hand-styled button in the header; map-overlay palettes for workspace tools |
 | Primary views of a page | `Tabs variant="bar"` | buttons styled as tabs, `Tabs` with icons |
 | Views inside a panel or drawer | `Tabs` (inline) + `TabPanel` | nested page tab bars |
