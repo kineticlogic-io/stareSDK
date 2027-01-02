@@ -40,7 +40,7 @@ export function MapSymbolIconPicker({ value, icons, onChange, ariaLabel, noneLab
         title={label}
         onClick={() => setOpen(o => !o)}
       />
-      <Popover open={open} onClose={() => setOpen(false)} anchorRef={ref} ariaLabel="Choose an icon" minWidth={300} maxWidth={300} estimatedHeight={370}>
+      <Popover open={open} onClose={() => setOpen(false)} anchorRef={ref} ariaLabel="Choose an icon" minWidth={300} maxWidth={300} estimatedHeight={480}>
         <div style={{ padding: 'var(--space-sm) var(--space-sm) 0' }}>
           <Button size="sm" variant="ghost" fullWidth active={!current} aria-pressed={!current} icon={<TbDots />} onClick={() => pick(null)}>{noneLabel}</Button>
         </div>

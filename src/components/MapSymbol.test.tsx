@@ -34,6 +34,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   host.remove()
+  localStorage.clear()
 })
 
 const byLabel = (label: string) => document.querySelector<HTMLElement>(`[aria-label="${label}"]`)!
@@ -229,9 +230,32 @@ describe('MapSymbolIconPicker', () => {
   it('names what it shows, hands over the icon picked and closes', () => {
     const onChange = render(null)
     click(byLabel("Arrival: Symbol's own icon"))
+    click(button('Air'))
     click(byLabel('Plane'))
     expect(onChange).toHaveBeenCalledWith('plane')
     expect(byLabel('Choose an icon')).toBeNull()
+  })
+
+  it("opens the chosen icon's category, then remembers which are open", () => {
+    render('anchor')
+    click(byLabel('Arrival: Anchor'))
+    expect(byLabel('Anchor')).not.toBeNull()
+    expect(byLabel('Plane')).toBeNull()
+    click(button('Air'))
+    click(button('Maritime'))
+    click(byLabel('Arrival: Anchor'))
+    click(byLabel('Arrival: Anchor'))
+    expect(byLabel('Plane')).not.toBeNull()
+    expect(byLabel('Anchor')).toBeNull()
+  })
+
+  it('a search shows matches in closed categories and leaves them closed', () => {
+    render('anchor')
+    click(byLabel('Arrival: Anchor'))
+    type(byLabel('Search icons'), 'pla')
+    expect(byLabel('Plane')).not.toBeNull()
+    type(byLabel('Search icons'), '')
+    expect(byLabel('Plane')).toBeNull()
   })
 
   it('goes back to no icon', () => {
